@@ -11,19 +11,27 @@ type FileDetector struct {
 	Pattern string	
 }
 
-func NewFileDetector(Pattern string) *FileDetector  {
+func NewFileDetector(pattern string) *FileDetector  {
 	return &FileDetector{Pattern: pattern}
 }
 
-func (d *FileDetector) Name() string {
+func (f *FileDetector) Name() string {
 	return "FileDetector"
 }
 
-func (d* FileDetector) Detect() ([]model.Result, error) {
-	matches, err := filepath.Glob(d.Pattern)
+func (f *FileDetector) Detect() ([]model.Result, error) {
+	matches, err := filepath.Glob(f.Pattern)
 	if err != nil {
 		return nil, fmt.Errorf("glob devices: %w", err)
 	}
 
-
+	results := make([]model.Result, 0, len(matches))
+	for _, match := range matches {
+		results = append(results, model.Result{
+			Detector: f.Name(),
+			Target:   match,
+			Details: fmt.Sprintf("matched file: %s", match),
+		})
+	}
+	return results, nil
 }
