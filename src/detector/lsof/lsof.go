@@ -1,196 +1,147 @@
 package lsof
 
 import (
-	"bufio"
-	"fmt"
+	"errors"
+	"log"
 	"os"
-	"os/user"
+	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
+	"sync"
 )
 
-type ProcStatus struct {
-	PID  int
-	PPID int
-	Name string
-	User *user.User
-	UIDs [4]string
-	GIDs [4]string
-}
+// StringChecker is used to check if a resolved path matches. The callback MUST
+// be thread-safe.
+type StringChecker func(path string) bool
 
-func (ps *ProcStatus) String() string {
-	str := fmt.Sprintf("Name: %s, PID: %d, PPID: %d", ps.Name, ps.PID, ps.PPID)
-	if ps.User != nil {
-		str += fmt.Sprintf(", User: %s", ps.User.Username)
-	}
-	return str
-}
+// ChunkSize is the number of files to scan sequentially per worker. It is also
+// the threshold before workers are utilized.
+//
+// 5 has been found to be the sweet spot.
+const ChunkSize = 5
 
-func (ps *ProcStatus) read(key, value string, vi uint64) {
-	switch key {
-	case "Name":
-		ps.Name = value
-	case "PPid":
-		ps.PPID = int(vi)
-	case "Uid":
-		copy(ps.UIDs[:], strings.Split(value, "\t"))
-	case "Gid":
-		copy(ps.GIDs[:], strings.Split(value, "\t"))
-	}
-}
+// NumWorkers is the number of workers to distribute scanning to.
+var NumWorkers = runtime.GOMAXPROCS(-1)
 
-func readProcessStatus(pid int) (*ProcStatus, error) {
-	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/status", pid))
+
+func ListEvents(dir string) []string {
+	files, err := os.ReadDir(dir)
 	if err != nil {
-		return nil, err
+		log.Fatal(err)
 	}
 
-	ps := &ProcStatus{PID: pid}
-
-	lines := strings.Split(string(data), "\n")
-	for _, line := range lines {
-		if !strings.Contains(line, ":") {
+	var eventList []string
+	for _, file := range files {
+		if file.IsDir() {
 			continue
 		}
-
-		kv := strings.SplitN(line, ":", 2)
-		k := strings.TrimSpace(kv[0])
-		v := strings.TrimSpace(kv[1])
-		// v = strings.TrimSuffix(v, " kB")
-
-		// instentionally skipping parse errors
-		vi, _ := strconv.ParseUint(v, 10, 64)
-
-		ps.read(k, v, vi)
-	}
-
-	return ps, nil
-}
-
-type Stat struct {
-	Ino  uint64
-	Size int64
-}
-
-func GetStat(filePath string) (*Stat, error) {
-	s := &Stat{}
-	fileInfo, err := os.Stat(filePath)
-	if err != nil {
-		return nil, err
-	}
-	stat := fileInfo.Sys().(*syscall.Stat_t)
-	s.Ino = stat.Ino
-	s.Size = stat.Size
-	return s, nil
-}
-
-func dirList(dir string) ([]string, error) {
-	fh, err := os.Open(dir)
-	if err != nil {
-		return nil, err
-	}
-	defer fh.Close()
-
-	return fh.Readdirnames(-1)
-}
-
-func findInode(text string) (uint64, error) {
-	fields := strings.Fields(text)
-	if len(fields) < 5 {
-		return 0, fmt.Errorf("truncated map")
-	}
-
-	inode, err := strconv.ParseUint(fields[4], 10, 0)
-	if err != nil {
-		return 0, err
-	}
-	return inode, nil
-}
-
-func getUser(uid string) (*user.User, error) {
-	return user.LookupId(uid)
-}
-
-func ReadMap(inode uint64) (*ProcStatus, error) {
-	pids, err := dirList("/proc")
-	if err != nil {
-		return nil, err
-	}
-	for _, pid := range pids {
-		pidInt, err := strconv.Atoi(pid)
-		if err != nil {
-			continue
-		}
-		ps, err := readProcessStatus(pidInt)
-		if err != nil {
-			return nil, err
-		}
-
-		mdir := "/proc/" + pid + "/maps"
-
-		fh, err := os.Open(mdir)
-		if err != nil {
-			// permission errors
-			continue
-		}
-		scan := bufio.NewScanner(fh)
-		for scan.Scan() {
-			fInode, err := findInode(scan.Text())
+		if strings.HasPrefix(file.Name(), "event"){
+			absPath, err := filepath.Abs(filepath.Join(dir, file.Name()))
 			if err != nil {
-				return nil, err
+				log.Printf("warning: could not resolve %s: %v", file.Name(), err)
+				continue
 			}
-			if fInode == inode {
-				ps.User, err = getUser(ps.UIDs[0])
-				if err != nil {
-					return nil, err
-				}
-				return ps, nil
-			}
+			eventList = append(eventList, absPath)
 		}
 	}
-	return nil, nil
+	return eventList
 }
 
-type Line struct {
-	ProcStatus
-	Stat
+
+// Scan scans the global /proc/:pid/fd and returns PIDs that are reading files.
+// The files are checked using the given StringChecker callback, which must be
+// thread-safe.
+func Scan(chkFn StringChecker) (map[string][]int, error) {
+	pidList, err := quickListDir("/proc")
+	if err != nil {
+		return nil, errors.New("Failed to read /proc/")
+	}
+
+	var results = map[string][]int{}
+
+	if NumWorkers < 2 || len(pidList) < ChunkSize {
+		tryReadFdDir(pidList, chkFn, results, nil)
+
+	} else {
+		// Try and distribute the load across workers.
+		var mutex sync.Mutex
+		var job = make(chan []string, NumWorkers) // channel of pidLists
+
+		group := sync.WaitGroup{}
+		group.Add(NumWorkers)
+
+		for i := 0; i < NumWorkers; i++ {
+			go func() {
+				for pidList := range job {
+					tryReadFdDir(pidList, chkFn, results, &mutex)
+				}
+				group.Done()
+			}()
+		}
+
+		var end = ChunkSize
+
+		for i := 0; i < len(pidList); {
+			job <- pidList[i:end]
+
+			i = end
+
+			if end += ChunkSize; end > len(pidList) {
+				end = len(pidList)
+			}
+		}
+
+		close(job)
+		group.Wait()
+	}
+
+	return results, nil
 }
 
-func ReadPID(pid int) ([]Line, error) {
-	procStat, err := readProcessStatus(pid)
-	if err != nil {
-		return nil, err
-	}
-	files, err := dirList("/proc/" + strconv.Itoa(pid) + "/fd")
-	if err != nil {
-		return nil, err
-	}
-
-	lines := []Line{}
-	for _, fileName := range files {
-		stat, err := GetStat("/proc/" + strconv.Itoa(pid) + "/fd/" + fileName)
-		if err != nil || stat == nil {
+func tryReadFdDir(pidList []string, fn StringChecker, res map[string][]int, mu *sync.Mutex) {
+	for _, pid := range pidList {
+		p, err := strconv.Atoi(pid)
+		if err != nil {
 			continue
 		}
-		line := Line{
-			ProcStatus: *procStat,
-		}
-		line.Name = fileName
-		line.Ino = stat.Ino
-		line.Size = stat.Size
-		lines = append(lines, line)
+
+		readFdDir("/proc/"+pid+"/fd", p, fn, res, mu)
 	}
-	return lines, err
 }
 
-func Render(lines []Line) {
-func Render(lines []Line) {
-if len(lines) == 0 {
-return
+func readFdDir(fdDir string, pid int, fn StringChecker, res map[string][]int, mu *sync.Mutex) {
+	symList, err := quickListDir(fdDir)
+	if err != nil {
+		return
+	}
+
+	for _, fd := range symList {
+		p, err := os.Readlink(filepath.Join(fdDir, fd))
+		if err != nil {
+			continue
+		}
+
+		if !fn(p) {
+			continue
+		}
+
+		if mu != nil {
+			mu.Lock()
+			res[p] = append(res[p], pid)
+			mu.Unlock()
+		} else {
+			res[p] = append(res[p], pid)
+		}
+	}
 }
 
-// Print the struct
-fmt.Printf("%+v\n", lines[len(lines)-1])
-}
+func quickListDir(dirPath string) ([]string, error) {
+	f, err := os.Open(dirPath)
+	if err != nil {
+		return nil, errors.New("failed to list dir")
+	}
+	defer f.Close()
+
+	return f.Readdirnames(-1)
 }

@@ -1,38 +1,35 @@
 package main
 
 import (
-	"log"
-	"os"
-	"path/filepath"
+	"fmt"
 	"sherlog/detector/lsof"
 )
 
 func main() {
-	arg := os.Args[1]
-	target, err := filepath.Abs(arg)
+	// 1. Events EINMAL laden
+	events := lsof.ListEvents("/dev/input")
+
+	// 2. In ein Set umwandeln (für schnellen Lookup)
+	eventSet := make(map[string]struct{}, len(events))
+	for _, e := range events {
+		eventSet[e] = struct{}{}
+	}
+
+	// 3. Checker definieren (Closure greift auf eventSet zu)
+	checker := func(path string) bool {
+		_, ok := eventSet[path]
+		return ok
+	}
+
+	// 4. Scan ausführen
+	results, err := lsof.Scan(checker)
 	if err != nil {
-		log.Fatal(err)
+		fmt.Print("blöd")
 	}
 
-	stat, err := lsof.GetStat(target)
-	if err != nil {
-		log.Fatal(err)
+	// 5. Ergebnisse ausgeben
+	for file, pids := range results {
+		fmt.Printf("Datei: %s\n", file)
+		fmt.Printf("Verwendet von PIDs: %v\n\n", pids)
 	}
-
-	ps, err := lsof.ReadMap(stat.Ino)
-	if err != nil {
-		log.Fatal(err)
-	}
-	if ps == nil {
-		os.Exit(1)
-	}
-
-	lines := []lsof.Line{
-		{
-			ProcStatus: *ps,
-			Stat:       *stat,
-		},
-	}
-
-	lsof.Render(lines)
 }
