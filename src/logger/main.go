@@ -53,15 +53,17 @@ func main() {
 			ie.inputType = binary.LittleEndian.Uint16(b1[16:18])
 			ie.inputCode = binary.LittleEndian.Uint16(b1[18:20])
 			ie.inputValue = binary.LittleEndian.Uint32(b1[20:24])
-			for i, b := range b1[16:] {
-				fmt.Printf("b1[%02d] = 0x%02X = %08b\n", i, b, b)
+			// for i, b := range b1[16:] {
+			// 	fmt.Printf("b1[%02d] = 0x%02X = %08b\n", i, b, b)
+			// }
+			// fmt.Println()
+			// fmt.Print(" - >")
+			// fmt.Print(b1[16:])
+			// fmt.Print(" - >")
+			// fmt.Println(ie)
+			if ie.inputType == 1 && ie.inputValue == 1 {
+				data <- *ie
 			}
-			fmt.Println()
-			fmt.Print(" - >")
-			fmt.Print(b1[16:])
-			fmt.Print(" - >")
-			fmt.Println(ie)
-			data <- *ie
 		}
 	}()
 
@@ -69,8 +71,7 @@ func main() {
 		defer wg.Done()
 		for true {
 			keylog := <-data
-
-			keylog = keylog
+			fmt.Println(keylog.inputCode)
 		}
 	}()
 
