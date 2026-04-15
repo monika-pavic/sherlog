@@ -8,15 +8,10 @@ import (
 )
 
 type inputEvent struct {
-	inputType  uint16
-	inputCode  uint16
-	inputValue uint32
+	inputType  int
+	inputCode  int
+	inputValue int
 }
-
-//import "encoding/binary"
-
-//event := inputEvent{}
-//err := binary.Read(f, binary.LittleEndian, &event)
 
 func newInputEvent() *inputEvent {
 	ie := inputEvent{}
@@ -24,6 +19,7 @@ func newInputEvent() *inputEvent {
 }
 
 func main() {
+	codes := mapCodes("/usr/include/linux/input-event-codes.h")
 
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -32,7 +28,7 @@ func main() {
 
 	go func() {
 		defer wg.Done()
-		path := "/dev/input/event1"
+		path := "/dev/input/event4"
 
 		f, err := os.Open(path)
 		if err != nil {
@@ -50,17 +46,10 @@ func main() {
 			}
 
 			ie := newInputEvent()
-			ie.inputType = binary.LittleEndian.Uint16(b1[16:18])
-			ie.inputCode = binary.LittleEndian.Uint16(b1[18:20])
-			ie.inputValue = binary.LittleEndian.Uint32(b1[20:24])
-			// for i, b := range b1[16:] {
-			// 	fmt.Printf("b1[%02d] = 0x%02X = %08b\n", i, b, b)
-			// }
-			// fmt.Println()
-			// fmt.Print(" - >")
-			// fmt.Print(b1[16:])
-			// fmt.Print(" - >")
-			// fmt.Println(ie)
+			ie.inputType = int(binary.LittleEndian.Uint16(b1[16:18]))
+			ie.inputCode = int(binary.LittleEndian.Uint16(b1[18:20]))
+			ie.inputValue = int(binary.LittleEndian.Uint32(b1[20:24]))
+
 			if ie.inputType == 1 && ie.inputValue == 1 {
 				data <- *ie
 			}
@@ -71,7 +60,14 @@ func main() {
 		defer wg.Done()
 		for true {
 			keylog := <-data
-			fmt.Println(keylog.inputCode)
+			key := codes[keylog.inputCode]
+			if key == "ENTER" {
+				fmt.Println()
+			} else if key == "SPACE" {
+				fmt.Print(" ")
+			} else {
+				fmt.Print(key)
+			}
 		}
 	}()
 
