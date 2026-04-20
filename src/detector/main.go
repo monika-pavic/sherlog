@@ -22,7 +22,13 @@ func main() {
 	}
 
 	// 4. Scan ausführen
-	results, err := lsof.Scan(checker)
+	ticker := time.NewTicker(1 * time.Second)
+
+
+    go func() {
+        for t := range ticker.C {
+            log.Printf("Tick at: %v\n", t.UTC())
+				results, err := lsof.Scan(checker)
 	if err != nil {
 		fmt.Print("blöd")
 	}
@@ -32,4 +38,12 @@ func main() {
 		fmt.Printf("Datei: %s\n", file)
 		fmt.Printf("Verwendet von PIDs: %v\n\n", pids)
 	}
+        
+        }
+    }()
+
+    time.Sleep(5 * time.Second)
+    ticker.Stop()
+
+
 }
