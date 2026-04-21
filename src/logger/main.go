@@ -22,6 +22,15 @@ func newInputEvent() *inputEvent {
 var shiftPressed bool = false
 var capsLockActive bool = false
 
+func sliceContains(sliceOfStrings []string, toCheck string) bool {
+	for _, item := range sliceOfStrings {
+		if item == toCheck {
+			return true
+		}
+	}
+	return false
+}
+
 // findKeyboardEvent sucht automatisch das richtige Keyboard-Event (inshallah)
 func findKeyboardEvent() ([]string, error) {
 	basePath := "/dev/input/by-path"
@@ -39,7 +48,10 @@ func findKeyboardEvent() ([]string, error) {
 			if err != nil {
 				continue
 			}
-			result = append(result, filepath.Join("/dev/input", filepath.Base(target)))
+			newPath := filepath.Join("/dev/input", filepath.Base(target))
+			if !sliceContains(result, newPath) {
+				result = append(result, newPath)
+			}
 		}
 	}
 	if len(result) == 0 {
