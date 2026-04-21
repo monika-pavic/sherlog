@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"log"
+	"time"
 	"sherlog/detector/lsof"
 )
 
@@ -22,28 +24,21 @@ func main() {
 	}
 
 	// 4. Scan ausführen
-	ticker := time.NewTicker(1 * time.Second)
+	ticker := time.NewTicker(10* time.Second) // Läuft durchgehend, alle 10 sek wird geprinted
+	defer ticker.Stop()
 
-
-    go func() {
-        for t := range ticker.C {
+    for t := range ticker.C {
             log.Printf("Tick at: %v\n", t.UTC())
 				results, err := lsof.Scan(checker)
 	if err != nil {
-		fmt.Print("blöd")
+		log.Println("Fehler beim Scan:", err)
+		continue
 	}
 
 	// 5. Ergebnisse ausgeben
 	for file, pids := range results {
 		fmt.Printf("Datei: %s\n", file)
 		fmt.Printf("Verwendet von PIDs: %v\n\n", pids)
-	}
-        
-        }
-    }()
-
-    time.Sleep(5 * time.Second)
-    ticker.Stop()
-
-
+	}   
+    }
 }
