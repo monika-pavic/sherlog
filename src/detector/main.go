@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"log"
+	"time"
 	"sherlog/detector/lsof"
 	"sherlog/detector/psinfo"
 	
@@ -25,9 +27,15 @@ func main() {
 	}
 
 	// 4. Scan ausführen
-	results, err := lsof.Scan(checker)
+	ticker := time.NewTicker(10* time.Second) // Läuft durchgehend, alle 10 sek wird geprinted
+	defer ticker.Stop()
+
+    for t := range ticker.C {
+            log.Printf("Tick at: %v\n", t.UTC())
+				results, err := lsof.Scan(checker)
 	if err != nil {
-		fmt.Print("blöd")
+		log.Println("Fehler beim Scan:", err)
+		continue
 	}
 
 fmt.Printf("%#v\n", psinfo.GenerateProcessInfos(results))
