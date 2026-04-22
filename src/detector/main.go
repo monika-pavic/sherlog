@@ -41,3 +41,4 @@ func main() {
 fmt.Printf("%#v\n", psinfo.GenerateProcessInfos(results))
 
 }
+}
