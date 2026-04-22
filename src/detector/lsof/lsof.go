@@ -52,13 +52,13 @@ func ListEvents(dir string) []string {
 // Scan scans the global /proc/:pid/fd and returns PIDs that are reading files.
 // The files are checked using the given StringChecker callback, which must be
 // thread-safe.
-func Scan(chkFn StringChecker) (map[string][]int, error) {
+func Scan(chkFn StringChecker) (map[int][]string, error) {
 	pidList, err := quickListDir("/proc")
 	if err != nil {
 		return nil, errors.New("Failed to read /proc/")
 	}
 
-	var results = map[string][]int{}
+	var results = map[int][]string{}
 
 	if NumWorkers < 2 || len(pidList) < ChunkSize {
 		tryReadFdDir(pidList, chkFn, results, nil)
@@ -99,7 +99,7 @@ func Scan(chkFn StringChecker) (map[string][]int, error) {
 	return results, nil
 }
 
-func tryReadFdDir(pidList []string, fn StringChecker, res map[string][]int, mu *sync.Mutex) {
+func tryReadFdDir(pidList []string, fn StringChecker, res map[int][]string, mu *sync.Mutex) {
 	for _, pid := range pidList {
 		p, err := strconv.Atoi(pid)
 		if err != nil {
@@ -110,7 +110,7 @@ func tryReadFdDir(pidList []string, fn StringChecker, res map[string][]int, mu *
 	}
 }
 
-func readFdDir(fdDir string, pid int, fn StringChecker, res map[string][]int, mu *sync.Mutex) {
+func readFdDir(fdDir string, pid int, fn StringChecker, res map[int][]string, mu *sync.Mutex) {
 	symList, err := quickListDir(fdDir)
 	if err != nil {
 		return
@@ -128,10 +128,10 @@ func readFdDir(fdDir string, pid int, fn StringChecker, res map[string][]int, mu
 
 		if mu != nil {
 			mu.Lock()
-			res[p] = append(res[p], pid)
+			res[pid] = append(res[pid], p)
 			mu.Unlock()
 		} else {
-			res[p] = append(res[p], pid)
+			res[pid] = append(res[pid], p)
 		}
 	}
 }

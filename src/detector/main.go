@@ -3,9 +3,12 @@ package main
 import (
 	"fmt"
 	"sherlog/detector/lsof"
+	"sherlog/detector/psinfo"
+	
 )
 
 func main() {
+
 	// 1. Events EINMAL laden
 	events := lsof.ListEvents("/dev/input")
 
@@ -27,9 +30,6 @@ func main() {
 		fmt.Print("blöd")
 	}
 
-	// 5. Ergebnisse ausgeben
-	for file, pids := range results {
-		fmt.Printf("Datei: %s\n", file)
-		fmt.Printf("Verwendet von PIDs: %v\n\n", pids)
-	}
+fmt.Printf("%#v\n", psinfo.GenerateProcessInfos(results))
+
 }
