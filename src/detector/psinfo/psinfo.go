@@ -1,23 +1,21 @@
 package psinfo
 
 import (
-
 	psutil "github.com/shirou/gopsutil/v4/process"
 )
 
 type PsInfo interface {
-
 }
 
 type ProcessInfo struct {
-	pid int32
-	ppid int32
-	cmd string
-	name string
-	uptime int64
-	uids []uint32
-	children *[]*psutil.Process
-	binPath string
+	pid        int32
+	ppid       int32
+	cmd        string
+	name       string
+	uptime     int64
+	uids       []uint32
+	children   *[]*psutil.Process
+	binPath    string
 	eventFiles []string
 }
 
@@ -31,8 +29,8 @@ func GenerateProcessInfos(psMap map[int][]string) []ProcessInfo {
 	return result
 }
 
-func NewProcessInfo(pid int32, eventFiles []string) ProcessInfo{
-	
+func NewProcessInfo(pid int32, eventFiles []string) ProcessInfo {
+
 	ps, _ := psutil.NewProcess(pid)
 
 	psPpid, _ := ps.Ppid()
@@ -45,14 +43,14 @@ func NewProcessInfo(pid int32, eventFiles []string) ProcessInfo{
 	psBinPath, _ := ps.Exe()
 
 	return ProcessInfo{
-		pid: pid,
-		ppid: psPpid,
-		cmd: psCmd,
-		name: psName,
-		uptime: psCreateTime,
-		uids: psUids,
-		children: &psChildren,
-		binPath: psBinPath,
+		pid:        pid,
+		ppid:       psPpid,
+		cmd:        psCmd,
+		name:       psName,
+		uptime:     psCreateTime,
+		uids:       psUids,
+		children:   &psChildren,
+		binPath:    psBinPath,
 		eventFiles: eventFiles,
 	}
 
