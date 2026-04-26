@@ -38,8 +38,8 @@ Sherlog combines multiple detection strategies and evaluates them using a behavi
 ### Setup
 
 ```bash
-git clone https://gitlab.mi.hdm-stuttgart.de/jf142/kds.git
-cd kds
+git clone https://gitlab.mi.hdm-stuttgart.de/jf142/sherlog.git
+cd sherlog
 go run main.go
 ```
 

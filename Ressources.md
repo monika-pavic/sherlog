@@ -107,6 +107,14 @@ Shows how professionals analyze suspicious system behavior.
 
 ---
 
+## Byte order
+- https://www.yolinux.com/TUTORIALS/Endian-Byte-Order.html
+
+**Why this matters:** 
+- Different CPU architectures use different byte orders (e.g., x86 is Little Endian, some ARM systems can be Big or Little Endian).
+- To correctly interpret binary data, you must know the byte order in which it is stored.
+- Misinterpreting byte order can lead to incorrect values and hard-to-debug errors.
+
 ## Detection Strategy (Project Context)
 
 Keylogger detection is based on **behavior analysis**, not just process names.
@@ -125,8 +133,5 @@ Combining these signals increases detection accuracy.
 
 Add your own findings, useful commands, and insights here.
 
-Example:
 
-- `lsof /dev/input/event0`
-- `ss -tunap`
-- `ps aux`
+- encoding/binary in GO as help for Endianess
