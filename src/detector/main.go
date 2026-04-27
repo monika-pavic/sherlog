@@ -11,11 +11,16 @@ import (
 
 func main() {
 
+	
 	// 1. Nur relevante Events einmal laden
 	events, err := lsof.ListRelevantEvents("/dev/input")
 	if err != nil {
 		log.Fatalf("konnte relevante Events nicht laden: %v", err)
 	}
+	for _, e := range events {
+		log.Printf("relevantes Event gefunden: %s\n", e)
+	}
+
 
 	// 2. In ein Set umwandeln (für schnellen Lookup)
 	eventSet := make(map[string]struct{}, len(events))
