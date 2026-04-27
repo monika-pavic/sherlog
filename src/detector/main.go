@@ -56,7 +56,14 @@ func main() {
 			continue
 		}
 
-		fmt.Printf("%#v\n", infos)
+		//fmt.Printf("%#v\n", infos)
 
+		// test pidAccess with a specific hardcoded PID (works):
+		files, err := lsof.GetOpenFilesWrite([]int{1957})
+		if err != nil {
+			fmt.Println("Error: ", err)
+			return
+		}
+		fmt.Println(files)
 	}
 }
