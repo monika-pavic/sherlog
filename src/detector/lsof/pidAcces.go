@@ -1,7 +1,6 @@
 package lsof
 
 import (
-	"errors"
 	"bufio"
 	"fmt"
 	"os"
@@ -36,8 +35,12 @@ func GetOpenFilesWrite(pids []int) ([]string, error) {
 				continue
 			}
 
+			if !strings.HasPrefix(target, "/") {
+				continue
+			}
+
 			// read fdinfo
-			fdinfoPath := fmt.Sprintf("/proc/%d/fdinfo/%s", pid, fd.Name())
+			fdinfoPath := fmt.Sprintf("/proc/%d/fdinfo/%s", pid, file.Name())
 
 			flags, err := readFlags(fdinfoPath)
 			if err != nil {
@@ -49,7 +52,7 @@ func GetOpenFilesWrite(pids []int) ([]string, error) {
 			}
 		}
 	}
-	resturn result, nil
+	return result, nil
 }
 
 func readFlags(path string) (int, error) {
