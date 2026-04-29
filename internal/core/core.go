@@ -3,8 +3,8 @@ package core
 import (
 	"fmt"
 	"log"
-	"hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events/lsof"
-	"hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
 	"strings"
 	"time"
 )
@@ -13,7 +13,7 @@ func Hello() {
 
 	fmt.Println("Hello from core")
 	// 1. Nur relevante Events einmal laden
-	events, err := lsof.ListRelevantEvents("/dev/input")
+	events, err := input_events.ListRelevantEvents("/dev/input")
 	if err != nil {
 		log.Fatalf("konnte relevante Events nicht laden: %v", err)
 	}
@@ -43,7 +43,7 @@ func Hello() {
 	for t := range ticker.C {
 		log.Printf("Tick at: %v\n", t.UTC())
 		// Der Scan liefert nur Prozesse, die auf die zuvor gefilterten Events zeigen.
-		results, err := lsof.Scan(checker)
+		results, err := input_events.Scan(checker)
 		if err != nil {
 			log.Println("Fehler beim Scan:", err)
 			continue
@@ -59,7 +59,7 @@ func Hello() {
 		//fmt.Printf("%#v\n", infos)
 
 		// test pidAccess with a specific hardcoded PID (works):
-		files, err := lsof.GetOpenFilesWrite([]int{1957})
+		files, err := input_events.GetOpenFilesWrite([]int{1957})
 		if err != nil {
 			fmt.Println("Error: ", err)
 			return
