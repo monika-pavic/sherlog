@@ -1,15 +1,15 @@
 package types
 
 type KernelModuleResult struct {
-	ModuleName string
+	ModuleName string `json:"moduleName"`
 }
 
 type DisplayEventResult struct {
-	PID int
+	PID int `json:"pid"`
 	// Implement more fields as needed
 }
 
 type EventFilesResult struct {
-	PID        int 
-	EventFiles []string
+	PID        int      `json:"pid"`
+	EventFiles []string `json:"eventFiles"`
 }
