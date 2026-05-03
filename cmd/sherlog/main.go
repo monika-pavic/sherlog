@@ -5,5 +5,5 @@ import (
 )
 
 func main() {
-	core.Hello()
+	core.RunSherlog()
 }

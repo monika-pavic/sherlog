@@ -1,69 +1,37 @@
 package core
 
 import (
-	"fmt"
 	"log"
+
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
-	"strings"
-	"time"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/types"
 )
 
-func Hello() {
+func RunSherlog() {
+	log.Println("Starting Sherlog...")
 
-	fmt.Println("Hello from core")
-	// 1. Nur relevante Events einmal laden
-	events, err := input_events.ListRelevantEvents("/dev/input")
-	if err != nil {
-		log.Fatalf("konnte relevante Events nicht laden: %v", err)
-	}
-	for _, e := range events {
-		log.Printf("relevantes Event gefunden: %s\n", e)
-	}
+	// Initialize the scanners.
+	var scannersList []scanners.Scanner[types.EventFilesResult]
 
-
-	// 2. In ein Set umwandeln (für schnellen Lookup)
-	eventSet := make(map[string]struct{}, len(events))
-	for _, e := range events {
-		eventSet[e] = struct{}{}
+	if sc, err := input_events.NewInputEventScanner("/dev/input"); err != nil {
+		log.Println("Failed to create /dev/input scanner:", err)
+	} else {
+		scannersList = append(scannersList, sc)
 	}
 
-	// 3. Checker definieren (Closure greift auf eventSet zu)
-	checker := func(path string) bool {
-		// Einige FD-Einträge hängen nach dem Löschen noch mit "(deleted)" am Pfad.
-		path = strings.TrimSuffix(path, " (deleted)")
-		_, ok := eventSet[path]
-		return ok
-	}
-
-	// 4. Scan ausführen
-	ticker := time.NewTicker(10 * time.Second) // Läuft durchgehend, alle 10 sek wird geprinted
-	defer ticker.Stop()
-
-	for t := range ticker.C {
-		log.Printf("Tick at: %v\n", t.UTC())
-		// Der Scan liefert nur Prozesse, die auf die zuvor gefilterten Events zeigen.
-		results, err := input_events.Scan(checker)
+	var allResults []types.EventFilesResult
+	for _, sc := range scannersList {
+		res, err := sc.Scan()
 		if err != nil {
-			log.Println("Fehler beim Scan:", err)
+			log.Println("Error running input event scanner:", err)
 			continue
 		}
+		log.Printf("Input event scanner found %d candidates", len(res))
+		allResults = append(allResults, res...)
+	}
 
-		// Die Prozessdaten werden erst erzeugt, wenn wirklich Treffer vorhanden sind.
-		infos := psinfo.GenerateProcessInfos(results)
-		if len(infos) == 0 {
-			fmt.Println("keine relevanten Prozesse gefunden")
-			continue
-		}
-
-		//fmt.Printf("%#v\n", infos)
-
-		// test pidAccess with a specific hardcoded PID (works):
-		files, err := input_events.GetOpenFilesWrite([]int{1957})
-		if err != nil {
-			fmt.Println("Error: ", err)
-			return
-		}
-		fmt.Println(files)
+	for _, result := range allResults {
+		log.Printf("Input event result: pid=%d files=%v", result.PID, result.EventFiles)
 	}
 }
