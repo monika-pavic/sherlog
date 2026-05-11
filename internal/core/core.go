@@ -3,35 +3,35 @@ package core
 import (
 	"log"
 
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/types"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/files"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/network"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
 )
 
 func RunSherlog() {
 	log.Println("Starting Sherlog...")
 
-	// Initialize the scanners.
-	var scannersList []scanners.Scanner[types.EventFilesResult]
+	aggregator := newAggregator()
 
-	if sc, err := input_events.NewInputEventScanner("/dev/input"); err != nil {
-		log.Println("Failed to create /dev/input scanner:", err)
-	} else {
-		scannersList = append(scannersList, sc)
-	}
+	aggregator.addInputScanner("/dev/input")
 
-	var allResults []types.EventFilesResult
-	for _, sc := range scannersList {
-		res, err := sc.Scan()
+	results := aggregator.BigScan()
+
+	for _, result := range results {
+		processFiles, err := files.GetOpenFilesWrite(result.PID)
+
 		if err != nil {
-			log.Println("Error running input event scanner:", err)
+			log.Printf("Error getting open files for PID %d: %v", result.PID, err)
 			continue
 		}
-		log.Printf("Input event scanner found %d candidates", len(res))
-		allResults = append(allResults, res...)
+
+		candidate := newCandidate(
+			psinfo.NewProcessInfo(int32(result.PID)),
+			network.GetNetworkConnections(int32(result.PID)),
+			processFiles,
+		)
+
+		log.Printf("Input event result: pid=%d", candidate)
 	}
 
-	for _, result := range allResults {
-		log.Printf("Input event result: pid=%d files=%v", result.PID, result.EventFiles)
-	}
 }

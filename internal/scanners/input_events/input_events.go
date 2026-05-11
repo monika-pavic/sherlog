@@ -16,7 +16,7 @@ type EventFileScanner struct {
 	checker func(string) bool
 }
 
-var _ scanners.Scanner[types.EventFilesResult] = (*EventFileScanner)(nil)
+var _ scanners.Scanner[types.Result] = (*EventFileScanner)(nil)
 
 // Constructs the default /dev/input event scanner and initializes its lsof checker.
 func NewInputEventScanner(folder string) (*EventFileScanner, error) {
@@ -49,8 +49,8 @@ func NewGenericInputEventScanner(folder string, filter func(string) ([]string, e
 	return &EventFileScanner{folder: folder, filter: filter, checker: checker}, nil
 }
 
-//Scan for processes that have relevant event files open.
-func (s *EventFileScanner) Scan() ([]types.EventFilesResult, error) {
+// Scan for processes that have relevant event files open.
+func (s *EventFileScanner) Scan() ([]types.Result, error) {
 	eventFiles, err := s.filter(s.folder)
 	if err != nil {
 		log.Println("Error listing relevant events:", err)
@@ -71,9 +71,9 @@ func (s *EventFileScanner) Scan() ([]types.EventFilesResult, error) {
 		return nil, err
 	}
 
-	result := make([]types.EventFilesResult, 0, len(results))
-	for pid, files := range results {
-		result = append(result, types.EventFilesResult{PID: pid, EventFiles: files})
+	result := make([]types.Result, 0, len(results))
+	for pid, _ := range results {
+		result = append(result, types.Result{PID: pid})
 	}
 
 	return result, nil
