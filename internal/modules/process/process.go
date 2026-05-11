@@ -1,4 +1,4 @@
-package psinfo
+package process
 
 import (
 	"bufio"

@@ -1,14 +1,14 @@
 package core
 
 import (
-	"fmt"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/files"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/kernel"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/network"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/process"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/types"
 )
@@ -38,6 +38,7 @@ type AccessFinding struct {
 	Description string
 	Active      bool
 	Severity    string
+	RiskPoints  int
 	Examples    []string
 }
 
@@ -72,8 +73,10 @@ func DetectSuspiciousProcesses(inputDir string) ([]SuspiciousProcess, error) {
 }
 
 func AnalyzeSuspiciousProcess(result types.EventFilesResult) SuspiciousProcess {
-	info := psinfo.NewProcessInfo(int32(result.PID), result.EventFiles)
-	descriptors, _ := files.GetOpenFileDescriptors(result.PID)
+	info := process.NewProcessInfo(int32(result.PID), result.EventFiles)
+	fileAccess := files.AnalyzeProcess(result.PID)
+	networkAccess := network.AnalyzeProcess(result.PID)
+	kernelAccess := kernel.AnalyzeProcess(result.PID)
 
 	p := SuspiciousProcess{
 		PID:        info.PID(),
@@ -85,19 +88,25 @@ func AnalyzeSuspiciousProcess(result types.EventFilesResult) SuspiciousProcess {
 		Exe:        info.BinaryPath(),
 		Cwd:        info.Cwd(),
 		EventFiles: info.EventFiles(),
-		FDs:        convertFileDescriptors(descriptors),
+		FDs:        buildDescriptors(fileAccess, networkAccess),
 	}
-	p.Accesses = buildAccessList(p)
+	p.Accesses = buildAccessList(p, fileAccess, networkAccess, kernelAccess)
 	p.RiskScore = riskScore(p.Accesses)
 	return p
 }
 
-func convertFileDescriptors(descriptors []files.OpenFileDescriptor) []FileDescriptor {
-	result := make([]FileDescriptor, 0, len(descriptors))
-	for _, descriptor := range descriptors {
+func buildDescriptors(fileAccess files.FileAccess, networkAccess network.SocketAccess) []FileDescriptor {
+	result := make([]FileDescriptor, 0, len(fileAccess.OpenFiles)+len(networkAccess.Sockets))
+	for _, descriptor := range fileAccess.OpenFiles {
 		result = append(result, FileDescriptor{
 			Target: descriptor.Target,
 			Mode:   descriptor.Mode,
+		})
+	}
+	for _, socket := range networkAccess.Sockets {
+		result = append(result, FileDescriptor{
+			Target: socket,
+			Mode:   "socket",
 		})
 	}
 
@@ -107,118 +116,92 @@ func convertFileDescriptors(descriptors []files.OpenFileDescriptor) []FileDescri
 	return result
 }
 
-func buildAccessList(p SuspiciousProcess) []AccessFinding {
-	var (
-		readFiles       []string
-		writeFiles      []string
-		networkSockets  []string
-		displayHandles  []string
-		audioHandles    []string
-		cameraHandles   []string
-		ttyHandles      []string
-		sensitiveFiles  []string
-		memoryMapStatus []string
-	)
-
-	for _, fd := range p.FDs {
-		target := fd.Target
-		switch {
-		case strings.HasPrefix(target, "socket:"):
-			networkSockets = append(networkSockets, target)
-		case strings.Contains(target, "/tmp/.X11-unix") || strings.Contains(target, "wayland-"):
-			displayHandles = append(displayHandles, target)
-		case strings.HasPrefix(target, "/dev/snd") || strings.HasPrefix(target, "/dev/audio"):
-			audioHandles = append(audioHandles, target)
-		case strings.HasPrefix(target, "/dev/video"):
-			cameraHandles = append(cameraHandles, target)
-		case strings.HasPrefix(target, "/dev/tty") || strings.HasPrefix(target, "/dev/pts"):
-			ttyHandles = append(ttyHandles, target)
-		case isSensitivePath(target):
-			sensitiveFiles = append(sensitiveFiles, target)
-		}
-
-		if strings.HasPrefix(target, "/") && !strings.HasPrefix(target, "/dev/input/event") {
-			readFiles = append(readFiles, target)
-			if fd.Mode == "write" || fd.Mode == "read/write" {
-				writeFiles = append(writeFiles, target)
-			}
-		}
-	}
-
-	if fileReadable(fmt.Sprintf("/proc/%d/maps", p.PID)) {
-		memoryMapStatus = append(memoryMapStatus, fmt.Sprintf("/proc/%d/maps", p.PID))
-	}
-
+func buildAccessList(
+	p SuspiciousProcess,
+	fileAccess files.FileAccess,
+	networkAccess network.SocketAccess,
+	kernelAccess kernel.KernelAccess,
+) []AccessFinding {
 	return []AccessFinding{
 		{
 			Name:        "Tastatureingaben",
 			Description: "/dev/input/event Handles",
 			Active:      len(p.EventFiles) > 0,
 			Severity:    "WARN",
+			RiskPoints:  10,
 			Examples:    p.EventFiles,
 		},
 		{
 			Name:        "Netzwerk",
 			Description: "offene Socket-Handles",
-			Active:      len(networkSockets) > 0,
+			Active:      len(networkAccess.Sockets) > 0,
 			Severity:    "WARN",
-			Examples:    networkSockets,
+			RiskPoints:  8,
+			Examples:    networkAccess.Sockets,
 		},
 		{
 			Name:        "Dateien lesen",
 			Description: "geoeffnete Dateipfade",
-			Active:      len(readFiles) > 0,
+			Active:      len(fileAccess.ReadFiles) > 0,
 			Severity:    "INFO",
-			Examples:    compactStrings(readFiles),
+			RiskPoints:  2,
+			Examples:    fileAccess.ReadFiles,
 		},
 		{
 			Name:        "Dateien schreiben",
 			Description: "FDs mit Schreibrechten",
-			Active:      len(writeFiles) > 0,
+			Active:      len(fileAccess.WriteFiles) > 0,
 			Severity:    "WARN",
-			Examples:    compactStrings(writeFiles),
+			RiskPoints:  7,
+			Examples:    fileAccess.WriteFiles,
 		},
 		{
 			Name:        "Display/Clipboard",
 			Description: "X11/Wayland Handles",
-			Active:      len(displayHandles) > 0,
+			Active:      len(fileAccess.DisplayHandles) > 0,
 			Severity:    "WARN",
-			Examples:    displayHandles,
+			RiskPoints:  8,
+			Examples:    fileAccess.DisplayHandles,
 		},
 		{
 			Name:        "Audio",
 			Description: "/dev/snd oder /dev/audio",
-			Active:      len(audioHandles) > 0,
+			Active:      len(fileAccess.AudioHandles) > 0,
 			Severity:    "WARN",
-			Examples:    audioHandles,
+			RiskPoints:  6,
+			Examples:    fileAccess.AudioHandles,
 		},
 		{
 			Name:        "Kamera",
 			Description: "/dev/video Handles",
-			Active:      len(cameraHandles) > 0,
+			Active:      len(fileAccess.CameraHandles) > 0,
 			Severity:    "WARN",
-			Examples:    cameraHandles,
+			RiskPoints:  9,
+			Examples:    fileAccess.CameraHandles,
 		},
 		{
 			Name:        "Terminal",
 			Description: "TTY/PTY Handles",
-			Active:      len(ttyHandles) > 0,
+			Active:      len(fileAccess.TTYHandles) > 0,
 			Severity:    "INFO",
-			Examples:    ttyHandles,
+			RiskPoints:  3,
+			Examples:    fileAccess.TTYHandles,
 		},
 		{
 			Name:        "Sensible Dateien",
 			Description: "SSH, Browser- oder Secret-Pfade",
-			Active:      len(sensitiveFiles) > 0,
+			Active:      len(fileAccess.SensitiveFiles) > 0,
 			Severity:    "WARN",
-			Examples:    compactStrings(sensitiveFiles),
+			RiskPoints:  9,
+			Examples:    fileAccess.SensitiveFiles,
 		},
 		{
 			Name:        "Memory Maps",
 			Description: "Prozess-Mappings lesbar",
-			Active:      len(memoryMapStatus) > 0,
+			Active:      len(kernelAccess.MemoryMaps) > 0,
 			Severity:    "INFO",
-			Examples:    memoryMapStatus,
+			RiskPoints:  4,
+			Examples:    kernelAccess.MemoryMaps,
 		},
 	}
 }
@@ -229,59 +212,9 @@ func riskScore(accesses []AccessFinding) int {
 		if !access.Active {
 			continue
 		}
-		switch access.Severity {
-		case "WARN":
-			score += 20
-		default:
-			score += 7
-		}
+		score += access.RiskPoints
 	}
 	return min(score, 99)
-}
-
-func isSensitivePath(path string) bool {
-	p := strings.ToLower(path)
-	sensitiveParts := []string{
-		"/.ssh/",
-		"/.gnupg/",
-		"/keyring",
-		"/secrets",
-		"/password",
-		"/cookies",
-		"/login data",
-		"/firefox/",
-		"/chromium/",
-		"/google-chrome/",
-	}
-	for _, part := range sensitiveParts {
-		if strings.Contains(p, part) {
-			return true
-		}
-	}
-	return false
-}
-
-func fileReadable(path string) bool {
-	file, err := os.Open(path)
-	if err != nil {
-		return false
-	}
-	_ = file.Close()
-	return true
-}
-
-func compactStrings(values []string) []string {
-	seen := map[string]struct{}{}
-	result := make([]string, 0, len(values))
-	for _, value := range values {
-		if _, ok := seen[value]; ok {
-			continue
-		}
-		seen[value] = struct{}{}
-		result = append(result, value)
-	}
-	sort.Strings(result)
-	return result
 }
 
 func uidString(uids []uint32) string {

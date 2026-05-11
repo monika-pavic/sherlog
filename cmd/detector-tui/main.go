@@ -44,18 +44,31 @@ var (
 			Foreground(lipgloss.Color("196")).
 			Bold(true)
 
+	riskLowStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("42"))
+
+	riskMidStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("214"))
+
+	riskHighStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("196"))
+
+	riskEmptyStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("238"))
+
 	hintStyle = lipgloss.NewStyle().
 			Foreground(lipgloss.Color("244"))
 )
 
 type model struct {
-	width     int
-	height    int
-	selected  int
-	processes []processView
-	err       error
-	lastScan  time.Time
-	scanning  bool
+	width        int
+	height       int
+	selected     int
+	accessScroll int
+	processes    []processView
+	err          error
+	lastScan     time.Time
+	scanning     bool
 }
 
 type processView = core.SuspiciousProcess
@@ -101,11 +114,21 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "up", "k":
 			if len(m.processes) > 0 && m.selected > 0 {
 				m.selected--
+				m.accessScroll = 0
 			}
 		case "down", "j":
 			if len(m.processes) > 0 && m.selected < len(m.processes)-1 {
 				m.selected++
+				m.accessScroll = 0
 			}
+		case "pgup", "ctrl+u", "left":
+			m.accessScroll = max(0, m.accessScroll-5)
+		case "pgdown", "ctrl+d", "right":
+			m.accessScroll += 5
+		case "home":
+			m.accessScroll = 0
+		case "end":
+			m.accessScroll = 999999
 		case "r":
 			m.scanning = true
 			return m, scanCmd()
@@ -218,24 +241,28 @@ func (m model) renderProcessDetails(width, height int) string {
 }
 
 func (m model) renderAccessPanel(width, height int) string {
-	lines := []string{titleStyle.Render("Datenzugriffe")}
+	contentHeight := max(1, height-3)
 	p, ok := m.selectedProcess()
 	if !ok {
+		lines := []string{titleStyle.Render("Datenzugriffe")}
 		lines = append(lines, "", mutedStyle.Render("Waehle links einen Prozess aus."))
 		return panel(width, height, strings.Join(lines, "\n"))
 	}
 
+	var lines []string
 	for _, access := range p.Accesses {
 		icon := okStyle.Render("✓")
 		status := "kein Zugriff erkannt"
 		lineStyle := lipgloss.NewStyle()
+		points := 0
 		if access.Active {
 			icon = warnStyle.Render("⚠")
 			status = access.Severity
 			lineStyle = warnStyle
+			points = access.RiskPoints
 		}
 
-		lines = append(lines, fmt.Sprintf("%s %s", icon, lineStyle.Render(access.Name)))
+		lines = append(lines, accessRiskLine(width-4, icon, lineStyle.Render(access.Name), points))
 		lines = append(lines, "  "+mutedStyle.Render(truncate(status+": "+access.Description, width-6)))
 		for _, example := range firstN(access.Examples, 3) {
 			lines = append(lines, "  "+truncate(example, width-6))
@@ -250,11 +277,21 @@ func (m model) renderAccessPanel(width, height int) string {
 		}
 	}
 
-	return panel(width, height, strings.Join(lines, "\n"))
+	visibleHeight := max(1, contentHeight-1)
+	maxScroll := max(0, len(lines)-visibleHeight)
+	scroll := min(m.accessScroll, maxScroll)
+	title := "Datenzugriffe"
+	if maxScroll > 0 {
+		title = fmt.Sprintf("Datenzugriffe  %d/%d", scroll+1, maxScroll+1)
+	}
+
+	visible := scrollLines(lines, scroll, visibleHeight)
+	content := strings.Join(append([]string{titleStyle.Render(title)}, visible...), "\n")
+	return panelNoCrop(width, height, content)
 }
 
 func (m model) renderFooter() string {
-	parts := []string{"↑/↓ Auswahl", "r Scan", "q Ende"}
+	parts := []string{"↑/↓ Auswahl", "←/→ Zugriff scroll", "r Scan", "q Ende"}
 	if !m.lastScan.IsZero() {
 		parts = append(parts, "letzter Scan "+m.lastScan.Format("15:04:05"))
 	}
@@ -296,6 +333,10 @@ func panel(width, height int, content string) string {
 	return panelStyle.Width(width - 2).Height(height - 2).Render(cropLines(content, max(1, height-3)))
 }
 
+func panelNoCrop(width, height int, content string) string {
+	return panelStyle.Width(width - 2).Height(height - 2).Render(content)
+}
+
 func field(name, value string, width int) string {
 	return mutedStyle.Render(name+": ") + truncate(value, max(8, width-len(name)-6))
 }
@@ -329,6 +370,42 @@ func cropLines(value string, maxLines int) string {
 		return "…"
 	}
 	return strings.Join(append(lines[:maxLines-1], "…"), "\n")
+}
+
+func scrollLines(lines []string, offset, height int) []string {
+	if len(lines) == 0 || height <= 0 {
+		return nil
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	if offset >= len(lines) {
+		offset = max(0, len(lines)-1)
+	}
+	end := min(len(lines), offset+height)
+	return lines[offset:end]
+}
+
+func riskBar(points, maxPoints int) string {
+	points = max(0, min(points, maxPoints))
+	filled := strings.Repeat("█", points)
+	empty := strings.Repeat("░", maxPoints-points)
+
+	style := riskLowStyle
+	if points >= 7 {
+		style = riskHighStyle
+	} else if points >= 4 {
+		style = riskMidStyle
+	}
+
+	return style.Render(filled) + riskEmptyStyle.Render(empty)
+}
+
+func accessRiskLine(width int, icon, name string, points int) string {
+	left := fmt.Sprintf("%s %s", icon, name)
+	right := fmt.Sprintf("%s %2d/10", riskBar(points, 10), points)
+	spacerWidth := max(1, width-lipgloss.Width(left)-lipgloss.Width(right))
+	return left + strings.Repeat(" ", spacerWidth) + right
 }
 
 func truncate(value string, width int) string {
