@@ -8,11 +8,11 @@ import (
 
 type Candidate struct {
 	info    psinfo.ProcessInfo
-	network network.NetworkConnection
-	files   files.ProcessFiles
+	network []network.NetworkConnection
+	files   []files.OpenFile
 }
 
-func newCandidate(info psinfo.ProcessInfo, network network.NetworkConnection, files files.ProcessFiles) Candidate {
+func newCandidate(info psinfo.ProcessInfo, network []network.NetworkConnection, files []files.OpenFile) Candidate {
 	return Candidate{
 		info:    info,
 		network: network,

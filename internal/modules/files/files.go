@@ -15,66 +15,64 @@ type OpenFile struct { //Frage: Hier auch PID???
 	Inode uint64
 }
 
-func GetOpenFilesWrite(pids []int) ([]OpenFile, error) {
+func GetOpenFilesWrite(pid int) ([]OpenFile, error) {
 	var result []OpenFile
 
 	seen := make(map[string]bool)
 
-	// outer loop that goes through every PID
-	for _, pid := range pids {
-		fdDir := fmt.Sprintf("/proc/%d/fd", pid)
+	fdDir := fmt.Sprintf("/proc/%d/fd", pid)
 
-		fds, err := os.ReadDir(fdDir)
+	fds, err := os.ReadDir(fdDir)
+	if err != nil {
+		return nil, err
+	}
+	// inner loop that goes through every fd (file)
+	for _, file := range fds {
+		fdPath := filepath.Join(fdDir, file.Name())
+
+		// check if fd is "real" file or just symlink
+		target, err := os.Readlink(fdPath)
 		if err != nil {
 			continue
 		}
-		// inner loop that goes through every fd (file)
-		for _, file := range fds {
-			fdPath := filepath.Join(fdDir, file.Name())
-
-			// check if fd is "real" file or just symlink
-			target, err := os.Readlink(fdPath)
-			if err != nil {
-				continue
-			}
-			// ignore /dev/iput/eventx
-			if strings.HasPrefix(target, "/dev/input/event") {
-				continue
-			}
-
-			if !strings.HasPrefix(target, "/") {
-				continue
-			}
-
-			// read fdinfo
-			fdinfoPath := fmt.Sprintf("/proc/%d/fdinfo/%s", pid, file.Name())
-
-			flags, err := readFlags(fdinfoPath)
-			if err != nil {
-				continue
-			}
-			// check write rights
-			if isWrite(flags) {
-				continue
-			}
-
-			//check for duplicates
-			if !seen[target] {
-				continue
-			}
-			var st syscall.Stat_t
-			if err := syscall.Stat(fdPath, &st); err != nil {
-				continue
-			}
-
-			result = append(result, OpenFile{
-				Path:  target,
-				Inode: st.Ino,
-			})
-
-			seen[target] = true
+		// ignore /dev/iput/eventx
+		if strings.HasPrefix(target, "/dev/input/event") {
+			continue
 		}
+
+		if !strings.HasPrefix(target, "/") {
+			continue
+		}
+
+		// read fdinfo
+		fdinfoPath := fmt.Sprintf("/proc/%d/fdinfo/%s", pid, file.Name())
+
+		flags, err := readFlags(fdinfoPath)
+		if err != nil {
+			continue
+		}
+		// check write rights
+		if isWrite(flags) {
+			continue
+		}
+
+		//check for duplicates
+		if !seen[target] {
+			continue
+		}
+		var st syscall.Stat_t
+		if err := syscall.Stat(fdPath, &st); err != nil {
+			continue
+		}
+
+		result = append(result, OpenFile{
+			Path:  target,
+			Inode: st.Ino,
+		})
+
+		seen[target] = true
 	}
+
 	return result, nil
 }
 

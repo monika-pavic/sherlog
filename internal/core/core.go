@@ -18,17 +18,24 @@ func RunSherlog() {
 	results := aggregator.BigScan()
 
 	for _, result := range results {
-		processFiles, err := files.GetOpenFilesWrite(result.PID)
+		openFiles, err := files.GetOpenFilesWrite(result.PID)
 
 		if err != nil {
 			log.Printf("Error getting open files for PID %d: %v", result.PID, err)
 			continue
 		}
 
+		networkConnection, err := network.GetNetworkConnections(result.PID)
+
+		if err != nil {
+			log.Printf("Error getting network connection for PID %d: %v", result.PID, err)
+			continue
+		}
+
 		candidate := newCandidate(
 			psinfo.NewProcessInfo(int32(result.PID)),
-			network.GetNetworkConnections(int32(result.PID)),
-			processFiles,
+			networkConnection,
+			openFiles,
 		)
 
 		log.Printf("Input event result: pid=%d", candidate)
