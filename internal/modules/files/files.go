@@ -7,62 +7,75 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 )
 
-type ProcessFiles struct {
-	EventFiles []string `json:"eventFiles"`
+type OpenFile struct { //Frage: Hier auch PID???
+	Path  string
+	Inode uint64
 }
 
-func newProcessFiles() ProcessFiles {
-	eventFiles := make([]string, 0)
-	return ProcessFiles{
-		EventFiles: eventFiles,
-	}
-}
+func GetOpenFilesWrite(pids []int) ([]OpenFile, error) {
+	var result []OpenFile
 
-func GetOpenFilesWrite(pid int) (ProcessFiles, error) {
-	processFiles := newProcessFiles()
+	seen := make(map[string]bool)
 
-	var result []string
-	fdDir := fmt.Sprintf("/proc/%d/fd", pid)
+	// outer loop that goes through every PID
+	for _, pid := range pids {
+		fdDir := fmt.Sprintf("/proc/%d/fd", pid)
 
-	fds, err := os.ReadDir(fdDir)
-	if err != nil {
-		return ProcessFiles{}, err
-	}
-	// inner loop that goes through every fd (file)
-	for _, file := range fds {
-		fdPath := filepath.Join(fdDir, file.Name())
-
-		// check if fd is "real" file or just symlink:
-		target, err := os.Readlink(fdPath)
+		fds, err := os.ReadDir(fdDir)
 		if err != nil {
 			continue
 		}
-		// ignore /dev/iput/eventx
-		if strings.HasPrefix(target, "/dev/input/event") {
-			continue
-		}
+		// inner loop that goes through every fd (file)
+		for _, file := range fds {
+			fdPath := filepath.Join(fdDir, file.Name())
 
-		if !strings.HasPrefix(target, "/") {
-			continue
-		}
+			// check if fd is "real" file or just symlink
+			target, err := os.Readlink(fdPath)
+			if err != nil {
+				continue
+			}
+			// ignore /dev/iput/eventx
+			if strings.HasPrefix(target, "/dev/input/event") {
+				continue
+			}
 
-		// read fdinfo
-		fdinfoPath := fmt.Sprintf("/proc/%d/fdinfo/%s", pid, file.Name())
+			if !strings.HasPrefix(target, "/") {
+				continue
+			}
 
-		flags, err := readFlags(fdinfoPath)
-		if err != nil {
-			continue
-		}
-		// check write rights
-		if isWrite(flags) {
-			result = append(result, target)
+			// read fdinfo
+			fdinfoPath := fmt.Sprintf("/proc/%d/fdinfo/%s", pid, file.Name())
+
+			flags, err := readFlags(fdinfoPath)
+			if err != nil {
+				continue
+			}
+			// check write rights
+			if isWrite(flags) {
+				continue
+			}
+
+			//check for duplicates
+			if !seen[target] {
+				continue
+			}
+			var st syscall.Stat_t
+			if err := syscall.Stat(fdPath, &st); err != nil {
+				continue
+			}
+
+			result = append(result, OpenFile{
+				Path:  target,
+				Inode: st.Ino,
+			})
+
+			seen[target] = true
 		}
 	}
-
-	processFiles.EventFiles = result
-	return processFiles, nil
+	return result, nil
 }
 
 func readFlags(path string) (int, error) {
