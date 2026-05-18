@@ -10,7 +10,7 @@ import (
 	"syscall"
 )
 
-type OpenFile struct { //Frage: Hier auch PID???
+type OpenFile struct {
 	Path  string
 	Inode uint64
 }
