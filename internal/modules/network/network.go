@@ -78,11 +78,11 @@ func GetSocketRefs(pid int) ([]SocketRef, error) {
 	return result, nil
 }
 
-// check for matches in /proc/net/tcp
+// check for matches in /proc/net/tcp OR /tcp6 OR /udp OR /udp6
 
-func ResolveTCPConnection(inode uint64) (*NetworkConnection, error) {
+func ResolveConnection(tablePath string, protocol string, inode uint64) (*NetworkConnection, error) {
 
-	file, err := os.Open("/proc/net/tcp")
+	file, err := os.Open(tablePath)
 	if err != nil {
 		return nil, err
 	}
@@ -122,14 +122,25 @@ func ResolveTCPConnection(inode uint64) (*NetworkConnection, error) {
 		remoteHex := fields[2]
 		stateHex := fields[3]
 
-		localAddr := decodeHexAddress(localHex)
-		remoteAddr := decodeHexAddress(remoteHex)
+		var localAddr string
+		var remoteAddr string
+
+		if protocol == "tcp6" {
+
+			localAddr = decodeIPv6(localHex)
+			remoteAddr = decodeIPv6(remoteHex)
+
+		} else {
+			localAddr = decodeIPv4(localHex)
+			remoteAddr = decodeIPv4(remoteHex)
+		}
+
 		state := decodeTCPState(stateHex)
 
 		conn := NetworkConnection{
 			LocalAddr:  localAddr,
 			RemoteAddr: remoteAddr,
-			Protocol:   "tcp",
+			Protocol:   protocol,
 			State:      state,
 			Inode:      inode,
 		}
@@ -141,7 +152,7 @@ func ResolveTCPConnection(inode uint64) (*NetworkConnection, error) {
 	return nil, fmt.Errorf("connection not found")
 }
 
-func GetNetworkConnection(pid int) ([]NetworkConnection, error) {
+func GetNetworkConnections(pid int) ([]NetworkConnection, error) {
 
 	var result []NetworkConnection
 
@@ -150,22 +161,29 @@ func GetNetworkConnection(pid int) ([]NetworkConnection, error) {
 		return nil, err
 	}
 
+	//try tcp
 	for _, ref := range socketRefs {
+		conn, err := ResolveConnection("/proc/net/tcp", "tcp", ref.Inode)
 
-		conn, err := ResolveTCPConnection(ref.Inode)
-		if err != nil {
+		if err == nil {
+			conn.PID = ref.PID
+			result = append(result, *conn)
+
 			continue
 		}
 
-		conn.PID = ref.PID
+		// try tcp6
+		conn, err = ResolveConnection("/proc/net/tcp6", "tcp6", ref.Inode)
 
-		result = append(result, *conn)
+		if err == nil {
+			conn.PID = ref.PID
+			result = append(result, *conn)
+		}
 	}
-
 	return result, nil
 }
 
-func decodeHexAddress(addr string) string {
+func decodeIPv4(addr string) string {
 	parts := strings.Split(addr, ":")
 	if len(parts) != 2 {
 		return ""
@@ -190,6 +208,11 @@ func decodeHexAddress(addr string) string {
 	ip := fmt.Sprintf("%d.%d.%d.%d", b[3], b[2], b[1], b[0])
 
 	return fmt.Sprintf("%s:%d", ip, port)
+}
+
+// todo: Implement me
+func decodeIPv6(addr string) string {
+	return addr
 }
 
 func decodeTCPState(state string) string {
