@@ -27,11 +27,29 @@ type NetworkConnection struct {
 	RemoteAddr string
 	Protocol   string
 	State      string
-
-	Inode uint64
+	Inode      uint64
 }
 
-func GetSocketRefs(pid int) ([]SocketRef, error) {
+func GetNetworkInformation(pid int) (NetworkInformation, error) {
+	connections, err := getNetworkConnections(pid)
+
+	if err != nil {
+		return NetworkInformation{}, err
+	}
+
+	references, err := getSocketRefs(pid)
+
+	if err != nil {
+		return NetworkInformation{}, err
+	}
+
+	return NetworkInformation{
+		NetworkConnections: connections,
+		SocketRefs:         references,
+	}, nil
+}
+
+func getSocketRefs(pid int) ([]SocketRef, error) {
 
 	var result []SocketRef
 
@@ -85,7 +103,7 @@ func GetSocketRefs(pid int) ([]SocketRef, error) {
 
 // check for matches in /proc/net/tcp OR /tcp6 OR /udp OR /udp6
 
-func ResolveConnection(tablePath string, protocol string, inode uint64) (*NetworkConnection, error) {
+func resolveConnection(tablePath string, protocol string, inode uint64) (*NetworkConnection, error) {
 
 	file, err := os.Open(tablePath)
 	if err != nil {
@@ -157,18 +175,18 @@ func ResolveConnection(tablePath string, protocol string, inode uint64) (*Networ
 	return nil, fmt.Errorf("connection not found")
 }
 
-func GetNetworkConnections(pid int) ([]NetworkConnection, error) {
+func getNetworkConnections(pid int) ([]NetworkConnection, error) {
 
 	var result []NetworkConnection
 
-	socketRefs, err := GetSocketRefs(pid)
+	socketRefs, err := getSocketRefs(pid)
 	if err != nil {
 		return nil, err
 	}
 
 	//try tcp
 	for _, ref := range socketRefs {
-		conn, err := ResolveConnection("/proc/net/tcp", "tcp", ref.Inode)
+		conn, err := resolveConnection("/proc/net/tcp", "tcp", ref.Inode)
 
 		if err == nil {
 			conn.PID = ref.PID
@@ -178,7 +196,7 @@ func GetNetworkConnections(pid int) ([]NetworkConnection, error) {
 		}
 
 		// try tcp6
-		conn, err = ResolveConnection("/proc/net/tcp6", "tcp6", ref.Inode)
+		conn, err = resolveConnection("/proc/net/tcp6", "tcp6", ref.Inode)
 
 		if err == nil {
 			conn.PID = ref.PID
