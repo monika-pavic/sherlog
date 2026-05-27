@@ -202,6 +202,22 @@ func getNetworkConnections(pid int) ([]NetworkConnection, error) {
 			conn.PID = ref.PID
 			result = append(result, *conn)
 		}
+
+		// try upd
+		conn, err = resolveConnection("/proc/net/upd", "upd", ref.Inode)
+
+		if err == nil {
+			conn.PID = ref.PID
+			result = append(result, *conn)
+		}
+
+		// try tcp6
+		conn, err = resolveConnection("/proc/net/upd6", "upd6", ref.Inode)
+
+		if err == nil {
+			conn.PID = ref.PID
+			result = append(result, *conn)
+		}
 	}
 	return result, nil
 }
