@@ -10,6 +10,10 @@ import (
 	"syscall"
 )
 
+type FileInformation struct {
+	OpenFiles []OpenFile
+}
+
 type OpenFile struct {
 	Path  string
 	Inode uint64

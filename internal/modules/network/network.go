@@ -10,6 +10,11 @@ import (
 	"strings"
 )
 
+type NetworkInformation struct {
+	NetworkConnections []NetworkConnection
+	SocketRefs         []SocketRef
+}
+
 type SocketRef struct {
 	PID   int
 	Inode uint64

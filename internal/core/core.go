@@ -1,44 +1,40 @@
 package core
 
 import (
+	"fmt"
 	"log"
+	"sync"
 
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/files"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/network"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
 )
 
 func RunSherlog() {
 	log.Println("Starting Sherlog...")
+	candidates_list := make([]candidates.ICandidate, 0)
+	var wg sync.WaitGroup
 
-	aggregator := newAggregator()
+	aggregator := Aggregator{candidateList: candidates_list}
 
-	aggregator.addInputScanner("/dev/input")
-
-	results := aggregator.BigScan()
-
-	for _, result := range results {
-		openFiles, err := files.GetOpenFilesWrite(result.PID)
-
-		if err != nil {
-			log.Printf("Error getting open files for PID %d: %v", result.PID, err)
-			continue
-		}
-
-		networkConnection, err := network.GetNetworkConnections(result.PID)
-
-		if err != nil {
-			log.Printf("Error getting network connection for PID %d: %v", result.PID, err)
-			continue
-		}
-
-		candidate := newCandidate(
-			psinfo.NewProcessInfo(int32(result.PID)),
-			networkConnection,
-			openFiles,
-		)
-
-		log.Printf("Input event result: pid=%d", candidate)
+	inputScanner, err := scanners.CreateScanner(scanners.DevInput)
+	if err != nil {
+		fmt.Printf("PROBLEM IM LEBEN!")
 	}
+	aggregator.addScanner(inputScanner)
 
+	graphicalScanner, err := scanners.CreateScanner(scanners.Graphical)
+	if err != nil {
+		fmt.Printf("PROBLEM IM LEBEN!")
+	}
+	aggregator.addScanner(graphicalScanner)
+	fmt.Println("Start Scan-Routine")
+	wg.Add(1)
+	go aggregator.BigScan(&wg)
+
+	analyzer := Analyzer{candidateList: candidates_list}
+	fmt.Println("Start Analyzer-Routine")
+	wg.Add(1)
+	go analyzer.BigAnalyse(&wg)
+
+	wg.Wait()
 }

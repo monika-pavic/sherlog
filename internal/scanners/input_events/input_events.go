@@ -5,8 +5,7 @@ import (
 	"log"
 	"strings"
 
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/types"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 )
 
 // EventFileScanner scans a folder for event nodes and finds PIDs holding them.
@@ -15,8 +14,6 @@ type EventFileScanner struct {
 	filter  func(string) ([]string, error)
 	checker func(string) bool
 }
-
-var _ scanners.Scanner[types.Result] = (*EventFileScanner)(nil)
 
 // Constructs the default /dev/input event scanner and initializes its lsof checker.
 func NewInputEventScanner(folder string) (*EventFileScanner, error) {
@@ -50,7 +47,7 @@ func NewGenericInputEventScanner(folder string, filter func(string) ([]string, e
 }
 
 // Scan for processes that have relevant event files open.
-func (s *EventFileScanner) Scan() ([]types.Result, error) {
+func (s *EventFileScanner) Scan() ([]candidates.ICandidate, error) {
 	eventFiles, err := s.filter(s.folder)
 	if err != nil {
 		log.Println("Error listing relevant events:", err)
@@ -71,9 +68,13 @@ func (s *EventFileScanner) Scan() ([]types.Result, error) {
 		return nil, err
 	}
 
-	result := make([]types.Result, 0, len(results))
+	result := make([]candidates.ICandidate, 0, len(results))
 	for pid, _ := range results {
-		result = append(result, types.Result{PID: pid})
+		can, err := candidates.CreateCandidate(candidates.Input, pid)
+		if err != nil {
+			continue
+		}
+		result = append(result, can)
 	}
 
 	return result, nil
