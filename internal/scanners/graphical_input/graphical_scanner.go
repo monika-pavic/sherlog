@@ -7,7 +7,6 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
-
 )
 
 type GraphicalResult struct {
@@ -19,15 +18,17 @@ type GraphicalResult struct {
 	HasInputFD   bool
 	SuspReason   string
 }
-type GraphicalScanner struct{
-	
 
-}
+type GraphicalScanner struct{}
 
 var knownSafeProcesses = []string{
 	"firefox", "gnome-shell", "code", "xterm", "kitty",
 	"alacritty", "nautilus", "Xwayland", "plasma", "kwin",
 	"sway", "waybar", "mutter", "gdm", "weston",
+}
+
+func (s *GraphicalScanner) GetType() string {
+	return "Graphical"
 }
 
 // Liste der PIDs

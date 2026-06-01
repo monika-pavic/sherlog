@@ -15,6 +15,10 @@ type EventFileScanner struct {
 	checker func(string) bool
 }
 
+func (efs *EventFileScanner) GetType() string {
+	return "Input"
+}
+
 // Constructs the default /dev/input event scanner and initializes its lsof checker.
 func NewInputEventScanner(folder string) (*EventFileScanner, error) {
 	files, err := ListRelevantEvents(folder)

@@ -38,9 +38,9 @@ type RelevantProcesses []ProcessInfo
 // 	return result
 // }
 
-func NewProcessInfo(pid int32) ProcessInfo {
+func NewProcessInfo(pid int) ProcessInfo {
 
-	ps, _ := psutil.NewProcess(pid)
+	ps, _ := psutil.NewProcess(int32(pid))
 
 	psPpid, _ := ps.Ppid()
 	psCmd, _ := ps.Cmdline()
@@ -52,8 +52,8 @@ func NewProcessInfo(pid int32) ProcessInfo {
 	psBinPath, _ := ps.Exe()
 
 	return ProcessInfo{
-		pid:      pid,
-		ppid:     psPpid,
+		pid:      int32(pid),
+		ppid:     int32(psPpid),
 		cmd:      psCmd,
 		name:     psName,
 		uptime:   psCreateTime,

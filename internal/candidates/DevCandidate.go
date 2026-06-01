@@ -2,6 +2,9 @@ package candidates
 
 import (
 	"fmt"
+	"log"
+	"sync"
+	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/files"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/network"
@@ -9,6 +12,7 @@ import (
 )
 
 type InputCandidate struct {
+	mu          sync.RWMutex
 	PID         int
 	ProcessInfo psinfo.ProcessInfo
 	NetworkInfo network.NetworkInformation
@@ -16,7 +20,23 @@ type InputCandidate struct {
 }
 
 func (dc *InputCandidate) Collect() {
-	fmt.Printf("%s is collecting development data", dc.PID)
+	for true {
+		dc.mu.Lock()
+		fmt.Printf("%s is collecting development data", dc.PID)
+		networkInfo, err := network.GetNetworkInformation(dc.PID)
+		if err != nil {
+			log.Println("Error collecting network information:", err)
+		}
+		dc.NetworkInfo = networkInfo
+		openfile, err := files.GetOpenFileInformation(dc.PID)
+		if err != nil {
+			log.Println("Error collecting file information:", err)
+		}
+		dc.OpenFile = openfile
+		dc.ProcessInfo = psinfo.NewProcessInfo(dc.PID)
+		dc.mu.Unlock()
+		time.Sleep(10 * time.Second)
+	}
 }
 
 func (dc *InputCandidate) GetPID() int {

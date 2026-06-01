@@ -19,7 +19,20 @@ type OpenFile struct {
 	Inode uint64
 }
 
-func GetOpenFilesWrite(pid int) ([]OpenFile, error) {
+func GetOpenFileInformation(pid int) (FileInformation, error) {
+	openfiles, err := getOpenFilesWrite(pid)
+
+	if err != nil {
+		return FileInformation{}, err
+	}
+
+	return FileInformation{
+		OpenFiles: openfiles,
+	}, nil
+
+}
+
+func getOpenFilesWrite(pid int) ([]OpenFile, error) {
 	var result []OpenFile
 
 	seen := make(map[string]bool)

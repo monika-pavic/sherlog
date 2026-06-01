@@ -12,6 +12,7 @@ import (
 // Each scanner returns its concrete result slice.
 type IScanner interface {
 	Scan() ([]candidates.ICandidate, error)
+	GetType() string
 }
 
 type ScannerType string

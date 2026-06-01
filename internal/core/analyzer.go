@@ -9,24 +9,24 @@ import (
 )
 
 type Analyzer struct {
-	candidateList []candidates.ICandidate
+	candidateList *[]candidates.ICandidate
 	mu            sync.RWMutex
 }
 
 func (this *Analyzer) BigAnalyse(wg *sync.WaitGroup) {
-	fmt.Println("Start Analyzer-Routine")
+	fmt.Println("Inside Analyzer-Routine")
 	defer wg.Done()
 
 	for true {
+		fmt.Println(this.candidateList)
 		if this.candidateList == nil {
 			fmt.Println("Error: candidateList is nil")
-			continue
 		}
 		this.mu.RLock()
-		for _, can := range this.candidateList {
+		for _, can := range *this.candidateList {
 			fmt.Printf("Analyzing...%s(%s)\n", can.GetPID(), can.GetType())
 		}
 		this.mu.RUnlock()
-		time.Sleep(20 * time.Second)
+		time.Sleep(23 * time.Second)
 	}
 }

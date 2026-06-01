@@ -14,24 +14,26 @@ func RunSherlog() {
 	candidates_list := make([]candidates.ICandidate, 0)
 	var wg sync.WaitGroup
 
-	aggregator := Aggregator{candidateList: candidates_list}
+	aggregator := Aggregator{candidateList: &candidates_list}
 
 	inputScanner, err := scanners.CreateScanner(scanners.DevInput)
 	if err != nil {
 		fmt.Printf("PROBLEM IM LEBEN!")
 	}
-	aggregator.addScanner(inputScanner)
-
 	graphicalScanner, err := scanners.CreateScanner(scanners.Graphical)
 	if err != nil {
 		fmt.Printf("PROBLEM IM LEBEN!")
 	}
+	
+	aggregator.addScanner(inputScanner)
 	aggregator.addScanner(graphicalScanner)
+	
 	fmt.Println("Start Scan-Routine")
 	wg.Add(1)
 	go aggregator.BigScan(&wg)
-
-	analyzer := Analyzer{candidateList: candidates_list}
+	
+	analyzer := Analyzer{candidateList: &candidates_list}
+	
 	fmt.Println("Start Analyzer-Routine")
 	wg.Add(1)
 	go analyzer.BigAnalyse(&wg)
