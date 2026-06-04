@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func ListenAndServe(socketPath string) error {
+func ListenAndServe(socketPath string) error { //Startet den Server und hört auf eingehende Verbindungen
 	if socketPath == "" {
 		socketPath = DefaultSocketPath
 	}
@@ -36,7 +36,7 @@ func ListenAndServe(socketPath string) error {
 	}
 }
 
-func handleConnection(conn net.Conn) {
+func handleConnection(conn net.Conn) { //verarbeitet die eingehende Verbindung
 	defer conn.Close()
 
 	request, err := bufio.NewReader(conn).ReadString('\n')
@@ -54,7 +54,7 @@ func handleConnection(conn net.Conn) {
 	writeJSON(conn, response)
 }
 
-func handleRequest(request string) (any, error) {
+func handleRequest(request string) (any, error) { //Hier werden Anfragen verarbeitet  GET /processes
 	switch request {
 	case "GET /processes":
 		return ProcessesResponse{Processes: DummyProcesses()}, nil
@@ -63,12 +63,12 @@ func handleRequest(request string) (any, error) {
 	}
 }
 
-func writeJSON(conn net.Conn, response any) {
+func writeJSON(conn net.Conn, response any) { //Hier wird die Antwort als JSON zurückgegeben
 	encoder := json.NewEncoder(conn)
 	_ = encoder.Encode(response)
 }
 
-func removeStaleSocket(socketPath string) error {
+func removeStaleSocket(socketPath string) error { //Überprüft, ob der Socket-Pfad bereits existiert und entfernt ihn, wenn er eine veraltete Socket-Datei ist
 	info, err := os.Lstat(socketPath)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
@@ -76,7 +76,7 @@ func removeStaleSocket(socketPath string) error {
 	if err != nil {
 		return fmt.Errorf("check socket path: %w", err)
 	}
-	if info.Mode()&os.ModeSocket == 0 {
+	if info.Mode()&os.ModeSocket == 0 { //so wird im Notfall keine normale Datei gelöscht
 		return fmt.Errorf("%s exists and is not a unix socket", socketPath)
 	}
 	if err := os.Remove(socketPath); err != nil {
