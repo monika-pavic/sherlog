@@ -1,0 +1,162 @@
+package graphicalinput
+
+import (
+	"fmt"
+	"os"
+	"strings"
+
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
+)
+
+type GraphicalResult struct {
+	WindowName   string
+	ProcessID    int
+	IsSuspicious bool
+	CmdLine      string
+	UserID       string
+	HasInputFD   bool
+	SuspReason   string
+}
+
+type GraphicalScanner struct{}
+
+var knownSafeProcesses = []string{
+	"firefox", "gnome-shell", "code", "xterm", "kitty",
+	"alacritty", "nautilus", "Xwayland", "plasma", "kwin",
+	"sway", "waybar", "mutter", "gdm", "weston",
+}
+
+func (s *GraphicalScanner) GetType() string {
+	return "Graphical"
+}
+
+// Liste der PIDs
+func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
+	//alle PIDs mit Wayland Sockets
+	pids, err := getActiveWaylandPIDs()
+	if err != nil {
+		return nil, err
+	}
+	var results []candidates.ICandidate
+	for _, pid := range pids {
+		//Prozessname und PID-Code
+		name := getProcessName(pid)
+		cmdLine := getCmdLine(pid)
+		hasInputFD := hasInputDeviceFD(pid)
+
+		suspicious, _ := isSuspicious(name, cmdLine, hasInputFD)
+
+		if !suspicious {
+			continue
+		}
+
+		new, err := candidates.CreateCandidate(candidates.Graphical, pid)
+		if err == nil {
+			continue
+		}
+
+		results = append(results, new)
+	}
+	return results, nil
+}
+
+// nutzt lsof um grafische Prouzesse zu finden
+func getActiveWaylandPIDs() ([]int, error) {
+
+	isWaylandSocket := func(path string) bool {
+		return strings.Contains(path, "wayland-0")
+	}
+
+	matches, err := input_events.ScanEventFiles(isWaylandSocket)
+	if err != nil {
+		return nil, err
+	}
+	var pids []int
+
+	for pid := range matches {
+		pids = append(pids, pid)
+	}
+	return pids, nil
+}
+
+// Prozess liest Name direkt aus dem Kernel-Dateisystem
+func getProcessName(pid int) string {
+	path := fmt.Sprintf("/proc/%s/status", pid)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "Unknown"
+	}
+	//Keine unnötige Zeilenumbrüche
+	return strings.TrimSpace(string(data))
+}
+
+func getCmdLine(pid int) string {
+	path := fmt.Sprintf("/proc/%s/status", pid)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "Unknown"
+	}
+	cleaned := strings.ReplaceAll(string(data), "\x00", " ")
+	return strings.TrimSpace(cleaned)
+}
+
+func hasInputDeviceFD(pid int) bool {
+	isInput := func(path string) bool {
+		return strings.HasPrefix(path, "/dev/input")
+	}
+	matches, err := input_events.ScanEventFiles(isInput)
+	if err != nil {
+		return false
+	}
+	_, found := matches[pid]
+	return found
+}
+
+func isSuspicious(name, cmdLine string, hasInputFD bool) (bool, string) {
+
+	for _, safe := range knownSafeProcesses {
+		if strings.EqualFold(name, safe) {
+			return false, ""
+		}
+	}
+	if hasInputFD {
+		return true, "öffnet /dev/input/* direkt"
+	}
+	if strings.Contains(cmdLine, "/tmp/") ||
+		strings.Contains(cmdLine, "/.") {
+		return true, "läuft aus verdächtigem Pfad: " + cmdLine
+	}
+	return true, "nicht in bekannter Prozessliste"
+}
+
+// func main() {
+// 	scanner := &GraphicalScanner{}
+// 	results, _ := scanner.Scan()
+
+// 	fmt.Printf("Sherlog Graphical Detection")
+// 	if len(results) == 0 {
+// 		fmt.Println("Keine aktiven grafische Prozesse")
+// 	}
+// 	for _, res := range results {
+// 		fmt.Printf("Aktiv PID: %s\n", res.getPID())
+// 		fmt.Println()
+// 	}
+// }
+
+// func getUserID(pid int) string {
+// 	path := fmt.Sprintf("/proc/%s/status", pid)
+// 	data, err := os.ReadFile(path)
+// 	if err != nil {
+// 		return "Unknown"
+// 	}
+// 	for _, line := range strings.Split(string(data), "\n") {
+// 		if strings.HasPrefix(line, "uid:") {
+// 			fields := strings.Fields(line)
+// 			if len(fields) >= 2 {
+// 				return fields[1]
+// 			}
+// 		}
+// 	}
+// 	return "Unknown"
+// }

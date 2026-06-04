@@ -1,37 +1,42 @@
 package core
 
 import (
+	"fmt"
 	"log"
+	"sync"
 
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/types"
 )
 
 func RunSherlog() {
 	log.Println("Starting Sherlog...")
+	candidates_list := make([]candidates.ICandidate, 0)
+	var wg sync.WaitGroup
 
-	// Initialize the scanners.
-	var scannersList []scanners.Scanner[types.EventFilesResult]
+	aggregator := Aggregator{candidateList: &candidates_list}
 
-	if sc, err := input_events.NewInputEventScanner("/dev/input"); err != nil {
-		log.Println("Failed to create /dev/input scanner:", err)
-	} else {
-		scannersList = append(scannersList, sc)
+	inputScanner, err := scanners.CreateScanner(scanners.DevInput)
+	if err != nil {
+		fmt.Printf("PROBLEM IM LEBEN!")
 	}
-
-	var allResults []types.EventFilesResult
-	for _, sc := range scannersList {
-		res, err := sc.Scan()
-		if err != nil {
-			log.Println("Error running input event scanner:", err)
-			continue
-		}
-		log.Printf("Input event scanner found %d candidates", len(res))
-		allResults = append(allResults, res...)
+	graphicalScanner, err := scanners.CreateScanner(scanners.Graphical)
+	if err != nil {
+		fmt.Printf("PROBLEM IM LEBEN!")
 	}
+	
+	aggregator.addScanner(inputScanner)
+	aggregator.addScanner(graphicalScanner)
+	
+	fmt.Println("Start Scan-Routine")
+	wg.Add(1)
+	go aggregator.BigScan(&wg)
+	
+	analyzer := Analyzer{candidateList: &candidates_list}
+	
+	fmt.Println("Start Analyzer-Routine")
+	wg.Add(1)
+	go analyzer.BigAnalyse(&wg)
 
-	for _, result := range allResults {
-		log.Printf("Input event result: pid=%d files=%v", result.PID, result.EventFiles)
-	}
+	wg.Wait()
 }

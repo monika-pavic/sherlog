@@ -13,3 +13,7 @@ type EventFilesResult struct {
 	PID        int      `json:"pid"`
 	EventFiles []string `json:"eventFiles"`
 }
+
+type Result struct {
+	PID int `json:"pid"`
+}
