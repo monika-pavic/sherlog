@@ -2,7 +2,10 @@ module gitlab.mi.hdm-stuttgart.de/jf142/sherlog
 
 go 1.26.1
 
-require github.com/shirou/gopsutil/v4 v4.26.3
+require (
+	github.com/cilium/ebpf v0.21.0
+	github.com/shirou/gopsutil/v4 v4.26.3
+)
 
 require (
 	github.com/ebitengine/purego v0.10.0 // indirect
@@ -14,3 +17,5 @@ require (
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	golang.org/x/sys v0.41.0 // indirect
 )
+
+tool github.com/cilium/ebpf/cmd/bpf2go
