@@ -146,7 +146,7 @@ func (m Model) renderDashboard(width int) string {
 	)
 	right := m.renderAccessPanel(rightWidth, contentHeight)
 	body := joinColumns(left, right, gap)
-	help := helpStyle.Render("Up/Down Auswahl  Enter/Right Zugriffe  Esc Home  q Ende")
+	help := helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit")
 	return body + "\n" + help
 }
 
@@ -156,7 +156,7 @@ func (m Model) renderNarrowDashboard(width int) string {
 	parts := []string{
 		m.renderProcessList(width, processHeight),
 		m.renderProcessDetails(width, detailHeight),
-		helpStyle.Render("Up/Down Auswahl  Enter/Right Zugriffe  Esc Home  q Ende"),
+		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
 	}
 	return strings.Join(parts, "\n")
 }
@@ -168,7 +168,7 @@ func (m Model) renderDetailView(width int) string {
 
 	return strings.Join([]string{
 		m.renderDetailBox(width, m.height-2, lines),
-		helpStyle.Render("Up/Down Scroll  Delete/Left Zurück  Esc Home  q Ende"),
+		helpStyle.Render("Up/Down Scroll  Delete/Left Back  Esc Home  q Quit"),
 	}, "\n")
 }
 
@@ -208,14 +208,14 @@ func (m Model) renderProcessList(width int, height int) string {
 		lines = append(lines, line)
 	}
 
-	return renderBox("Auffaellige Prozesse", width, height, lines)
+	return renderBox("Suspicious Processes", width, height, lines)
 }
 
 func (m Model) renderProcessDetails(width int, height int) string {
 	process := m.selectedProcess()
 	events := process.EventFiles
 	if len(events) == 0 {
-		events = []string{"keine"}
+		events = []string{"none"}
 	}
 
 	contentWidth := width - 4
@@ -227,7 +227,7 @@ func (m Model) renderProcessDetails(width int, height int) string {
 		),
 		fmt.Sprintf("Name:    %s", process.Name),
 		fmt.Sprintf("Binary:  %s", binaryPath(process.Cmdline)),
-		truncate(fmt.Sprintf("Command: %s", fallback(process.Cmdline, "keine Daten")), contentWidth),
+		truncate(fmt.Sprintf("Command: %s", fallback(process.Cmdline, "no data")), contentWidth),
 		"",
 		"Input-Events:",
 	}
@@ -258,9 +258,9 @@ func (m Model) renderAccessPanel(width int, height int) string {
 func (m Model) processCountTitle() string {
 	total := len(m.processes)
 	if total == 0 {
-		return "Prozess 0 von 0"
+		return "Process 0 of 0"
 	}
-	return fmt.Sprintf("Prozess %d von %d", m.selected+1, total)
+	return fmt.Sprintf("Process %d of %d", m.selected+1, total)
 }
 
 func (m Model) detailLines(width int) []string {
@@ -403,7 +403,7 @@ func processRow(process api.ProcessInfo, selected bool, width int) string {
 
 func processHeader(width int) string {
 	nameWidth := max(12, width-scoreBarSize-25)
-	return truncate(fmt.Sprintf("  %-7s %-*s %s", "PID", nameWidth, "Name", "Risiko"), width)
+	return truncate(fmt.Sprintf("  %-7s %-*s %s", "PID", nameWidth, "Name", "Risk"), width)
 }
 
 func detailHeaderLine(process api.ProcessInfo, width int) string {
@@ -466,26 +466,26 @@ func scoreItems(process api.ProcessInfo) []scoreItem { //Hier werden die Bewertu
 
 	return []scoreItem{ //Hardcodierte Bewertungskriterien basierend auf den Prozessinformationen	(dummy data)
 		{
-			label: "Tastatureingaben",
+			label: "Keyboard Input",
 			info:  "WARN: /dev/input/event Handles",
 			paths: pathsOrNone(process.EventFiles, "/dev/input/event*"),
 			score: keyboardScore,
 		},
 		{
-			label: "Netzwerk",
-			info:  "WARN: offene Socket-Handles",
+			label: "Network",
+			info:  "WARN: open socket handles",
 			paths: []string{"socket:[27496]", "socket:[28346]", "socket:[28658]"},
 			score: networkScore,
 		},
 		{
-			label: "Dateien lesen",
-			info:  "INFO: geoeffnete Dateipfade",
+			label: "File Reads",
+			info:  "INFO: open file paths",
 			paths: []string{"/dev/null", "/home/ronaldo/.local/share/session"},
 			score: readScore,
 		},
 		{
-			label: "Dateien schreiben",
-			info:  "WARN: FDs mit Schreibrechten",
+			label: "File Writes",
+			info:  "WARN: FDs with write permissions",
 			paths: []string{"/dev/dri/card0", "/tmp/sherlog-cache"},
 			score: writeScore,
 		},
@@ -654,14 +654,14 @@ func maxRenderedWidth(lines []string) int {
 func binaryPath(cmdline string) string {
 	fields := strings.Fields(cmdline)
 	if len(fields) == 0 {
-		return "keine Daten"
+		return "no data"
 	}
 	return fields[0]
 }
 
 func pathsOrNone(paths []string, fallback string) []string {
 	if len(paths) == 0 {
-		return []string{"kein Zugriff erkannt: " + fallback}
+		return []string{"no access detected: " + fallback}
 	}
 	return paths
 }
