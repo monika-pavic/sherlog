@@ -19,42 +19,46 @@ type InputCandidate struct {
 	OpenFile    files.FileInformation
 }
 
-func (dc *InputCandidate) Collect() {
-	for true {
-		dc.mu.Lock()
-		fmt.Printf("%s is collecting development data", dc.PID)
-		networkInfo, err := network.GetNetworkInformation(dc.PID)
+
+// TODO:
+// - Improve error handling return error and central logger instead of fmt.Printf and log.Println
+// - Call collectors as go routines with individual timers
+func (ic *InputCandidate) Collect() {
+	for {
+		ic.mu.Lock()
+		fmt.Printf("%d is collecting development data", ic.PID)
+		networkInfo, err := network.GetNetworkInformation(ic.PID)
 		if err != nil {
 			log.Println("Error collecting network information:", err)
 		}
-		dc.NetworkInfo = networkInfo
-		openfile, err := files.GetOpenFileInformation(dc.PID)
+		ic.NetworkInfo = networkInfo
+		openfile, err := files.GetOpenFileInformation(ic.PID)
 		if err != nil {
 			log.Println("Error collecting file information:", err)
 		}
-		dc.OpenFile = openfile
-		dc.ProcessInfo = psinfo.NewProcessInfo(dc.PID)
-		dc.mu.Unlock()
+		ic.OpenFile = openfile
+		ic.ProcessInfo = psinfo.NewProcessInfo(ic.PID)
+		ic.mu.Unlock()
 		time.Sleep(10 * time.Second)
 	}
 }
 
-func (dc *InputCandidate) GetPID() int {
-	return dc.PID
+func (ic *InputCandidate) GetPID() int {
+	return ic.PID
 }
 
-func (dc *InputCandidate) GetType() CandidateType {
+func (ic *InputCandidate) GetType() CandidateType {
 	return Input
 }
 
-func (kc *InputCandidate) GetProcessInformation() psinfo.ProcessInfo {
-	return kc.ProcessInfo
+func (ic *InputCandidate) GetProcessInformation() psinfo.ProcessInfo {
+	return ic.ProcessInfo
 }
 
-func (kc *InputCandidate) GetNetworkInformation() network.NetworkInformation {
-	return kc.NetworkInfo
+func (ic *InputCandidate) GetNetworkInformation() network.NetworkInformation {
+	return ic.NetworkInfo
 }
 
-func (kc *InputCandidate) GetOpenFileInformation() files.FileInformation {
-	return kc.OpenFile
+func (ic *InputCandidate) GetOpenFileInformation() files.FileInformation {
+	return ic.OpenFile
 }

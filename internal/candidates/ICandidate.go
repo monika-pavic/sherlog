@@ -27,7 +27,7 @@ const (
 
 type CandidateFactory struct{}
 
-func CreateCandidateWithType(candidateType CandidateType, Pid int) (ICandidate, error) {
+func createCandidateWithType(candidateType CandidateType, Pid int) (ICandidate, error) {
 	switch candidateType {
 	case Input:
 		return &InputCandidate{PID: Pid}, nil
@@ -39,8 +39,8 @@ func CreateCandidateWithType(candidateType CandidateType, Pid int) (ICandidate, 
 		return nil, fmt.Errorf("unknown candidate type: %s", candidateType)
 	}
 }
-func CreateCandidate(candidateType CandidateType, Pid int) (ICandidate, error) {
-	createdCandidate, err := CreateCandidateWithType(candidateType, Pid)
+func InitializeCandidate(candidateType CandidateType, Pid int) (ICandidate, error) {
+	createdCandidate, err := createCandidateWithType(candidateType, Pid)
 	if err != nil {
 		return nil, err
 	}

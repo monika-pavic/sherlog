@@ -21,6 +21,7 @@ type GraphicalResult struct {
 
 type GraphicalScanner struct{}
 
+// Please do not whitelist process names
 var knownSafeProcesses = []string{
 	"firefox", "gnome-shell", "code", "xterm", "kitty",
 	"alacritty", "nautilus", "Xwayland", "plasma", "kwin",
@@ -51,7 +52,7 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 			continue
 		}
 
-		new, err := candidates.CreateCandidate(candidates.Graphical, pid)
+		new, err := candidates.InitializeCandidate(candidates.Graphical, pid)
 		if err == nil {
 			continue
 		}

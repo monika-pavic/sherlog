@@ -72,9 +72,11 @@ func (s *EventFileScanner) Scan() ([]candidates.ICandidate, error) {
 		return nil, err
 	}
 
+
+	// Please Refactor: Collect croutines should start after appending candidates to candidateList!
 	result := make([]candidates.ICandidate, 0, len(results))
 	for pid, _ := range results {
-		can, err := candidates.CreateCandidate(candidates.Input, pid)
+		can, err := candidates.InitializeCandidate(candidates.Input, pid)
 		if err != nil {
 			continue
 		}

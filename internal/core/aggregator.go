@@ -62,7 +62,7 @@ func (this *Aggregator) BigScan(wg *sync.WaitGroup) {
 	ticker := time.NewTicker(17 * time.Second)
 	defer ticker.Stop()
 
-	for true {
+	for {
 		for range ticker.C {
 			fmt.Printf("Scanning...(%v)\n", ticker)
 			for _, sc := range this.scannerList {
@@ -72,12 +72,14 @@ func (this *Aggregator) BigScan(wg *sync.WaitGroup) {
 					continue
 				}
 				log.Printf("Scanner(%s) found %d candidates", sc.GetType(), len(res))
-
+				// only if Newresults len > 0
 				newResults := this.checkForNewResults(res)
-				this.mu.Lock()
-				*this.candidateList = append(*this.candidateList, newResults...)
-				this.mu.Unlock()
-				// fmt.Printf("Agg. candidates: %s\n", *this.candidateList)
+				if len(newResults) > 0 {
+					this.mu.Lock()
+					*this.candidateList = append(*this.candidateList, newResults...)
+					this.mu.Unlock()
+					// fmt.Printf("Agg. candidates: %s\n", *this.candidateList)
+				}
 			}
 		}
 	}
