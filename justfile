@@ -20,5 +20,7 @@ test:
 install:
   echo "Installing dependencies is not implemented yet"
 
-
+tui:
+  go build -o sherlog-tui cmd/sherlog-tui/main.go
+  ./sherlog-tui
 
