@@ -2,10 +2,10 @@ package candidates
 
 import (
 	"fmt"
-	"log"
 	"sync"
 	"time"
 
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/files"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/network"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
@@ -22,15 +22,15 @@ type GraphicalCandidate struct {
 func (gc *GraphicalCandidate) Collect() {
 	for true {
 		gc.mu.Lock()
-		fmt.Printf("%s is collecting graphical data", gc.PID)
+		logger.AppLogger.Debug(fmt.Sprintf("[CANDIDATE(GRAPHICAL)] %d is collecting"))
 		networkInfo, err := network.GetNetworkInformation(gc.PID)
 		if err != nil {
-			log.Println("Error collecting network information:", err)
+			logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(GRAPHICAL)] Error collecting network information (%d): %s", gc.PID, err.Error()))
 		}
 		gc.NetworkInfo = networkInfo
 		openfile, err := files.GetOpenFileInformation(gc.PID)
 		if err != nil {
-			log.Println("Error collecting file information:", err)
+			logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(GRAPHICAL)] Error collecting file information (%d): %s", gc.PID, err.Error()))
 		}
 		gc.OpenFile = openfile
 		gc.ProcessInfo = psinfo.NewProcessInfo(gc.PID)
