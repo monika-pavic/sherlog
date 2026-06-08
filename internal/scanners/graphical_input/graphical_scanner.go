@@ -52,7 +52,7 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 			continue
 		}
 
-		new, err := candidates.InitializeCandidate(candidates.Graphical, pid)
+		new, err := candidates.CreateCandidate(candidates.Graphical, pid)
 		if err == nil {
 			continue
 		}
