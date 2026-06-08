@@ -1,52 +1,42 @@
 package core
 
 import (
-	"fmt"
 	"log"
 	"sync"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/kernel"
 )
 
 func RunSherlog() {
-	log.Println("Starting Sherlog...")
+	cfg := logger.LoadLoggerConfig()
+
+	if err := logger.Init(cfg); err != nil {
+		log.Fatal(err)
+	}
+
+	logger.AppLogger.Info("Application started")
+
 	candidates_list := make([]candidates.ICandidate, 0)
-	var wg sync.WaitGroup
+	var candidateMu sync.RWMutex
 
-	aggregator := Aggregator{candidateList: &candidates_list}
+	aggregator := Aggregator{candidateList: &candidates_list, candidateMu: &candidateMu}
 
-	inputScanner, err := scanners.CreateScanner(scanners.DevInput)
-	if err != nil {
-		fmt.Printf("PROBLEM IM LEBEN!")
+	requestedScannerTypes := []ScannerType{InputEventType, GraphicalType}
+	for _, scannerType := range requestedScannerTypes {
+		if err := aggregator.AddScanner(scannerType); err != nil {
+			logger.AppLogger.Error(err.Error())
+		}
 	}
-	graphicalScanner, err := scanners.CreateScanner(scanners.Graphical)
-	if err != nil {
-		fmt.Printf("PROBLEM IM LEBEN!")
+	go aggregator.BigScan()
+
+	collector := Collector{candidateList: &candidates_list, candidateMu: &candidateMu}
+	go collector.BigCollect()
+
+	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
+	go analyzer.BigAnalyze()
+
+	for {
 	}
-	
-	aggregator.addScanner(inputScanner)
-	aggregator.addScanner(graphicalScanner)
-	
-
-
-
-	fmt.Println("Start Scan-Routine")
-	wg.Add(1)
-	go aggregator.BigScan(&wg)
-	
-	analyzer := Analyzer{candidateList: &candidates_list}
-	
-	fmt.Println("Start Analyzer-Routine")
-	wg.Add(1)
-	go analyzer.BigAnalyse(&wg)
-
-	inspector := kernel.NewInspector()
-	fmt.Println("Start Inspector-Routine")
-	wg.Add(1)
-	go inspector.BigInspect(&wg)
-
-	
-	wg.Wait()
 }

@@ -6,27 +6,32 @@ import (
 	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
 type Analyzer struct {
 	candidateList *[]candidates.ICandidate
-	mu            sync.RWMutex
+	candidateMu   *sync.RWMutex
 }
 
-func (this *Analyzer) BigAnalyse(wg *sync.WaitGroup) {
-	fmt.Println("Inside Analyzer-Routine")
-	defer wg.Done()
+func (this *Analyzer) analyze(candidate candidates.ICandidate) {
+	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %s(%s)\n", candidate.GetPID(), candidate.GetType()))
+}
+
+func (this *Analyzer) BigAnalyze() {
+	logger.AppLogger.Info("[Analyze] Start Routine")
 
 	for true {
-		fmt.Println(this.candidateList)
-		if this.candidateList == nil {
-			fmt.Println("Error: candidateList is nil")
+		if this.candidateList != nil && len(*this.candidateList) > 0 {
+			this.candidateMu.RLock()
+			logger.AppLogger.Info(fmt.Sprintf("[Analyze] Updating scores for %d candidates", len(*this.candidateList)))
+			for _, candidate := range *this.candidateList {
+				this.analyze(candidate)
+			}
+			this.candidateMu.RUnlock()
+		} else {
+			logger.AppLogger.Info("[Analyze] Waiting for candidates")
 		}
-		this.mu.RLock()
-		for _, can := range *this.candidateList {
-			fmt.Printf("Analyzing...%s(%s)\n", can.GetPID(), can.GetType())
-		}
-		this.mu.RUnlock()
-		time.Sleep(23 * time.Second)
+		time.Sleep(5 * time.Second)
 	}
 }

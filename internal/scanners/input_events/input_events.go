@@ -2,10 +2,11 @@ package input_events
 
 import (
 	"errors"
-	"log"
+	"fmt"
 	"strings"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
 // EventFileScanner scans a folder for event nodes and finds PIDs holding them.
@@ -54,35 +55,37 @@ func NewGenericInputEventScanner(folder string, filter func(string) ([]string, e
 func (s *EventFileScanner) Scan() ([]candidates.ICandidate, error) {
 	eventFiles, err := s.filter(s.folder)
 	if err != nil {
-		log.Println("Error listing relevant events:", err)
+		logger.AppLogger.Error("[SCANNER] Error listing relevant events: " + err.Error())
 		return nil, err
 	}
 
-	for _, e := range eventFiles {
-		log.Printf("Found relevant event %s", e)
+	for _, event := range eventFiles {
+		logger.AppLogger.Debug("[SCANNER] Found relevant event: " + event)
 	}
 
 	if s.checker == nil {
-		return nil, errors.New("no checker configured for scanner")
+		return nil, errors.New("[SCANNER] No checker configured for scanner")
 	}
 
 	results, err := ScanEventFiles(s.checker)
 	if err != nil {
-		log.Println("Error during scan:", err)
+		logger.AppLogger.Error("[SCANNER] Error during scan: " + err.Error())
 		return nil, err
 	}
 
 
 	// Please Refactor: Collect croutines should start after appending candidates to candidateList!
 	result := make([]candidates.ICandidate, 0, len(results))
-	for pid, _ := range results {
-		can, err := candidates.InitializeCandidate(candidates.Input, pid)
+	for pid := range results {
+		can, err := candidates.CreateCandidate(candidates.Input, pid)
 		if err != nil {
 			continue
 		}
 		result = append(result, can)
 	}
-
+	for _, r := range result {
+		logger.AppLogger.Debug(fmt.Sprintf("[SCANNER] Return relevant candidate: %d", r.GetPID()))
+	}
 	return result, nil
 }
 
