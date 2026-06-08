@@ -44,8 +44,9 @@ type SocketRef struct {
 }
 
 type OpenFile struct {
-	Path  string `json:"path"`
-	Inode uint64 `json:"inode"`
+	Path   string `json:"path"`
+	Inode  uint64 `json:"inode"`
+	Access string `json:"access"`
 }
 
 type GraphicalSignal struct {

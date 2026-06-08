@@ -445,26 +445,19 @@ func accessHeaderLine(item scoreItem, width int) string {
 	return padANSI(fmt.Sprintf("%s %-*s %s %s", icon, labelWidth, label, bar, score), width)
 }
 
-func scoreItems(process api.ProcessInfo) []scoreItem { //Hier werden die Bewertungskriterien für die Prozesse definiert (dummy data)
+func scoreItems(process api.ProcessInfo) []scoreItem {
 	keyboardScore := 0
 	if len(process.EventFiles) > 0 {
 		keyboardScore = min(10, 4+len(process.EventFiles)*2)
 	}
-	networkScore := 0
-	if process.RiskScore >= 60 {
-		networkScore = 8
-	}
-	readScore := min(10, len(process.EventFiles)*2)
-	writeScore := 0
-	if process.RiskScore >= 70 {
-		writeScore = 7
-	}
-	displayScore := 0
-	if strings.Contains(process.Name, "screen") || strings.Contains(process.Cmdline, "clipboard") {
-		displayScore = 8
-	}
+	networkScore := networkScore(process)
+	readFiles := filesByAccess(process.OpenFiles, "read")
+	writeFiles := filesByAccess(process.OpenFiles, "write")
+	readScore := min(10, len(readFiles)*2)
+	writeScore := min(10, len(writeFiles)*3)
+	displayScore := graphicalScore(process.GraphicalSignals)
 
-	return []scoreItem{ //Hardcodierte Bewertungskriterien basierend auf den Prozessinformationen	(dummy data)
+	return []scoreItem{
 		{
 			label: "Keyboard Input",
 			info:  "WARN: /dev/input/event Handles",
@@ -473,29 +466,106 @@ func scoreItems(process api.ProcessInfo) []scoreItem { //Hier werden die Bewertu
 		},
 		{
 			label: "Network",
-			info:  "WARN: open socket handles",
-			paths: []string{"socket:[27496]", "socket:[28346]", "socket:[28658]"},
+			info:  "INFO: network connections and socket handles",
+			paths: pathsOrNone(networkPaths(process), "network sockets"),
 			score: networkScore,
 		},
 		{
 			label: "File Reads",
-			info:  "INFO: open file paths",
-			paths: []string{"/dev/null", "/home/ronaldo/.local/share/session"},
+			info:  "INFO: read file paths from collector",
+			paths: pathsOrNone(openFilePaths(readFiles), "read file handles"),
 			score: readScore,
 		},
 		{
 			label: "File Writes",
-			info:  "WARN: FDs with write permissions",
-			paths: []string{"/dev/dri/card0", "/tmp/sherlog-cache"},
+			info:  "WARN: write file paths from collector",
+			paths: pathsOrNone(openFilePaths(writeFiles), "write file handles"),
 			score: writeScore,
 		},
 		{
-			label: "Display/Clipboard",
-			info:  "WARN: X11/Wayland Handles",
-			paths: []string{"/run/user/1000/wayland-0.lock"},
+			label: "Graphical Input",
+			info:  "WARN: graphical/input scanner signals",
+			paths: pathsOrNone(graphicalSignalPaths(process.GraphicalSignals), "graphical input signals"),
 			score: displayScore,
 		},
 	}
+}
+
+func networkScore(process api.ProcessInfo) int {
+	if len(process.NetworkConnections) > 0 {
+		return min(10, 5+len(process.NetworkConnections)*2+len(process.SocketRefs))
+	}
+	if len(process.SocketRefs) > 0 {
+		return min(10, 2+len(process.SocketRefs))
+	}
+	return 0
+}
+
+func graphicalScore(signals []api.GraphicalSignal) int {
+	score := 0
+	for _, signal := range signals {
+		if signal.HasInputFD {
+			score = max(score, 8)
+			continue
+		}
+		score = max(score, 5)
+	}
+	return score
+}
+
+func filesByAccess(files []api.OpenFile, access string) []api.OpenFile {
+	result := make([]api.OpenFile, 0, len(files))
+	for _, file := range files {
+		if strings.EqualFold(file.Access, access) {
+			result = append(result, file)
+		}
+	}
+	return result
+}
+
+func networkPaths(process api.ProcessInfo) []string {
+	paths := make([]string, 0, len(process.NetworkConnections)+len(process.SocketRefs))
+	for _, conn := range process.NetworkConnections {
+		paths = append(paths, fmt.Sprintf(
+			"%s %s -> %s %s inode:%d",
+			fallback(conn.Protocol, "unknown"),
+			fallback(conn.LocalAddr, "no local"),
+			fallback(conn.RemoteAddr, "no remote"),
+			fallback(conn.State, "unknown"),
+			conn.Inode,
+		))
+	}
+	for _, ref := range process.SocketRefs {
+		paths = append(paths, fmt.Sprintf("socket:[%d] pid:%d", ref.Inode, ref.PID))
+	}
+	return paths
+}
+
+func openFilePaths(files []api.OpenFile) []string {
+	paths := make([]string, 0, len(files))
+	for _, file := range files {
+		access := fallback(file.Access, "unknown")
+		if file.Inode == 0 {
+			paths = append(paths, fmt.Sprintf("%s %s", access, file.Path))
+			continue
+		}
+		paths = append(paths, fmt.Sprintf("%s %s inode:%d", access, file.Path, file.Inode))
+	}
+	return paths
+}
+
+func graphicalSignalPaths(signals []api.GraphicalSignal) []string {
+	paths := make([]string, 0, len(signals))
+	for _, signal := range signals {
+		reason := fallback(signal.SuspReason, "graphical scanner signal")
+		cmdLine := fallback(signal.CmdLine, "no command")
+		if signal.HasInputFD {
+			paths = append(paths, fmt.Sprintf("PID %d: %s (%s, input fd)", signal.ProcessID, reason, cmdLine))
+			continue
+		}
+		paths = append(paths, fmt.Sprintf("PID %d: %s (%s)", signal.ProcessID, reason, cmdLine))
+	}
+	return paths
 }
 
 func riskBar(score int, width int) string {
