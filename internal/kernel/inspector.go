@@ -1,11 +1,12 @@
 package kernel
 
 import (
-	"fmt"
+	
 	"log"
 	"sync"
 	"time"
 
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/kernel/ebpf"
 )
@@ -38,7 +39,7 @@ func contains(slice []candidates.ICandidate, x candidates.ICandidate) bool {
 }
 
 func (this *InspectorAggregator) BigInspect(wg *sync.WaitGroup) {
-	fmt.Println("Starting BigInspect...")
+	logger.AppLogger.Info("[SCAN] Start Routine")
 	defer wg.Done()
 
 	eventChannel := make(chan ebpf.NotifierResult, 100)
@@ -53,7 +54,7 @@ func (this *InspectorAggregator) BigInspect(wg *sync.WaitGroup) {
 		
 		case event, ok := <-eventChannel:
 			if !ok {
-				log.Println("[Inspector] Channel geschlossen")
+				logger.AppLogger.Info("[INSPECTOR] Channel closed")
 				return
 			}
 
@@ -65,18 +66,20 @@ func (this *InspectorAggregator) BigInspect(wg *sync.WaitGroup) {
 
 			this.mu.Lock()
 			if !contains(*this.candidateList, candidate) {
+				logger.AppLogger.Info("[INSPECTOR] Search new candidate")
 				*this.candidateList = append(*this.candidateList, candidate)
 				this.mu.Unlock()
-				fmt.Printf("KEYBOARD NOTIFIER DETECTED\n")
-				fmt.Printf("  Module: %s\n", event.Modulname)
-				fmt.Printf("  PID:    %d\n", event.Pid)
+				logger.AppLogger.Info("  Module: %s", event.Modulname)
+				logger.AppLogger.Info("  PID:    %d", event.Pid)
+				logger.AppLogger.Info("  Time:  %s", time.Unix(int64(event.Timestamp), 0).Format(time.RFC3339))
 			} else {
 				this.mu.Unlock()
 			}
 
 		// Phase 2: Ticker for already loaded modules
 		case <-ticker.C:
-			log.Println("Scanning :)")
+			logger.AppLogger.Info("[INSPECTOR] Scanning...")
+
 			
 		}
 	}

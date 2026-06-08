@@ -7,6 +7,7 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/kernel"
 )
 
 func RunSherlog() {
@@ -28,6 +29,9 @@ func RunSherlog() {
 	aggregator.addScanner(inputScanner)
 	aggregator.addScanner(graphicalScanner)
 	
+
+
+
 	fmt.Println("Start Scan-Routine")
 	wg.Add(1)
 	go aggregator.BigScan(&wg)
@@ -38,5 +42,11 @@ func RunSherlog() {
 	wg.Add(1)
 	go analyzer.BigAnalyse(&wg)
 
+	inspector := kernel.NewInspector()
+	fmt.Println("Start Inspector-Routine")
+	wg.Add(1)
+	go inspector.BigInspect(&wg)
+
+	
 	wg.Wait()
 }
