@@ -63,15 +63,15 @@ func HookKeyboardNotifier(eventChan chan<- NotifierResult) {
 	defer RegisterKprobe.Close()
 
 
-	LinkKprobe, err := link.Kprobe(
-		"do_init_module",
-		objs.DoInitModule,
-		nil,
-	)
-	if err != nil {
-		log.Fatalf("kprobe attach do_init_module: %v", err)
-	}
-	defer LinkKprobe.Close()
+	// LinkKprobe, err := link.Kprobe(
+	// 	"do_init_module",
+	// 	objs.DoInitModule,
+	// 	nil,
+	// )
+	// if err != nil {
+	// 	log.Fatalf("kprobe attach do_init_module: %v", err)
+	// }
+	// defer LinkKprobe.Close()
 
 	// Open a ringbuf reader from userspace RINGBUF map described in the
 	// eBPF C program.

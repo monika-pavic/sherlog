@@ -37,6 +37,9 @@ func RunSherlog() {
 	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
 	go analyzer.BigAnalyze()
 
+	inspector := kernel.NewInspector()
+	go inspector.BigInspect()
+
 	for {
 	}
 }

@@ -10,7 +10,7 @@ import (
 
 type KernelCandidate struct {
 	PID         int
-	Modulname	string
+	ModuleName	string
 	Timestamp	uint64
 	ProcessInfo psinfo.ProcessInfo
 	NetworkInfo network.NetworkInformation

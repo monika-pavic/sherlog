@@ -39,11 +39,4 @@ func CreateCandidate(candidateType CandidateType, Pid int) (ICandidate, error) {
 		return nil, fmt.Errorf("unknown candidate type: %s", candidateType)
 	}
 }
-func CreateCandidate(candidateType CandidateType, Pid int) (ICandidate, error) {
-	createdCandidate, err := CreateCandidateWithType(candidateType, Pid)
-	if err != nil {
-		return nil, err
-	}
-	go createdCandidate.Collect()
-	return createdCandidate, nil
-}
+

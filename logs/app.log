@@ -1,0 +1,24 @@
+[INFO] 2026/06/08 17:48:00 core.go:19: Application started
+[INFO] 2026/06/08 17:48:00 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/08 17:48:00 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/08 17:48:00 aggregator.go:47: [SCAN] Start Routine
+[INFO] 2026/06/08 17:48:00 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/08 17:48:00 analyzer.go:22: [Analyze] Start Routine
+[INFO] 2026/06/08 17:48:00 analyzer.go:33: [Analyze] Waiting for candidates
+[INFO] 2026/06/08 17:48:00 inspector.go:41: [SCAN] Start Routine
+[INFO] 2026/06/08 17:59:08 core.go:19: Application started
+[INFO] 2026/06/08 17:59:08 analyzer.go:22: [Analyze] Start Routine
+[INFO] 2026/06/08 17:59:08 analyzer.go:33: [Analyze] Waiting for candidates
+[INFO] 2026/06/08 17:59:08 aggregator.go:47: [SCAN] Start Routine
+[INFO] 2026/06/08 17:59:08 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/08 17:59:08 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/08 17:59:08 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/08 17:59:08 inspector.go:41: [SCAN] Start Routine
+[INFO] 2026/06/08 18:00:26 core.go:19: Application started
+[INFO] 2026/06/08 18:00:26 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/08 18:00:26 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/08 18:00:26 analyzer.go:22: [Analyze] Start Routine
+[INFO] 2026/06/08 18:00:26 analyzer.go:33: [Analyze] Waiting for candidates
+[INFO] 2026/06/08 18:00:26 inspector.go:41: [SCAN] Start Routine
+[INFO] 2026/06/08 18:00:26 aggregator.go:47: [SCAN] Start Routine
+[INFO] 2026/06/08 18:00:26 aggregator.go:53: [SCAN] Search new candidates...
