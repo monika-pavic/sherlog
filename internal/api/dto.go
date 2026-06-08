@@ -1,5 +1,27 @@
 package api
 
+type CandidateType struct {
+	Type               string              `json:"type"` // One of 3 types krtnel graphic frvinput
+	ProcessInfo        ProcessInfo         `json:"process_info"`
+	ChildProcesses     []ChildProcess      `json:"child_processes"`
+	KernelModuleInfo   KernelModuleInfo    `json:"kernel_module_info"`
+	NetworkConnections []NetworkConnection `json:"network_connections"`
+	SocketRefs         []SocketRef         `json:"socket_refs"`
+	OpenFiles          []OpenFile          `json:"open_files"`
+	GraphicalSignals   []GraphicalSignal   `json:"graphical_signals"`
+}
+
+type KernelModuleInfo struct { //direkt 100% wenn was gefunden wird
+	PID           int    `json:"pid"`
+	PPID          int    `json:"ppid"`
+	ModuleName    string `json:"module_name"`
+	State         string `json:"state"`
+	Active        bool   `json:"active"`
+	RegisterTime  int64  `json:"register_time"`
+	Hook          string `json:"hook"`           //Punkt wo wir lauschen
+	MemoryAddress string `json:"memory_address"` //Adresse im Speicher wo das Modul geladen ist
+}
+
 type ProcessInfo struct {
 	PID        int    `json:"pid"`
 	PPID       int    `json:"ppid"`
