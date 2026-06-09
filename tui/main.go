@@ -26,7 +26,7 @@ const (
 )
 
 type Model struct {
-	candidates   []api.CandidateType
+	candidates   []api.ProcessCandidate
 	selected     int
 	scroll       int
 	detailScroll int
@@ -54,8 +54,9 @@ var (
 )
 
 func NewModel() Model {
+	response := api.DummyProcessesResponse()
 	return Model{
-		candidates: api.DummyCandidates(),
+		candidates: response.Candidates,
 		width:      targetWidth,
 		height:     targetHeight,
 	}
@@ -213,8 +214,8 @@ func (m Model) renderProcessList(width int, height int) string {
 
 func (m Model) renderProcessDetails(width int, height int) string {
 	candidate := m.selectedCandidate()
-	process := candidate.ProcessInfo
-	events := process.EventFiles
+	process := candidate.Process
+	events := candidateEventFiles(candidate)
 	if len(events) == 0 {
 		events = []string{"none"}
 	}
@@ -373,9 +374,9 @@ func (m Model) processIndicatorAtRow(row int, width int) string {
 	return ""
 }
 
-func (m Model) selectedCandidate() api.CandidateType {
+func (m Model) selectedCandidate() api.ProcessCandidate {
 	if len(m.candidates) == 0 {
-		return api.CandidateType{}
+		return api.ProcessCandidate{}
 	}
 	if m.selected < 0 || m.selected >= len(m.candidates) {
 		return m.candidates[0]
@@ -383,8 +384,8 @@ func (m Model) selectedCandidate() api.CandidateType {
 	return m.candidates[m.selected]
 }
 
-func processRow(candidate api.CandidateType, selected bool, width int) string {
-	process := candidate.ProcessInfo
+func processRow(candidate api.ProcessCandidate, selected bool, width int) string {
+	process := candidate.Process
 	typeText := fallback(candidate.Type, "unknown")
 	typeWidth := 9
 	nameWidth := max(12, width-scoreBarSize-typeWidth-20)
@@ -393,15 +394,15 @@ func processRow(candidate api.CandidateType, selected bool, width int) string {
 		prefix = "> "
 	}
 	left := fmt.Sprintf("%s%-*s %-*s ", prefix, typeWidth, truncate(typeText, typeWidth), nameWidth, truncate(process.Name, nameWidth))
-	score := fmt.Sprintf("%3d%%", process.RiskScore)
+	score := fmt.Sprintf("%3d%%", candidate.Score)
 	if selected {
 		row := selectedStyle.Render(left) +
-			riskStyle(process.RiskScore, true).Render(score) +
+			riskStyle(candidate.Score, true).Render(score) +
 			selectedStyle.Render(" ") +
-			processRiskBar(process.RiskScore, scoreBarSize, true)
+			processRiskBar(candidate.Score, scoreBarSize, true)
 		return row + selectedStyle.Render(strings.Repeat(" ", max(0, width-lipgloss.Width(row))))
 	}
-	row := left + riskStyle(process.RiskScore, false).Render(score) + " " + processRiskBar(process.RiskScore, scoreBarSize, false)
+	row := left + riskStyle(candidate.Score, false).Render(score) + " " + processRiskBar(candidate.Score, scoreBarSize, false)
 	row = padANSI(row, width)
 	return row
 }
@@ -412,15 +413,15 @@ func processHeader(width int) string {
 	return truncate(fmt.Sprintf("  %-*s %-*s %s", typeWidth, "Type", nameWidth, "Name", "Risk"), width)
 }
 
-func detailHeaderLine(candidate api.CandidateType, width int) string {
-	process := candidate.ProcessInfo
+func detailHeaderLine(candidate api.ProcessCandidate, width int) string {
+	process := candidate.Process
 	nameWidth := max(12, width-scoreBarSize-25)
 	left := fmt.Sprintf("  %-7d %-*s ", process.PID, nameWidth, truncate(process.Name, nameWidth))
-	score := fmt.Sprintf("%3d%%", process.RiskScore)
+	score := fmt.Sprintf("%3d%%", candidate.Score)
 	line := headerStyle.Render(left) +
-		riskStyle(process.RiskScore, false).Bold(true).Render(score) +
+		riskStyle(candidate.Score, false).Bold(true).Render(score) +
 		headerStyle.Render(" ") +
-		processRiskBar(process.RiskScore, scoreBarSize, false)
+		processRiskBar(candidate.Score, scoreBarSize, false)
 	return padANSI(line, width)
 }
 
@@ -450,10 +451,8 @@ func accessHeaderLine(item detailItem, width int) string {
 	return padANSI(fmt.Sprintf("%s %s", icon, label), width)
 }
 
-func detailItems(candidate api.CandidateType) []detailItem {
-	process := candidate.ProcessInfo
-	openFiles := candidate.OpenFiles
-	graphicalSignals := candidate.GraphicalSignals
+func detailItems(candidate api.ProcessCandidate) []detailItem {
+	openFiles := candidateOpenFiles(candidate)
 	readFiles := filesByAccess(openFiles, "read")
 	writeFiles := filesByAccess(openFiles, "write")
 
@@ -461,7 +460,7 @@ func detailItems(candidate api.CandidateType) []detailItem {
 		{
 			label: "Keyboard Input",
 			info:  "WARN: /dev/input/event Handles",
-			paths: pathsOrNone(process.EventFiles, "/dev/input/event*"),
+			paths: pathsOrNone(candidateEventFiles(candidate), "/dev/input/event*"),
 		},
 		{
 			label: "Network",
@@ -471,7 +470,7 @@ func detailItems(candidate api.CandidateType) []detailItem {
 		{
 			label: "Kernel",
 			info:  "WARN: kernel module information",
-			paths: pathsOrNone(kernelPaths(candidate.KernelModuleInfo), "kernel module info"),
+			paths: pathsOrNone(kernelPaths(candidate.Kernel), "kernel module info"),
 		},
 		{
 			label: "File Reads",
@@ -486,7 +485,7 @@ func detailItems(candidate api.CandidateType) []detailItem {
 		{
 			label: "Graphical Input",
 			info:  "WARN: graphical/input scanner signals",
-			paths: pathsOrNone(graphicalSignalPaths(graphicalSignals), "graphical input signals"),
+			paths: pathsOrNone(graphicalSignalPaths(candidate.Graphical), "graphical input signals"),
 		},
 	}
 }
@@ -501,9 +500,24 @@ func filesByAccess(files []api.OpenFile, access string) []api.OpenFile {
 	return result
 }
 
-func networkPaths(candidate api.CandidateType) []string {
-	paths := make([]string, 0, len(candidate.NetworkConnections)+len(candidate.SocketRefs))
-	for _, conn := range candidate.NetworkConnections {
+func candidateEventFiles(candidate api.ProcessCandidate) []string {
+	if candidate.DevInput == nil {
+		return nil
+	}
+	return candidate.DevInput.EventFiles
+}
+
+func candidateOpenFiles(candidate api.ProcessCandidate) []api.OpenFile {
+	if candidate.DevInput == nil {
+		return nil
+	}
+	return candidate.DevInput.OpenFiles
+}
+
+func networkPaths(candidate api.ProcessCandidate) []string {
+	connections, sockets := candidateNetwork(candidate)
+	paths := make([]string, 0, len(connections)+len(sockets))
+	for _, conn := range connections {
 		paths = append(paths, fmt.Sprintf(
 			"%s %s -> %s %s inode:%d",
 			fallback(conn.Protocol, "unknown"),
@@ -513,32 +527,49 @@ func networkPaths(candidate api.CandidateType) []string {
 			conn.Inode,
 		))
 	}
-	for _, ref := range candidate.SocketRefs {
+	for _, ref := range sockets {
 		paths = append(paths, fmt.Sprintf("socket:[%d] pid:%d", ref.Inode, ref.PID))
 	}
 	return paths
 }
 
-func kernelPaths(info api.KernelModuleInfo) []string {
-	if strings.TrimSpace(info.ModuleName) == "" &&
-		strings.TrimSpace(info.Hook) == "" &&
-		strings.TrimSpace(info.MemoryAddress) == "" {
+func candidateNetwork(candidate api.ProcessCandidate) ([]api.NetworkConnection, []api.SocketRef) {
+	var connections []api.NetworkConnection
+	var sockets []api.SocketRef
+	if candidate.DevInput != nil {
+		connections = append(connections, candidate.DevInput.NetworkConnections...)
+		sockets = append(sockets, candidate.DevInput.SocketRefs...)
+	}
+	if candidate.Graphical != nil {
+		connections = append(connections, candidate.Graphical.NetworkConnections...)
+		sockets = append(sockets, candidate.Graphical.SocketRefs...)
+	}
+	return connections, sockets
+}
+
+func kernelPaths(candidate *api.KernelEvidence) []string {
+	if candidate == nil {
+		return nil
+	}
+	if strings.TrimSpace(candidate.ModuleName) == "" &&
+		strings.TrimSpace(candidate.Hook) == "" &&
+		strings.TrimSpace(candidate.MemoryAddress) == "" {
 		return nil
 	}
 
 	active := "inactive"
-	if info.Active {
+	if candidate.Active {
 		active = "active"
 	}
 
 	paths := []string{
-		fmt.Sprintf("module: %s (%s)", fallback(info.ModuleName, "unknown"), active),
+		fmt.Sprintf("module: %s (%s)", fallback(candidate.ModuleName, "unknown"), active),
 	}
-	if strings.TrimSpace(info.Hook) != "" {
-		paths = append(paths, "hook: "+info.Hook)
+	if strings.TrimSpace(candidate.Hook) != "" {
+		paths = append(paths, "hook: "+candidate.Hook)
 	}
-	if strings.TrimSpace(info.MemoryAddress) != "" {
-		paths = append(paths, "memory: "+info.MemoryAddress)
+	if strings.TrimSpace(candidate.MemoryAddress) != "" {
+		paths = append(paths, "memory: "+candidate.MemoryAddress)
 	}
 	return paths
 }
@@ -556,18 +587,22 @@ func openFilePaths(files []api.OpenFile) []string {
 	return paths
 }
 
-func graphicalSignalPaths(signals []api.GraphicalSignal) []string {
-	paths := make([]string, 0, len(signals))
-	for _, signal := range signals {
-		reason := fallback(signal.SuspReason, "graphical scanner signal")
-		cmdLine := fallback(signal.CmdLine, "no command")
-		if signal.HasInputFD {
-			paths = append(paths, fmt.Sprintf("PID %d: %s (%s, input fd)", signal.ProcessID, reason, cmdLine))
-			continue
-		}
-		paths = append(paths, fmt.Sprintf("PID %d: %s (%s)", signal.ProcessID, reason, cmdLine))
+func graphicalSignalPaths(candidate *api.GraphicalEvidence) []string {
+	if candidate == nil {
+		return nil
 	}
-	return paths
+	if strings.TrimSpace(candidate.SuspReason) == "" &&
+		strings.TrimSpace(candidate.CmdLine) == "" &&
+		!candidate.HasInputFD {
+		return nil
+	}
+
+	reason := fallback(candidate.SuspReason, "graphical scanner signal")
+	cmdLine := fallback(candidate.CmdLine, "no command")
+	if candidate.HasInputFD {
+		return []string{fmt.Sprintf("%s (%s, input fd)", reason, cmdLine)}
+	}
+	return []string{fmt.Sprintf("%s (%s)", reason, cmdLine)}
 }
 
 func processRiskBar(score int, width int, selected bool) string {

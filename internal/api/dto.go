@@ -1,34 +1,12 @@
 package api
 
-type CandidateType struct {
-	Type               string              `json:"type"` // One of three candidate types: input, kernel, graphical.
-	ProcessInfo        ProcessInfo         `json:"process_info"`
-	ChildProcesses     []ChildProcess      `json:"child_processes"`
-	KernelModuleInfo   KernelModuleInfo    `json:"kernel_module_info"`
-	NetworkConnections []NetworkConnection `json:"network_connections"`
-	SocketRefs         []SocketRef         `json:"socket_refs"`
-	OpenFiles          []OpenFile          `json:"open_files"`
-	GraphicalSignals   []GraphicalSignal   `json:"graphical_signals"`
-}
-
 const (
 	CandidateTypeInput     = "dev/input"
 	CandidateTypeKernel    = "kernel"
 	CandidateTypeGraphical = "graphical"
 )
 
-type KernelModuleInfo struct { // Direct 100% risk when a suspicious kernel module is found.
-	PID           int    `json:"pid"`
-	PPID          int    `json:"ppid"`
-	ModuleName    string `json:"module_name"`
-	State         string `json:"state"`
-	Active        bool   `json:"active"`
-	RegisterTime  int64  `json:"register_time"`
-	Hook          string `json:"hook"`           // Point where the module listens/hooks into the system.
-	MemoryAddress string `json:"memory_address"` // Memory address where the module is loaded.
-}
-
-type ProcessInfo struct {
+type GeneralProcessInfo struct {
 	PID        int    `json:"pid"`
 	PPID       int    `json:"ppid"`
 	Name       string `json:"name"`
@@ -40,15 +18,41 @@ type ProcessInfo struct {
 
 	UIDs     []uint32       `json:"uids"`
 	Children []ChildProcess `json:"children"`
+}
 
-	CandidateTypes []string `json:"candidate_types"`
-	EventFiles     []string `json:"event_files"`
-	RiskScore      int      `json:"risk_score"`
+type ProcessCandidate struct {
+	Type    string             `json:"type"`
+	Score   int                `json:"score"`
+	Process GeneralProcessInfo `json:"process"`
 
-	NetworkConnections []NetworkConnection `json:"network_connections"`
-	SocketRefs         []SocketRef         `json:"socket_refs"`
-	OpenFiles          []OpenFile          `json:"open_files"`
-	GraphicalSignals   []GraphicalSignal   `json:"graphical_signals"`
+	DevInput  *DevInputEvidence  `json:"dev_input,omitempty"`
+	Kernel    *KernelEvidence    `json:"kernel,omitempty"`
+	Graphical *GraphicalEvidence `json:"graphical,omitempty"`
+}
+
+type DevInputEvidence struct {
+	EventFiles         []string            `json:"event_files,omitempty"`
+	OpenFiles          []OpenFile          `json:"open_files,omitempty"`
+	NetworkConnections []NetworkConnection `json:"network_connections,omitempty"`
+	SocketRefs         []SocketRef         `json:"socket_refs,omitempty"`
+}
+
+type KernelEvidence struct {
+	ModuleName    string `json:"module_name,omitempty"`
+	State         string `json:"state,omitempty"`
+	Active        bool   `json:"active"`
+	RegisterTime  int64  `json:"register_time,omitempty"`
+	Hook          string `json:"hook,omitempty"`           // Point where the module listens/hooks into the system.
+	MemoryAddress string `json:"memory_address,omitempty"` // Memory address where the module is loaded.
+}
+
+type GraphicalEvidence struct {
+	CmdLine    string `json:"cmd_line,omitempty"`
+	HasInputFD bool   `json:"has_input_fd"`
+	SuspReason string `json:"susp_reason,omitempty"`
+
+	NetworkConnections []NetworkConnection `json:"network_connections,omitempty"`
+	SocketRefs         []SocketRef         `json:"socket_refs,omitempty"`
 }
 
 type ChildProcess struct {
@@ -77,15 +81,8 @@ type OpenFile struct {
 	Access string `json:"access"`
 }
 
-type GraphicalSignal struct {
-	ProcessID  int    `json:"process_id"`
-	CmdLine    string `json:"cmd_line"`
-	HasInputFD bool   `json:"has_input_fd"`
-	SuspReason string `json:"susp_reason"`
-}
-
 type ProcessesResponse struct {
-	Candidates []CandidateType `json:"candidates"`
+	Candidates []ProcessCandidate `json:"candidates"`
 }
 
 type ErrorResponse struct {
