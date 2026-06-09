@@ -388,29 +388,32 @@ func processRow(candidate api.ProcessCandidate, selected bool, width int) string
 	process := candidate.Process
 	typeText := fallback(candidate.Type, "unknown")
 	typeWidth := 9
-	nameWidth := max(12, width-scoreBarSize-typeWidth-20)
+	riskWidth := scoreBarSize + 7
 	prefix := "  "
 	if selected {
 		prefix = "> "
 	}
+
+	nameWidth := max(1, width-len(prefix)-typeWidth-riskWidth-2)
 	left := fmt.Sprintf("%s%-*s %-*s ", prefix, typeWidth, truncate(typeText, typeWidth), nameWidth, truncate(process.Name, nameWidth))
 	score := fmt.Sprintf("%3d%%", candidate.Score)
+	riskGap := " "
 	if selected {
-		row := selectedStyle.Render(left) +
-			riskStyle(candidate.Score, true).Render(score) +
-			selectedStyle.Render(" ") +
-			processRiskBar(candidate.Score, scoreBarSize, true)
-		return row + selectedStyle.Render(strings.Repeat(" ", max(0, width-lipgloss.Width(row))))
+		riskGap = selectedStyle.Render(riskGap)
 	}
-	row := left + riskStyle(candidate.Score, false).Render(score) + " " + processRiskBar(candidate.Score, scoreBarSize, false)
-	row = padANSI(row, width)
-	return row
+	risk := riskStyle(candidate.Score, selected).Render(score) + riskGap + processRiskBar(candidate.Score, scoreBarSize, selected)
+
+	if selected {
+		return selectedStyle.Render(left) + risk + selectedStyle.Render(strings.Repeat(" ", max(0, width-lipgloss.Width(left)-lipgloss.Width(risk))))
+	}
+	return padANSI(left+risk, width)
 }
 
 func processHeader(width int) string {
 	typeWidth := 9
-	nameWidth := max(12, width-scoreBarSize-typeWidth-20)
-	return truncate(fmt.Sprintf("  %-*s %-*s %s", typeWidth, "Type", nameWidth, "Name", "Risk"), width)
+	riskWidth := scoreBarSize + 7
+	nameWidth := max(1, width-2-typeWidth-riskWidth-2)
+	return truncate(fmt.Sprintf("  %-*s %-*s Risk", typeWidth, "Type", nameWidth, "Name"), width)
 }
 
 func detailHeaderLine(candidate api.ProcessCandidate, width int) string {
