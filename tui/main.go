@@ -16,6 +16,8 @@ const (
 	minHeight    = 18
 	processRows  = 5
 	scoreBarSize = 12
+	typeWidth    = 9
+	riskWidth    = scoreBarSize + 7
 )
 
 type viewMode int
@@ -387,8 +389,6 @@ func (m Model) selectedCandidate() api.ProcessCandidate {
 func processRow(candidate api.ProcessCandidate, selected bool, width int) string {
 	process := candidate.Process
 	typeText := fallback(candidate.Type, "unknown")
-	typeWidth := 9
-	riskWidth := scoreBarSize + 7
 	prefix := "  "
 	if selected {
 		prefix = "> "
@@ -404,14 +404,12 @@ func processRow(candidate api.ProcessCandidate, selected bool, width int) string
 	risk := riskStyle(candidate.Score, selected).Render(score) + riskGap + processRiskBar(candidate.Score, scoreBarSize, selected)
 
 	if selected {
-		return selectedStyle.Render(left) + risk + selectedStyle.Render(strings.Repeat(" ", max(0, width-lipgloss.Width(left)-lipgloss.Width(risk))))
+		return selectedStyle.Render(left) + risk
 	}
-	return padANSI(left+risk, width)
+	return left + risk
 }
 
 func processHeader(width int) string {
-	typeWidth := 9
-	riskWidth := scoreBarSize + 7
 	nameWidth := max(1, width-2-typeWidth-riskWidth-2)
 	return truncate(fmt.Sprintf("  %-*s %-*s Risk", typeWidth, "Type", nameWidth, "Name"), width)
 }
