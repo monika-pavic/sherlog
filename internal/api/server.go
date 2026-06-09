@@ -57,7 +57,7 @@ func handleConnection(conn net.Conn) { //verarbeitet die eingehende Verbindung
 func handleRequest(request string) (any, error) { //Hier werden Anfragen verarbeitet  GET /processes
 	switch request {
 	case "GET /processes":
-		return ProcessesResponse{Processes: DummyProcesses()}, nil
+		return ProcessesResponse{Candidates: DummyCandidates()}, nil
 	default:
 		return nil, errors.New("unknown request")
 	}
