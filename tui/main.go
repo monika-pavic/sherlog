@@ -48,6 +48,7 @@ var (
 	selectedStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("231")).Background(lipgloss.Color("25")).Bold(true)
 	warnStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("196")).Bold(true)
 	okStyle       = lipgloss.NewStyle().Foreground(lipgloss.Color("42"))
+	infoStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("229"))
 	//mutedStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
 	helpStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
 )
@@ -246,7 +247,7 @@ func (m Model) renderAccessPanel(width int, height int) string {
 	}
 	for _, item := range detailItems(candidate) {
 		lines = append(lines, accessHeaderLine(item, width-4))
-		lines = append(lines, truncate("  "+item.info, width-4))
+		lines = append(lines, infoStyle.Render(truncate("  "+item.info, width-4)))
 		for _, path := range item.paths {
 			lines = append(lines, truncate("  "+path, width-4))
 		}
@@ -269,7 +270,7 @@ func (m Model) detailLines(width int) []string {
 	lines := []string{}
 	for _, item := range detailItems(candidate) {
 		lines = append(lines, accessHeaderLine(item, width))
-		lines = append(lines, truncate("  "+item.info, width))
+		lines = append(lines, infoStyle.Render(truncate("  "+item.info, width)))
 		for _, path := range item.paths {
 			lines = append(lines, truncate("  "+path, width))
 		}
