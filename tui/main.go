@@ -217,28 +217,25 @@ func (m Model) renderProcessList(width int, height int) string {
 func (m Model) renderProcessDetails(width int, height int) string {
 	candidate := m.selectedCandidate()
 	process := candidate.Process
-	events := candidateEventFiles(candidate)
-	if len(events) == 0 {
-		events = []string{"none"}
-	}
-
 	contentWidth := width - 4
+
 	lines := []string{
 		detailTwoColumnLine(
 			fmt.Sprintf("PID:     %d", process.PID),
 			fmt.Sprintf("Status:  %s", fallback(process.State, "unknown")),
 			contentWidth,
 		),
-		fmt.Sprintf("Type:    %s", fallback(candidate.Type, "unknown")),
-		fmt.Sprintf("Name:    %s", process.Name),
+		detailTwoColumnLine(
+			fmt.Sprintf("Name:    %s", process.Name),
+			fmt.Sprintf("Type:    %s", fallback(candidate.Type, "unknown")),
+			contentWidth,
+		),
+		fmt.Sprintf("Risk:    %d%%", candidate.Score),
 		fmt.Sprintf("Binary:  %s", binaryPath(process.Cmdline)),
 		truncate(fmt.Sprintf("Command: %s", fallback(process.Cmdline, "no data")), contentWidth),
-		"",
-		"Input-Events:",
 	}
-	for _, eventFile := range events {
-		lines = append(lines, truncate("  "+eventFile, contentWidth))
-	}
+	lines = append(lines, "")
+	lines = append(lines, compactEvidenceLines(candidate, contentWidth)...)
 
 	return renderBox("Details", width, height, lines)
 }
@@ -248,14 +245,7 @@ func (m Model) renderAccessPanel(width int, height int) string {
 	lines := []string{
 		titleStyle.Render(m.processCountTitle()),
 	}
-	for _, item := range detailItems(candidate) {
-		lines = append(lines, accessHeaderLine(item, width-4))
-		lines = append(lines, infoStyle.Render(truncate("  "+item.info, width-4)))
-		for _, path := range item.paths {
-			lines = append(lines, truncate("  "+path, width-4))
-		}
-		lines = append(lines, "")
-	}
+	lines = appendDetailItems(lines, detailItems(candidate), width-4)
 
 	return renderBox("", width, height, lines)
 }
@@ -271,15 +261,7 @@ func (m Model) processCountTitle() string {
 func (m Model) detailLines(width int) []string {
 	candidate := m.selectedCandidate()
 	lines := []string{}
-	for _, item := range detailItems(candidate) {
-		lines = append(lines, accessHeaderLine(item, width))
-		lines = append(lines, infoStyle.Render(truncate("  "+item.info, width)))
-		for _, path := range item.paths {
-			lines = append(lines, truncate("  "+path, width))
-		}
-		lines = append(lines, "")
-	}
-	return lines
+	return appendDetailItems(lines, detailItems(candidate), width)
 }
 
 func (m *Model) keepSelectedVisible() {
@@ -452,53 +434,142 @@ func accessHeaderLine(item detailItem, width int) string {
 	return padANSI(fmt.Sprintf("%s %s", icon, label), width)
 }
 
-func detailItems(candidate api.ProcessCandidate) []detailItem {
-	openFiles := candidateOpenFiles(candidate)
-	readFiles := filesByAccess(openFiles, "read")
-	writeFiles := filesByAccess(openFiles, "write")
+func appendDetailItems(lines []string, items []detailItem, width int) []string {
+	for _, item := range items {
+		lines = append(lines, accessHeaderLine(item, width))
+		if strings.TrimSpace(item.info) != "" {
+			lines = append(lines, infoStyle.Render(truncate("  "+item.info, width)))
+		}
+		for _, path := range item.paths {
+			lines = append(lines, truncate("  "+path, width))
+		}
+		lines = append(lines, "")
+	}
+	return lines
+}
 
+func compactEvidenceLines(candidate api.ProcessCandidate, width int) []string {
+	switch candidate.Type {
+	case api.CandidateTypeKernel:
+		return compactKernelLines(candidate, width)
+	case api.CandidateTypeGraphical:
+		return compactGraphicalLines(candidate, width)
+	default:
+		return compactInputLines(candidate, width)
+	}
+}
+
+func compactInputLines(candidate api.ProcessCandidate, width int) []string {
+	lines := []string{"Input:"}
+	lines = appendCompactPaths(lines, candidateEventFiles(candidate), width, 2, "/dev/input/event*")
+
+	files := openFilePaths(candidateOpenFiles(candidate))
+	if len(files) > 0 {
+		lines = append(lines, "Files:")
+		lines = appendCompactPaths(lines, files, width, 1, "open files")
+	}
+	return lines
+}
+
+func compactKernelLines(candidate api.ProcessCandidate, width int) []string {
+	lines := []string{"Kernel:"}
+	return appendCompactPaths(lines, compactKernelPaths(candidate.Kernel), width, 2, "kernel evidence")
+}
+
+func compactGraphicalLines(candidate api.ProcessCandidate, width int) []string {
+	lines := []string{"Graphical:"}
+	return appendCompactPaths(lines, graphicalSignalPaths(candidate.Graphical), width, 2, "graphical input")
+}
+
+func appendCompactPaths(lines []string, paths []string, width int, limit int, fallback string) []string {
+	if len(paths) == 0 {
+		return append(lines, truncate("  none: "+fallback, width))
+	}
+	for i, path := range paths {
+		if i >= limit {
+			break
+		}
+		lines = append(lines, truncate("  "+path, width))
+	}
+	return lines
+}
+
+func detailItems(candidate api.ProcessCandidate) []detailItem {
+	switch candidate.Type {
+	case api.CandidateTypeKernel:
+		return kernelDetailItems(candidate)
+	case api.CandidateTypeGraphical:
+		return graphicalDetailItems(candidate)
+	default:
+		return inputDetailItems(candidate)
+	}
+}
+
+func inputDetailItems(candidate api.ProcessCandidate) []detailItem {
+	_, sockets := candidateNetwork(candidate)
 	return []detailItem{
 		{
-			label: "Keyboard Input",
-			info:  "WARN: /dev/input/event Handles",
+			label: "Input Events",
+			info:  "WARN: direct access to /dev/input/event files",
 			paths: pathsOrNone(candidateEventFiles(candidate), "/dev/input/event*"),
 		},
 		{
+			label: "Open Files",
+			info:  "INFO: files opened by this process",
+			paths: pathsOrNone(openFilePaths(candidateOpenFiles(candidate)), "open files"),
+		},
+		{
 			label: "Network",
-			info:  "INFO: network connections and socket handles",
+			info:  "INFO: network connections from evidence",
 			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
 		},
 		{
-			label: "Kernel",
-			info:  "WARN: kernel module information",
-			paths: pathsOrNone(kernelPaths(candidate.Kernel), "kernel module info"),
-		},
-		{
-			label: "File Reads",
-			info:  "INFO: read file paths from collector",
-			paths: pathsOrNone(openFilePaths(readFiles), "read file handles"),
-		},
-		{
-			label: "File Writes",
-			info:  "WARN: write file paths from collector",
-			paths: pathsOrNone(openFilePaths(writeFiles), "write file handles"),
-		},
-		{
-			label: "Graphical Input",
-			info:  "WARN: graphical/input scanner signals",
-			paths: pathsOrNone(graphicalSignalPaths(candidate.Graphical), "graphical input signals"),
+			label: "Sockets",
+			info:  "INFO: socket references from evidence",
+			paths: pathsOrNone(socketPaths(sockets), "socket refs"),
 		},
 	}
 }
 
-func filesByAccess(files []api.OpenFile, access string) []api.OpenFile {
-	result := make([]api.OpenFile, 0, len(files))
-	for _, file := range files {
-		if strings.EqualFold(file.Access, access) {
-			result = append(result, file)
-		}
+func kernelDetailItems(candidate api.ProcessCandidate) []detailItem {
+	return []detailItem{
+		{
+			label: "Kernel Module",
+			info:  "WARN: suspicious kernel module data",
+			paths: pathsOrNone(kernelModulePaths(candidate.Kernel), "kernel module info"),
+		},
+		{
+			label: "Hook",
+			info:  "WARN: kernel hook information",
+			paths: pathsOrNone(kernelHookPaths(candidate.Kernel), "kernel hook"),
+		},
+		{
+			label: "Memory",
+			info:  "INFO: module memory address",
+			paths: pathsOrNone(kernelMemoryPaths(candidate.Kernel), "kernel memory address"),
+		},
 	}
-	return result
+}
+
+func graphicalDetailItems(candidate api.ProcessCandidate) []detailItem {
+	_, sockets := candidateNetwork(candidate)
+	return []detailItem{
+		{
+			label: "Graphical Input",
+			info:  "WARN: graphical/input scanner signal",
+			paths: pathsOrNone(graphicalSignalPaths(candidate.Graphical), "graphical input signals"),
+		},
+		{
+			label: "Network",
+			info:  "INFO: network connections from evidence",
+			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
+		},
+		{
+			label: "Sockets",
+			info:  "INFO: socket references from evidence",
+			paths: pathsOrNone(socketPaths(sockets), "socket refs"),
+		},
+	}
 }
 
 func candidateEventFiles(candidate api.ProcessCandidate) []string {
@@ -516,8 +587,8 @@ func candidateOpenFiles(candidate api.ProcessCandidate) []api.OpenFile {
 }
 
 func networkPaths(candidate api.ProcessCandidate) []string {
-	connections, sockets := candidateNetwork(candidate)
-	paths := make([]string, 0, len(connections)+len(sockets))
+	connections, _ := candidateNetwork(candidate)
+	paths := make([]string, 0, len(connections))
 	for _, conn := range connections {
 		paths = append(paths, fmt.Sprintf(
 			"%s %s -> %s %s inode:%d",
@@ -527,9 +598,6 @@ func networkPaths(candidate api.ProcessCandidate) []string {
 			fallback(conn.State, "unknown"),
 			conn.Inode,
 		))
-	}
-	for _, ref := range sockets {
-		paths = append(paths, fmt.Sprintf("socket:[%d] pid:%d", ref.Inode, ref.PID))
 	}
 	return paths
 }
@@ -548,7 +616,50 @@ func candidateNetwork(candidate api.ProcessCandidate) ([]api.NetworkConnection, 
 	return connections, sockets
 }
 
-func kernelPaths(candidate *api.KernelEvidence) []string {
+func socketPaths(sockets []api.SocketRef) []string {
+	paths := make([]string, 0, len(sockets))
+	for _, ref := range sockets {
+		paths = append(paths, fmt.Sprintf("socket:[%d] pid:%d", ref.Inode, ref.PID))
+	}
+	return paths
+}
+
+func kernelModulePaths(candidate *api.KernelEvidence) []string {
+	if candidate == nil {
+		return nil
+	}
+
+	active := "no"
+	if candidate.Active {
+		active = "yes"
+	}
+
+	paths := []string{
+		"name: " + fallback(candidate.ModuleName, "unknown"),
+		"state: " + fallback(candidate.State, "unknown"),
+		"active: " + active,
+	}
+	if candidate.RegisterTime != 0 {
+		paths = append(paths, fmt.Sprintf("registered: %d", candidate.RegisterTime))
+	}
+	return paths
+}
+
+func kernelHookPaths(candidate *api.KernelEvidence) []string {
+	if candidate == nil || strings.TrimSpace(candidate.Hook) == "" {
+		return nil
+	}
+	return []string{candidate.Hook}
+}
+
+func kernelMemoryPaths(candidate *api.KernelEvidence) []string {
+	if candidate == nil || strings.TrimSpace(candidate.MemoryAddress) == "" {
+		return nil
+	}
+	return []string{candidate.MemoryAddress}
+}
+
+func compactKernelPaths(candidate *api.KernelEvidence) []string {
 	if candidate == nil {
 		return nil
 	}
