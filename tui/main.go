@@ -45,7 +45,6 @@ type detailItem struct {
 
 var (
 	borderStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("45"))
-	titleStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color("51")).Bold(true)
 	headerStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("51")).Bold(true)
 	selectedStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("231")).Background(lipgloss.Color("25")).Bold(true)
 	warnStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("196")).Bold(true)
@@ -166,7 +165,7 @@ func (m Model) renderNarrowDashboard(width int) string {
 
 func (m Model) renderDetailView(width int) string {
 	contentWidth := width - 4
-	contentHeight := max(0, m.height-6)
+	contentHeight := max(0, m.height-8)
 	lines := overflowLines(m.detailLines(contentWidth), m.detailScroll, contentHeight, contentWidth)
 
 	return strings.Join([]string{
@@ -176,14 +175,18 @@ func (m Model) renderDetailView(width int) string {
 }
 
 func (m Model) renderDetailBox(width int, height int, lines []string) string {
+	candidate := m.selectedCandidate()
 	contentWidth := width - 4
-	header := detailHeaderLine(m.selectedCandidate(), contentWidth)
+	header := detailHeaderLine(candidate, contentWidth)
+	warning := scoreWarningBanner(candidate.Score, contentWidth)
 	separator := borderStyle.Render(strings.Repeat("-", max(0, contentWidth)))
-	contentHeight := max(0, height-4)
+	contentHeight := max(0, height-6)
 	lines = overflowLines(lines, 0, contentHeight, contentWidth)
 
 	rendered := make([]string, 0, height)
-	rendered = append(rendered, borderStyle.Render(boxTop(m.processCountTitle(), width)))
+	rendered = append(rendered, borderStyle.Render(boxTop("", width)))
+	rendered = append(rendered, boxLine(warning, contentWidth))
+	rendered = append(rendered, boxLine("", contentWidth))
 	rendered = append(rendered, boxLine(header, contentWidth))
 	rendered = append(rendered, boxLine(separator, contentWidth))
 	for i := 0; i < contentHeight; i++ {
@@ -211,7 +214,7 @@ func (m Model) renderProcessList(width int, height int) string {
 		lines = append(lines, line)
 	}
 
-	return renderBox("Suspicious Processes", width, height, lines)
+	return renderBoxWithRightTitle("Suspicious Processes", m.processPositionTitle(), width, height, lines)
 }
 
 func (m Model) renderProcessDetails(width int, height int) string {
@@ -243,19 +246,20 @@ func (m Model) renderProcessDetails(width int, height int) string {
 func (m Model) renderAccessPanel(width int, height int) string {
 	candidate := m.selectedCandidate()
 	lines := []string{
-		titleStyle.Render(m.processCountTitle()),
+		scoreWarningBanner(candidate.Score, width-4),
+		"",
 	}
 	lines = appendDetailItems(lines, detailItems(candidate), width-4)
 
 	return renderBox("", width, height, lines)
 }
 
-func (m Model) processCountTitle() string {
+func (m Model) processPositionTitle() string {
 	total := len(m.candidates)
 	if total == 0 {
-		return "Process 0 of 0"
+		return "0 of 0"
 	}
-	return fmt.Sprintf("Process %d of %d", m.selected+1, total)
+	return fmt.Sprintf("%d of %d", m.selected+1, total)
 }
 
 func (m Model) detailLines(width int) []string {
@@ -287,7 +291,7 @@ func (m *Model) scrollDetail(delta int) {
 
 func (m *Model) keepDetailScrollValid() {
 	contentWidth := clamp(m.width, minWidth, targetWidth) - 4
-	contentHeight := max(0, m.height-6)
+	contentHeight := max(0, m.height-8)
 	maxScroll := maxDetailScroll(len(m.detailLines(contentWidth)), contentHeight)
 	m.detailScroll = clamp(m.detailScroll, 0, maxScroll)
 }
@@ -446,6 +450,34 @@ func appendDetailItems(lines []string, items []detailItem, width int) []string {
 		lines = append(lines, "")
 	}
 	return lines
+}
+
+func scoreWarningBanner(score int, width int) string {
+	label := scoreWarningLabel(score)
+	if width <= len([]rune(label))+2 {
+		return riskStyle(score, false).Bold(true).Render(truncate(label, width))
+	}
+
+	dashCount := width - len([]rune(label)) - 2
+	left := dashCount / 2
+	right := dashCount - left
+	line := strings.Repeat("-", left) + " " + label + " " + strings.Repeat("-", right)
+	return riskStyle(score, false).Bold(true).Render(line)
+}
+
+func scoreWarningLabel(score int) string {
+	switch {
+	case score < 10:
+		return "No Warning"
+	case score < 33:
+		return "Low Warning"
+	case score < 67:
+		return "Moderate Warning"
+	case score < 90:
+		return "Warning"
+	default:
+		return "Critical Warning"
+	}
 }
 
 func compactEvidenceLines(candidate api.ProcessCandidate, width int) []string {
@@ -791,11 +823,15 @@ func maxDetailScroll(lineCount int, height int) int {
 }
 
 func renderBox(title string, width int, height int, lines []string) string {
+	return renderBoxWithRightTitle(title, "", width, height, lines)
+}
+
+func renderBoxWithRightTitle(title string, rightTitle string, width int, height int, lines []string) string {
 	contentWidth := width - 4
 	contentHeight := max(0, height-2)
 	lines = overflowLines(lines, 0, contentHeight, contentWidth)
 	rendered := make([]string, 0, height)
-	rendered = append(rendered, borderStyle.Render(boxTop(title, width)))
+	rendered = append(rendered, borderStyle.Render(boxTopWithRightTitle(title, rightTitle, width)))
 	for i := 0; i < contentHeight; i++ {
 		line := ""
 		if i < len(lines) {
@@ -805,6 +841,18 @@ func renderBox(title string, width int, height int, lines []string) string {
 	}
 	rendered = append(rendered, borderStyle.Render(boxBottom(width)))
 	return strings.Join(rendered, "\n")
+}
+
+func boxTopWithRightTitle(title string, rightTitle string, width int) string {
+	if strings.TrimSpace(rightTitle) == "" {
+		return boxTop(title, width)
+	}
+
+	innerWidth := width - 2
+	left := " " + title + " "
+	right := " " + rightTitle + " -"
+	fill := strings.Repeat("-", max(0, innerWidth-len([]rune(left))-len([]rune(right))))
+	return "+" + left + fill + right + "+"
 }
 
 func boxTop(title string, width int) string {
