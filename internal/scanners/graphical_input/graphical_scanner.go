@@ -21,6 +21,7 @@ type GraphicalResult struct {
 
 type GraphicalScanner struct{}
 
+// Please do not whitelist process names
 var knownSafeProcesses = []string{
 	"firefox", "gnome-shell", "code", "xterm", "kitty",
 	"alacritty", "nautilus", "Xwayland", "plasma", "kwin",

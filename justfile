@@ -4,6 +4,7 @@ default:
 # Run a specific file
 run:
   go build -o sherlog cmd/sherlog/main.go
+  #generate go tool bpf2go -tags linux -target amd64 bpf keylogger.bpf.c -- -I. -O2
   sudo ./sherlog
 
 build: 

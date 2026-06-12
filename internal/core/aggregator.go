@@ -2,83 +2,95 @@ package core
 
 import (
 	"fmt"
-	"log"
 	"sync"
 	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helper"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
+	graphicalinput "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/graphical_input"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
 )
 
 type Aggregator struct {
 	scannerList   []scanners.IScanner
 	candidateList *[]candidates.ICandidate
-	mu            sync.RWMutex
+	candidateMu   *sync.RWMutex
 }
 
-func (this *Aggregator) addScanner(scanner scanners.IScanner) {
-	this.scannerList = append(this.scannerList, scanner)
+type ScannerType string
+
+const (
+	InputEventType ScannerType = "devInput"
+	TestType       ScannerType = "testType"
+	GraphicalType  ScannerType = "graphical"
+	KernelType     ScannerType = "kernel"
+)
+
+func (this *Aggregator) AddScanner(scannerType ScannerType) error {
+	var createdScanner scanners.IScanner
+	switch scannerType {
+	case InputEventType:
+		sc, _ := input_events.NewInputEventScanner("/dev/input/")
+		createdScanner = sc
+	case GraphicalType:
+		createdScanner = &graphicalinput.GraphicalScanner{}
+	default:
+		return fmt.Errorf("[SCAN] no implementation for scanner type: %s", scannerType)
+	}
+	this.scannerList = append(this.scannerList, createdScanner)
+	return nil
 }
 
-func contains(slice []candidates.ICandidate, x candidates.ICandidate) bool {
-	if x == nil {
-		return false
-	}
+func (this *Aggregator) BigScan() {
+	logger.AppLogger.Info("[SCAN] Start Routine")
 
-	for _, v := range slice {
-		if v == nil {
-			continue
-		}
-		if v.GetPID() == x.GetPID() && v.GetType() == x.GetType() {
-			return true
-		}
-	}
-	return false
-}
-
-func (this *Aggregator) checkForNewResults(results []candidates.ICandidate) []candidates.ICandidate {
-	if this.candidateList == nil {
-		return results
-	}
-	results_to_return := make([]candidates.ICandidate, 0, len(results))
-	for _, r := range results {
-		if r == nil {
-			continue
-		}
-		this.mu.RLock()
-		if !contains(*this.candidateList, r) {
-			results_to_return = append(results_to_return, r)
-		}
-		this.mu.RUnlock()
-
-	}
-	return results_to_return
-}
-
-func (this *Aggregator) BigScan(wg *sync.WaitGroup) {
-	fmt.Println("Inside Scan-Routine")
-	defer wg.Done()
-
-	ticker := time.NewTicker(17 * time.Second)
+	ticker := time.NewTicker(15 * time.Second)
 	defer ticker.Stop()
 
 	for true {
-		for range ticker.C {
-			fmt.Printf("Scanning...(%v)\n", ticker)
-			for _, sc := range this.scannerList {
-				res, err := sc.Scan()
-				if err != nil {
-					log.Println("Error running scanner:", err)
-					continue
-				}
-				log.Printf("Scanner(%s) found %d candidates", sc.GetType(), len(res))
+		logger.AppLogger.Info("[SCAN] Search new candidates...\n")
+		for _, sc := range this.scannerList {
+			res, err := sc.Scan()
+			if err != nil {
+				msg := fmt.Sprintf("[SCAN] Error running scanner: %s", sc.GetType())
+				logger.AppLogger.Error(msg + "(" + err.Error() + ")")
+				continue
+			}
 
-				newResults := this.checkForNewResults(res)
-				this.mu.Lock()
-				*this.candidateList = append(*this.candidateList, newResults...)
-				this.mu.Unlock()
-				// fmt.Printf("Agg. candidates: %s\n", *this.candidateList)
+			newCandidates := this.checkForNewCandidates(res)
+			if len(newCandidates) > 0 {
+				logger.AppLogger.Info(fmt.Sprintf("[SCAN] %s found %d new candidates(%v)", sc.GetType(), len(newCandidates), helper.Map(newCandidates, func(can candidates.ICandidate) int { return can.GetPID() })))
+				for _, newCan := range newCandidates {
+					go newCan.Collect()
+				}
+				this.candidateMu.Lock()
+				*this.candidateList = append(*this.candidateList, newCandidates...)
+				this.candidateMu.Unlock()
 			}
 		}
+		time.Sleep(5 * time.Second)
 	}
+
+}
+func (this *Aggregator) checkForNewCandidates(Candidates []candidates.ICandidate) []candidates.ICandidate {
+	if this.candidateList == nil {
+		return Candidates
+	}
+	candidatesToReturn := make([]candidates.ICandidate, 0, len(Candidates))
+	for _, r := range Candidates {
+		if r == nil {
+			continue
+		}
+		this.candidateMu.RLock()
+		if !helper.Contains(*this.candidateList, func(can candidates.ICandidate) bool {
+			return can.GetPID() == r.GetPID() && can.GetType() == r.GetType()
+		}) {
+			candidatesToReturn = append(candidatesToReturn, r)
+		}
+		this.candidateMu.RUnlock()
+
+	}
+	return candidatesToReturn
 }
