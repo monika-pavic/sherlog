@@ -10,13 +10,13 @@ import (
 )
 
 type GraphicalResult struct {
-	WindowName   string
-	ProcessID    int
-	IsSuspicious bool
-	CmdLine      string
-	UserID       string
-	HasInputFD   bool
-	SuspReason   string
+	WindowName string
+	ProcessID  int
+	// IsSuspicious bool
+	// CmdLine      string
+	// UserID       string
+	// HasInputFD   bool
+	// SuspReason   string
 }
 
 type GraphicalScanner struct{}
@@ -35,7 +35,7 @@ func (s *GraphicalScanner) GetType() string {
 // Liste der PIDs
 func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 	//alle PIDs mit Wayland Sockets
-	pids, err := getActiveWaylandPIDs()
+	pids, err := getX11PIDs()
 	if err != nil {
 		return nil, err
 	}
@@ -63,22 +63,29 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 }
 
 // nutzt lsof um grafische Prouzesse zu finden
-func getActiveWaylandPIDs() ([]int, error) {
+func getX11PIDs() ([]int, error) {
 
-	isWaylandSocket := func(path string) bool {
-		return strings.Contains(path, "wayland-0")
+	isX11Socket := func(path string) bool {
+		return strings.Contains(path, ".X11-unix")
 	}
 
-	matches, err := input_events.ScanEventFiles(isWaylandSocket)
+	matches, err := input_events.ScanEventFiles(isX11Socket)
 	if err != nil {
 		return nil, err
 	}
 	var pids []int
 
 	for pid := range matches {
-		pids = append(pids, pid)
+		if hasXInputLib(pid) {
+			pids = append(pids, pid)
+		}
 	}
 	return pids, nil
+}
+
+func hasXInputLib(pid int) bool {
+	data, _ := os.ReadFile(fmt.Sprintf("/proc/%d/maps", pid))
+	return strings.Contains(string(data), "libXi.so")
 }
 
 // Prozess liest Name direkt aus dem Kernel-Dateisystem
@@ -114,15 +121,15 @@ func hasInputDeviceFD(pid int) bool {
 	return found
 }
 
-func isSuspicious(name, cmdLine string, hasInputFD bool) (bool, string) {
+func isSuspicious(name, cmdLine string, hasXInputLib bool) (bool, string) {
 
 	for _, safe := range knownSafeProcesses {
 		if strings.EqualFold(name, safe) {
 			return false, ""
 		}
 	}
-	if hasInputFD {
-		return true, "öffnet /dev/input/* direkt"
+	if hasXInputLib {
+		return true, "hat libXi.so geladen (XInput2)"
 	}
 	if strings.Contains(cmdLine, "/tmp/") ||
 		strings.Contains(cmdLine, "/.") {
