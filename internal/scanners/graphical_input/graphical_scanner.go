@@ -3,6 +3,7 @@ package graphicalinput
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
@@ -62,25 +63,45 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 	return results, nil
 }
 
-// nutzt lsof um grafische Prouzesse zu finden
 func getX11PIDs() ([]int, error) {
-
-	isX11Socket := func(path string) bool {
-		return strings.Contains(path, ".X11-unix")
-	}
-
-	matches, err := input_events.ScanEventFiles(isX11Socket)
+	// Alle PIDs aus /proc lesen
+	entries, err := os.ReadDir("/proc")
 	if err != nil {
 		return nil, err
 	}
-	var pids []int
 
-	for pid := range matches {
-		if hasXInputLib(pid) {
+	var pids []int
+	for _, entry := range entries {
+		// Nur Verzeichnisse die PIDs sind (nur Zahlen)
+		pid, err := strconv.Atoi(entry.Name())
+		if err != nil {
+			continue
+		}
+
+		// /proc/<pid>/fd/ scannen nach X11 Socket
+		if hasX11Socket(pid) && hasXInputLib(pid) {
 			pids = append(pids, pid)
 		}
 	}
 	return pids, nil
+}
+
+func hasX11Socket(pid int) bool {
+	fdDir := fmt.Sprintf("/proc/%d/fd", pid)
+	entries, err := os.ReadDir(fdDir)
+	if err != nil {
+		return false
+	}
+	for _, entry := range entries {
+		link, err := os.Readlink(fdDir + "/" + entry.Name())
+		if err != nil {
+			continue
+		}
+		if strings.Contains(link, ".X11-unix") {
+			return true
+		}
+	}
+	return false
 }
 
 func hasXInputLib(pid int) bool {
