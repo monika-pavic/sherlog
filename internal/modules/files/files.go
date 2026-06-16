@@ -69,12 +69,12 @@ func getOpenFilesWrite(pid int) ([]OpenFile, error) {
 			continue
 		}
 		// check write rights
-		if isWrite(flags) {
+		if !isWrite(flags) {
 			continue
 		}
 
-		//check for duplicates
-		if !seen[target] {
+		//check for duplicates and skip them
+		if seen[target] {
 			continue
 		}
 		var st syscall.Stat_t
@@ -131,3 +131,7 @@ func isWrite(flags int) bool {
 	)
 	return flags&O_WRONLY != 0 || flags&O_RDWR != 0
 }
+
+// getOpenFilesWrite:
+// enweder Fehler wirs geliefert und weitergegeben -> Unit test
+// oder Daten werden gelifert -> Struct wird gebaut

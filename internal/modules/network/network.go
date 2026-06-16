@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/hex"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -211,7 +212,7 @@ func getNetworkConnections(pid int) ([]NetworkConnection, error) {
 			result = append(result, *conn)
 		}
 
-		// try tcp6
+		// try udp6
 		conn, err = resolveConnection("/proc/net/upd6", "upd6", ref.Inode)
 
 		if err == nil {
@@ -249,9 +250,27 @@ func decodeIPv4(addr string) string {
 	return fmt.Sprintf("%s:%d", ip, port)
 }
 
-// todo: Implement me
 func decodeIPv6(addr string) string {
-	return addr
+	parts := strings.Split(addr, ":")
+	if len(parts) != 2 {
+		return ""
+	}
+	ipHex := parts[0]
+	portHex := parts[1]
+
+	port, err := strconv.ParseUint(portHex, 16, 16)
+	if err != nil {
+		return ""
+	}
+
+	b, err := hex.DecodeString(ipHex)
+	if err != nil || len(b) != 16 {
+		return ""
+	}
+
+	ip := net.IP(b)
+
+	return fmt.Sprintf("[%s]:%d", ip.String(), port)
 }
 
 func decodeTCPState(state string) string {
