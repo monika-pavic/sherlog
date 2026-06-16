@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Demo</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main>
+      <form id="loginForm" class="login-box">
+        <h1>Login</h1>
+
+        <label for="username">Benutzername</label>
+        <input id="username" name="username" type="text" required>
+
+        <label for="password">Passwort</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit">Einloggen</button>
+      </form>
+
+      <section id="welcomeView" class="welcome-box" hidden>
+        <h1>Willkommen</h1>
+        <button id="logoutButton" type="button">Abmelden</button>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
