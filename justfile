@@ -20,3 +20,7 @@ test:
 # Setup the environment
 install:
   echo "Installing dependencies is not implemented yet"
+
+logger-demo:
+  go build -o logger mvp/logger-demo/main.go mvp/logger-demo/mapCodes.go
+  sudo ./logger
