@@ -5,10 +5,11 @@ import (
 	"sync"
 	"time"
 
+	_ "embed"
+
+	"github.com/gen2brain/beeep"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
-	_"embed"
-	"github.com/gen2brain/beeep"
 )
 
 type Analyzer struct {
@@ -37,18 +38,28 @@ func (this *Analyzer) BigAnalyze() {
 		time.Sleep(5 * time.Second)
 	}
 
-	beep.AppName = "Notification for suspicious process"
+}
 
-
-
-func ShowNotification(title, message string) error {
+func ShowNotification(title, message string, icon any) error {
 	beeep.AppName = "sherlog"
 
-	return beep.Alert(
-		title, 
+	return beeep.Alert(
+		title,
 		message,
+		icon,
 	)
 }
 
-ShowNotification("Warnung", "Verdächtiger Prozess entdeckt")
+// example how to call ShowNotification, vary text according to "scroe" or warning level (low - high - medium)
+func main() {
+	var isActive = true
+
+	if isActive {
+		_ = ShowNotification(
+			"Warnung",
+			"Verdaechtiger Prozess entdeckt",
+			"/usr/share/icons/Yaru/32x32/status/dialog-warning.png", // warning icon, doesnt work lol
+
+		)
+	}
 }
