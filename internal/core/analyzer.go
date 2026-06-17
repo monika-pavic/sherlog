@@ -7,6 +7,8 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
+	_"embed"
+	"github.com/gen2brain/beeep"
 )
 
 type Analyzer struct {
@@ -34,4 +36,19 @@ func (this *Analyzer) BigAnalyze() {
 		}
 		time.Sleep(5 * time.Second)
 	}
+
+	beep.AppName = "Notification for suspicious process"
+
+
+
+func ShowNotification(title, message string) error {
+	beeep.AppName = "sherlog"
+
+	return beep.Alert(
+		title, 
+		message,
+	)
+}
+
+ShowNotification("Warnung", "Verdächtiger Prozess entdeckt")
 }
