@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 DEMO_BINARY="$SCRIPT_DIR/../mvp/DEMO/logger-demo/main"
-DEMO_HTML="$SCRIPT_DIR/demo.html"
+DEMO_HTML="$SCRIPT_DIR/../mvp/DEMO/website/index.html"
 
 USER_NAME="${SUDO_USER:-$USER}"
 
@@ -82,8 +82,8 @@ while true; do
       pid="${demo_pids[$mount]:-}"
       stop_demo "$pid"
 
-      unset seen_mounts["$mount"]
-      unset demo_pids["$mount"]
+      unset 'seen_mounts[$mount]'
+      unset 'demo_pids[$mount]'
     fi
   done
 
