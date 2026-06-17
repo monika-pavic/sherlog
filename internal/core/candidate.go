@@ -13,10 +13,10 @@ type Candidate struct {
 	files   []files.OpenFile
 }
 
-func newCandidate(info psinfo.ProcessInfo, network []network.NetworkConnection, files []files.OpenFile) Candidate {
-	return Candidate{
-		info:    info,
-		network: network,
-		files:   files,
-	}
-}
+// func newCandidate(info psinfo.ProcessInfo, network []network.NetworkConnection, files []files.OpenFile) Candidate {
+// 	return Candidate{
+// 		info:    info,
+// 		network: network,
+// 		files:   files,
+// 	}
+// }

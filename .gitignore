@@ -2,3 +2,5 @@ sherlog
 internal/kernel/ebpf/vmlinux.h
 internal/kernel/ebpf/*bpfel.o
 internal/kernel/ebpf/*bpfel.go
+sherlog-tui
+app.log

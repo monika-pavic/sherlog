@@ -1,0 +1,213 @@
+package tui
+
+import (
+	"fmt"
+	"strings"
+)
+
+func (m Model) renderDashboard(width int) string {
+	contentHeight := max(1, m.height-2)
+	helpHeight := 1
+	usableHeight := max(1, contentHeight-helpHeight)
+	if usableHeight <= 2 {
+		return m.renderTitleOnlyDashboard(width)
+	}
+	if usableHeight < 9 {
+		return m.renderFocusedDashboard(width, usableHeight)
+	}
+
+	if width < 104 {
+		return m.renderNarrowDashboard(width, usableHeight)
+	}
+
+	gap := 1
+	leftWidth := width/2 - gap
+	rightWidth := width - leftWidth - gap
+	processHeight := max(7, usableHeight/2)
+	detailHeight := max(7, usableHeight-processHeight)
+	if processHeight+detailHeight > usableHeight {
+		detailHeight = max(1, usableHeight-processHeight)
+	}
+
+	left := stackBlocks(
+		m.renderProcessList(leftWidth, processHeight),
+		m.renderProcessDetails(leftWidth, detailHeight),
+	)
+	right := m.renderAccessPanel(rightWidth, usableHeight)
+	body := joinColumns(left, right, gap)
+	help := helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit")
+	return body + "\n" + help
+}
+
+func (m Model) renderFocusedDashboard(width int, usableHeight int) string {
+	candidate := m.selectedCandidate()
+	detailHeight := max(4, usableHeight-3)
+
+	parts := []string{
+		truncate(titleStyle.Render("Selected Process"), width),
+		truncate(processRow(candidate, true, width), width),
+		m.renderProcessDetails(width, detailHeight),
+		truncate(scoreWarningBanner(candidate.Score, width), width),
+		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
+	}
+	return strings.Join(parts, "\n")
+}
+
+func (m Model) renderTitleOnlyDashboard(width int) string {
+	titleLine := strings.Join([]string{
+		"Suspicious Processes",
+		"Details",
+		"Critical Warning",
+	}, " | ")
+	return truncate(titleStyle.Render(titleLine), width)
+}
+
+func (m Model) renderNarrowDashboard(width int, usableHeight int) string {
+	processHeight := max(5, usableHeight/3)
+	detailHeight := max(5, usableHeight/3)
+	accessHeight := max(5, usableHeight-processHeight-detailHeight)
+	parts := []string{
+		m.renderProcessList(width, processHeight),
+		m.renderProcessDetails(width, detailHeight),
+		m.renderAccessPanel(width, accessHeight),
+		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
+	}
+	return strings.Join(parts, "\n")
+}
+
+func (m Model) renderDetailView(width int) string {
+	contentWidth := width - 4
+	contentHeight := max(0, m.height-8)
+	lines := overflowLines(m.detailLines(contentWidth), m.detailScroll, contentHeight, contentWidth)
+
+	return strings.Join([]string{
+		m.renderDetailBox(width, m.height-2, lines),
+		helpStyle.Render("Up/Down Scroll  Delete/Left Back  Esc Home  q Quit"),
+	}, "\n")
+}
+
+func (m Model) renderDetailBox(width int, height int, lines []string) string {
+	candidate := m.selectedCandidate()
+	contentWidth := width - 4
+	header := detailHeaderLine(candidate, contentWidth)
+	warning := scoreWarningBanner(candidate.Score, contentWidth)
+	separator := borderStyle.Render(strings.Repeat("-", max(0, contentWidth)))
+	contentHeight := max(0, height-6)
+	lines = overflowLines(lines, 0, contentHeight, contentWidth)
+
+	rendered := make([]string, 0, height)
+	rendered = append(rendered, borderStyle.Render(boxTop("", width)))
+	rendered = append(rendered, boxLine(warning, contentWidth))
+	rendered = append(rendered, boxLine("", contentWidth))
+	rendered = append(rendered, boxLine(header, contentWidth))
+	rendered = append(rendered, boxLine(separator, contentWidth))
+	for i := 0; i < contentHeight; i++ {
+		line := ""
+		if i < len(lines) {
+			line = lines[i]
+		}
+		rendered = append(rendered, boxLine(line, contentWidth))
+	}
+	rendered = append(rendered, borderStyle.Render(boxBottom(width)))
+	return strings.Join(rendered, "\n")
+}
+
+func (m Model) renderProcessList(width int, height int) string {
+	contentHeight := max(0, height-2)
+	contentWidth := width - 4
+	lines := []string{headerStyle.Render(processHeader(contentWidth))}
+
+	dataRows := max(0, contentHeight-1)
+	topDots := m.scroll > 0
+	if topDots {
+		dataRows--
+	}
+	bottomDots := m.scroll+dataRows < len(m.candidates)
+	if bottomDots {
+		dataRows--
+	}
+	if dataRows < 1 && len(m.candidates) > 0 {
+		dataRows = 1
+	}
+
+	start := m.scroll
+	if start < 0 {
+		start = 0
+	}
+	if start > len(m.candidates) {
+		start = len(m.candidates)
+	}
+	end := min(len(m.candidates), start+dataRows)
+
+	if topDots {
+		lines = append(lines, padRight("  ...", contentWidth))
+	}
+	for index := start; index < end; index++ {
+		lines = append(lines, processRow(m.candidates[index], index == m.selected, contentWidth))
+	}
+	if bottomDots {
+		lines = append(lines, padRight("  ...", contentWidth))
+	}
+
+	return renderBoxWithRightTitle("Suspicious Processes", m.processPositionTitle(), width, height, lines)
+}
+
+func (m Model) renderProcessDetails(width int, height int) string {
+	candidate := m.selectedCandidate()
+	process := candidate.Process
+	contentWidth := width - 4
+
+	gap := 3
+	rightWidth := 24
+	leftWidth := contentWidth - rightWidth - gap
+	if leftWidth < 24 {
+		leftWidth = contentWidth
+	}
+
+	leftLines := []string{
+		fmt.Sprintf("PID:     %d", process.PID),
+		fmt.Sprintf("Name:    %s", process.Name),
+		fmt.Sprintf("Risk:    %d%%", candidate.Score),
+		fmt.Sprintf("Binary:  %s", binaryPath(process.Cmdline)),
+		truncate(fmt.Sprintf("Command: %s", fallback(process.Cmdline, "no data")), leftWidth),
+	}
+	rightLines := []string{
+		fmt.Sprintf("%-7s %s", "Status:", fallback(process.State, "unknown")),
+		fmt.Sprintf("%-7s %s", "Type:", fallback(candidate.Type, "unknown")),
+	}
+
+	lines := leftLines
+	if contentWidth >= 52 {
+		combined := joinColumns(strings.Join(leftLines, "\n"), strings.Join(rightLines, "\n"), gap)
+		lines = strings.Split(combined, "\n")
+	}
+	lines = append(lines, "")
+	lines = append(lines, compactEvidenceLines(candidate, contentWidth)...)
+
+	return renderBox("Details", width, height, lines)
+}
+
+func (m Model) renderAccessPanel(width int, height int) string {
+	candidate := m.selectedCandidate()
+	lines := []string{
+		scoreWarningBanner(candidate.Score, width-4),
+		"",
+	}
+	lines = appendDetailItems(lines, detailItems(candidate), width-4)
+
+	return renderBox("Critical Warning", width, height, lines)
+}
+
+func (m Model) processPositionTitle() string {
+	total := len(m.candidates)
+	if total == 0 {
+		return "0 of 0"
+	}
+	return fmt.Sprintf("%d of %d", m.selected+1, total)
+}
+
+func (m Model) detailLines(width int) []string {
+	candidate := m.selectedCandidate()
+	lines := []string{}
+	return appendDetailItems(lines, detailItems(candidate), width)
+}

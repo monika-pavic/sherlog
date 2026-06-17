@@ -21,3 +21,12 @@ test:
 install:
   go mod tidy
   sudo ./scripts/ebpf-install.sh
+
+tui:
+  go build -o sherlog-tui cmd/sherlog-tui
+  ./sherlog-tui
+
+
+logger-demo:
+  go build -o logger mvp/logger-demo/main.go mvp/logger-demo/mapCodes.go
+  sudo ./logger
