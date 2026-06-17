@@ -6,6 +6,7 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/kernel"
 )
 
 func RunSherlog() {
@@ -35,6 +36,9 @@ func RunSherlog() {
 
 	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
 	go analyzer.BigAnalyze()
+
+	inspector := kernel.NewInspector()
+	go inspector.BigInspect()
 
 	for {
 	}

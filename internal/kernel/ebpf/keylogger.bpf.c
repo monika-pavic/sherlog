@@ -20,7 +20,7 @@ struct notifier_info {
 struct {
     __uint(type, BPF_MAP_TYPE_RINGBUF);
     __type(value, struct notifier_info);
-    __uint(max_entries, 1024);
+    __uint(max_entries, 4096);
 } notifiers SEC(".maps");
 
 
@@ -30,23 +30,23 @@ struct {
     __type(value, char[
         
     ]);
-    __uint(max_entries, 1024);
+    __uint(max_entries, 4096);
 } loading SEC(".maps");
 
 // check init module temporary for module name
-SEC("kprobe/do_init_module")
-int BPF_KPROBE(do_init_module, struct module *mod)
-{
-    __u32 pid = bpf_get_current_pid_tgid() >> 32;
-    char name[NAME_LEN] = {};
+// SEC("kprobe/do_init_module")
+// int BPF_KPROBE(do_init_module, struct module *mod)
+// {
+//     __u32 pid = bpf_get_current_pid_tgid() >> 32;
+//     char name[NAME_LEN] = {};
 
-    // Offset 24: enum module_state(4) + padding(4) + list_head(16) = 24
-    bpf_probe_read_kernel_str(name, sizeof(name), (char *)mod + 24);
+//     // Offset 24: enum module_state(4) + padding(4) + list_head(16) = 24
+//     bpf_probe_read_kernel_str(name, sizeof(name), (char *)mod + 24);
 
-    bpf_printk("[do_init_module] pid=%d module=%s\n", pid, name);
-    bpf_map_update_elem(&loading, &pid, name, BPF_ANY);
-    return 0;
-}
+//     bpf_printk("[do_init_module] pid=%d module=%s\n", pid, name);
+//     bpf_map_update_elem(&loading, &pid, name, BPF_ANY);
+//     return 0;
+// }
 
 
 SEC("kprobe/register_keyboard_notifier")

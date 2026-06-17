@@ -39,3 +39,4 @@ func CreateCandidate(candidateType CandidateType, Pid int) (ICandidate, error) {
 		return nil, fmt.Errorf("unknown candidate type: %s", candidateType)
 	}
 }
+
