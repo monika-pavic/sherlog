@@ -36,6 +36,5 @@ func RunSherlog() {
 	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
 	go analyzer.BigAnalyze()
 
-	for {
-	}
+	select {}
 }

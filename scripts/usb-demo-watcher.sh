@@ -5,7 +5,6 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 DEMO_BINARY="$SCRIPT_DIR/../mvp/DEMO/logger-demo/main"
-DEMO_HTML="$SCRIPT_DIR/../mvp/DEMO/website/index.html"
 
 USER_NAME="${SUDO_USER:-$USER}"
 
@@ -31,14 +30,8 @@ echo "Watching: ${WATCH_DIRS[*]}"
 # --- START LOGGER / DEMO ---
 start_demo() {
   echo "LOGGER STARTING..." >&2
-
-  # falls HTML UI
-  if [[ -f "$DEMO_HTML" ]]; then
-    xdg-open "$DEMO_HTML" >/dev/null 2>&1 &
-  fi
-
   # echtes logger binary starten
-  "$DEMO_BINARY" >/tmp/demo.log 2>&1 &
+  "$DEMO_BINARY" > /home/$USER_NAME/log/demo.log 2>&1 &
   echo $!
 }
 
@@ -54,29 +47,26 @@ stop_demo() {
 
 # --- USB detection ---
 get_usb_mounts() {
-  lsblk -rno MOUNTPOINT,TRAN | awk '$2=="usb" && $1!="" {print $1}'
+  [[ -d "/media/$USER_NAME" ]] && ls -A "/media/$USER_NAME" 2>/dev/null | head -1
 }
 
 # --- LOOP ---
 while true; do
-
+  mount_dir=$(get_usb_mounts)
+  
   # USB inserted
-  for mount_dir in $(get_usb_mounts); do
-    [[ -d "$mount_dir" ]] || continue
-
+  if [[ -n "$mount_dir" ]]; then
     if [[ -z "${seen_mounts[$mount_dir]+x}" ]]; then
-      echo "USB DETECTED: $mount_dir"
-
+      echo "USB DETECTED: /media/$USER_NAME/$mount_dir"
+      
       pid="$(start_demo)"
-
+      
       seen_mounts["$mount_dir"]=1
       demo_pids["$mount_dir"]="$pid"
     fi
-  done
-
-  # USB removed
-  for mount in "${!seen_mounts[@]}"; do
-    if [[ ! -d "$mount" ]]; then
+  else
+    # USB removed
+    for mount in "${!seen_mounts[@]}"; do
       echo "USB REMOVED: $mount"
 
       pid="${demo_pids[$mount]:-}"
@@ -84,8 +74,8 @@ while true; do
 
       unset 'seen_mounts[$mount]'
       unset 'demo_pids[$mount]'
-    fi
-  done
+    done
+  fi
 
   sleep "$POLL_INTERVAL"
 done
