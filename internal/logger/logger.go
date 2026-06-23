@@ -93,6 +93,6 @@ func (l *Logger) Warn(msg string) {
 	}
 }
 
-func (l *Logger) Error(msg string) {
-	l.errorLog.Output(2, msg)
+func (l *Logger) Error(msg string, err error) {
+	l.errorLog.Output(2, msg+"("+err.Error()+")")
 }

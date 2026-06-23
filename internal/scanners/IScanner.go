@@ -8,5 +8,5 @@ import (
 // Each scanner returns its concrete result slice.
 type IScanner interface {
 	Scan() ([]candidates.ICandidate, error)
-	GetType() string
+	GetType() candidates.CandidateType
 }
