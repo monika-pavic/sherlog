@@ -1,4 +1,4 @@
-package helper
+package watson
 
 func Map[T any, U any](slice []T, fn func(T) U) []U {
 	result := make([]U, len(slice))

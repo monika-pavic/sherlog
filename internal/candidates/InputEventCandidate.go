@@ -11,7 +11,7 @@ import (
 )
 
 type InputEventCandidate struct {
-	mu          sync.RWMutex
+	mu          sync.Mutex
 	PID         int
 	ProcessInfo psinfo.ProcessInfo
 	NetworkInfo network.NetworkInformation

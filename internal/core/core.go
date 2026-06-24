@@ -18,7 +18,7 @@ func RunSherlog() {
 	logger.AppLogger.Info("Application started")
 
 	candidates_list := make([]candidates.ICandidate, 0)
-	var candidateMu sync.RWMutex
+	var candidateMu sync.Mutex
 
 	aggregator := Aggregator{candidateList: &candidates_list, candidateMu: &candidateMu}
 

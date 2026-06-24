@@ -6,24 +6,23 @@ import (
 	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helper"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
 	graphicalinput "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/graphical_input"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/watson"
 )
 
 type Aggregator struct {
 	scannerList   []scanners.IScanner
 	candidateList *[]candidates.ICandidate
-	candidateMu   *sync.RWMutex
+	candidateMu   *sync.Mutex
 }
 
 type ScannerType string
 
 const (
 	InputEventType ScannerType = "devInput"
-	TestType       ScannerType = "testType"
 	GraphicalType  ScannerType = "graphical"
 	KernelType     ScannerType = "kernel"
 )
@@ -61,7 +60,7 @@ func (this *Aggregator) BigScan() {
 
 			newCandidates := this.checkForNewCandidates(res)
 			if len(newCandidates) > 0 {
-				logger.AppLogger.Info(fmt.Sprintf("[SCAN] %s found %d new candidates: %v", sc.GetType(), len(newCandidates), helper.Map(newCandidates, func(can candidates.ICandidate) int { return can.GetPID() })))
+				logger.AppLogger.Info(fmt.Sprintf("[SCAN] %s found %d new candidates: %v", sc.GetType(), len(newCandidates), watson.Map(newCandidates, func(can candidates.ICandidate) int { return can.GetPID() })))
 				for _, newCan := range newCandidates {
 					newCan.Collect()
 				}
@@ -83,13 +82,13 @@ func (this *Aggregator) checkForNewCandidates(Candidates []candidates.ICandidate
 		if r == nil {
 			continue
 		}
-		this.candidateMu.RLock()
-		if !helper.Contains(*this.candidateList, func(can candidates.ICandidate) bool {
+		this.candidateMu.Lock()
+		if !watson.Contains(*this.candidateList, func(can candidates.ICandidate) bool {
 			return can.GetPID() == r.GetPID() && can.GetType() == r.GetType()
 		}) {
 			candidatesToReturn = append(candidatesToReturn, r)
 		}
-		this.candidateMu.RUnlock()
+		this.candidateMu.Unlock()
 
 	}
 	return candidatesToReturn

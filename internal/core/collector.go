@@ -11,7 +11,7 @@ import (
 
 type Collector struct {
 	candidateList *[]candidates.ICandidate
-	candidateMu   *sync.RWMutex
+	candidateMu   *sync.Mutex
 }
 
 func (c *Collector) BigCollect() {

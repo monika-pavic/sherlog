@@ -14,10 +14,11 @@ import (
 
 type Analyzer struct {
 	candidateList *[]candidates.ICandidate
-	candidateMu   *sync.RWMutex
+	candidateMu   *sync.Mutex
 }
 
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
+
 	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %s(%s)\n", candidate.GetPID(), candidate.GetType()))
 }
 
@@ -26,12 +27,12 @@ func (this *Analyzer) BigAnalyze() {
 
 	for true {
 		if this.candidateList != nil && len(*this.candidateList) > 0 {
-			this.candidateMu.RLock()
-			logger.AppLogger.Info(fmt.Sprintf("[Analyze] Updating scores for %d candidates", len(*this.candidateList)))
+			this.candidateMu.Lock()
+			logger.AppLogger.Info(fmt.Sprintf("[Analyze] Calculating scores for %d candidates", len(*this.candidateList)))
 			for _, candidate := range *this.candidateList {
 				this.analyze(candidate)
 			}
-			this.candidateMu.RUnlock()
+			this.candidateMu.Unlock()
 		} else {
 			logger.AppLogger.Info("[Analyze] Waiting for candidates")
 		}
