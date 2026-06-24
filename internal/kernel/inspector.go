@@ -1,13 +1,13 @@
 package kernel
 
 import (
+	"fmt"
 	"sync"
 	"time"
-	"fmt"
 
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/kernel/ebpf"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
 type InspectorAggregator struct {
@@ -39,10 +39,9 @@ func contains(slice []candidates.ICandidate, x candidates.ICandidate) bool {
 
 func (this *InspectorAggregator) BigInspect() {
 	logger.AppLogger.Info("[SCAN] Start Routine")
-	
 
 	eventChannel := make(chan ebpf.NotifierResult, 100)
-	ebpf.HookKeyboardNotifier(eventChannel)
+	ebpf.HookKeyboardNotifier()
 
 	ticker := time.NewTicker(17 * time.Second)
 	defer ticker.Stop()
@@ -50,7 +49,6 @@ func (this *InspectorAggregator) BigInspect() {
 	for {
 		select {
 
-		
 		case event, ok := <-eventChannel:
 			if !ok {
 				logger.AppLogger.Info("[INSPECTOR] Channel closed")
@@ -59,7 +57,7 @@ func (this *InspectorAggregator) BigInspect() {
 
 			candidate := &candidates.KernelCandidate{
 				PID:        int(event.Pid),
-				ModuleName: event.Modulname,
+				ModuleName: event.Module,
 				Timestamp:  event.Timestamp,
 			}
 
@@ -68,7 +66,7 @@ func (this *InspectorAggregator) BigInspect() {
 				logger.AppLogger.Info("[INSPECTOR] Search new candidate")
 				*this.candidateList = append(*this.candidateList, candidate)
 				this.mu.Unlock()
-				logger.AppLogger.Info(fmt.Sprintf("  Module: %s", event.Modulname))
+				logger.AppLogger.Info(fmt.Sprintf("  Module: %s", event.Module))
 				logger.AppLogger.Info(fmt.Sprintf("  PID:    %d", event.Pid))
 				logger.AppLogger.Info(fmt.Sprintf("  Time:  %s", time.Unix(int64(event.Timestamp), 0).Format(time.RFC3339)))
 			} else {
@@ -79,7 +77,6 @@ func (this *InspectorAggregator) BigInspect() {
 		case <-ticker.C:
 			logger.AppLogger.Info("[INSPECTOR] Scanning...")
 
-			
 		}
 	}
 }
