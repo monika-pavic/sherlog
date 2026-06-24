@@ -13,6 +13,9 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/watson"
+	
+	"github.com/BurntSushi/xgbutil"
+	"github.com/BurntSushi/xgbutil/ewmh"
 )
 
 type GraphicalScanner struct {
@@ -42,7 +45,7 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 	s.ebpfMu.Unlock()
 	logger.AppLogger.Debug("Check ended")
 
-	currWindowPids, err := getAllWindowsPIDs()
+	currWindowPids, err := getActiveX11Windows()
 	if err != nil {
 		return nil, err
 	}
@@ -134,174 +137,24 @@ tracepoint:syscalls:sys_enter_connect {
 
 }
 
-func getAllWindowsPIDs() ([]int, error) {
-	// Get all window IDs using xwininfo
-	cmd := exec.Command("xwininfo", "-root", "-tree")
-	output, err := cmd.Output()
+
+func getActiveX11Windows() ([]int, error) {
+	X, err := xgbutil.NewConn()
 	if err != nil {
 		return nil, err
 	}
 
-	// Extract all window IDs (hex format: 0x...)
-	re := regexp.MustCompile(`0x[0-9a-f]+`)
-	windowIDs := re.FindAllString(string(output), -1)
+	windows, err := ewmh.ClientListGet(X)
+	if err != nil {
+		return nil, err
+	}
 
-	results := make([]int, 0)
-	// Process each window ID
-	for _, win := range windowIDs {
-		// Get window name using xprop WM_NAME
-		nameCmd := exec.Command("xprop", "-id", win, "WM_NAME")
-		nameOutput, err := nameCmd.Output()
-		if err != nil {
-			continue // Skip windows where xprop fails
-		}
-		name := strings.TrimSpace(string(nameOutput))
-		name = strings.TrimPrefix(name, "WM_NAME(STRING) = ")
-		name = strings.Trim(name, `"`)
-
-		// Get PID using xprop _NET_WM_PID
-		pidCmd := exec.Command("xprop", "-id", win, "_NET_WM_PID")
-		pidOutput, err := pidCmd.Output()
-		if err != nil {
-			continue // Skip if PID retrieval fails
-		}
-
-		// Extract just the number from the PID output
-		pidRe := regexp.MustCompile(`[0-9]+`)
-		pidMatch := pidRe.FindString(string(pidOutput))
-
-		// Only print if we have a PID
-		if pidMatch != "" {
-			pidAsInt, err := strconv.Atoi(pidMatch)
-			if err != nil {
-				return nil, fmt.Errorf("failed to convert pid %s to string: %w", pidMatch, err)
-			}
-			results = append(results, pidAsInt)
+	var pids []int
+	for _, win := range windows {
+		pid, err := ewmh.WmPidGet(X, win)
+		if err == nil && pid > 0 {
+			pids = append(pids, int(pid))
 		}
 	}
-	return results, nil
+	return pids, nil
 }
-
-// func getAllX11PIDs() ([]int, error) {
-// 	bpftraceScript := `
-// struct sockaddr_un {
-// 	unsigned short sun_family;
-// 	char sun_path[108];
-// };
-// tracepoint:syscalls:sys_enter_connect {
-// 	$addr = (struct sockaddr_un *)args->uservaddr;
-// 	if (strcontains($addr->sun_path, "X11")) {
-// 		printf( "X11 CONNECT pid=%d comm=%s socket=%s\n", pid, comm, $addr->sun_path );
-// 	}
-// }
-// `
-// 	fmt.Println("execute ebpf")
-// 	// Run bpftrace with sudo
-// 	cmd := exec.Command("sudo", "bpftrace", "-e", strings.TrimSpace(bpftraceScript))
-// 	fmt.Println("ebpf finished")
-// 	// Get the output pipe
-// 	stdout, err := cmd.StdoutPipe()
-// 	if err != nil {
-// 		return nil, fmt.Errorf("failed to create stdout pipe: %w", err)
-// 	}
-// 	fmt.Println(stdout)
-// 	cmd.Stderr = os.Stderr
-
-// 	fmt.Println("create new Scanner")
-// 	scanner := bufio.NewScanner(stdout)
-// 	re := regexp.MustCompile(`pid=(\d+)`)
-// 	fmt.Println("Start Scanner")
-
-// 	fmt.Println("Start ebpf")
-// 	// Start the command=
-// 	if err := cmd.Start(); err != nil {
-// 		return nil, fmt.Errorf("failed to start bpftrace: %w", err)
-// 	}
-// 	fmt.Println("ebpf was executed")
-// 	// Slice to store PIDs
-// 	var pids []int
-
-// 	fmt.Println("Parse Output")
-// 	// Parse output line by line
-// 	for scanner.Scan() {
-// 		line := scanner.Text()
-// 		fmt.Println(line)
-// 		matches := re.FindStringSubmatch(line)
-// 		fmt.Println(matches)
-// 		if len(matches) > 1 {
-// 			fmt.Println(matches[1])
-// 			pidAsInt, _ := strconv.Atoi(matches[1])
-// 			pids = append(pids, pidAsInt)
-// 		}
-// 	}
-
-// 	if err := scanner.Err(); err != nil {
-// 		return nil, fmt.Errorf("error reading output: %w", err)
-// 	}
-
-// 	// Wait for the command to finish
-// 	if err := cmd.Wait(); err != nil {
-// 		return nil, fmt.Errorf("bpftrace failed: %w", err)
-// 	}
-
-// 	return pids, nil
-// }
-
-// func getAllX11PIDs(pidChan chan<- int) error {
-// 	bpftraceScript := `
-// struct sockaddr_un {
-// 	unsigned short sun_family;
-// 	char sun_path[108];
-// };
-// tracepoint:syscalls:sys_enter_connect {
-// 	$addr = (struct sockaddr_un *)args->uservaddr;
-// 	if (strcontains($addr->sun_path, "X11")) {
-// 		printf( "X11 CONNECT pid=%d comm=%s socket=%s\n", pid, comm, $addr->sun_path );
-// 	}
-// }
-// `
-// 	fmt.Println("execute ebpf")
-// 	cmd := exec.Command("sudo", "bpftrace", "-e", strings.TrimSpace(bpftraceScript))
-// 	fmt.Println("ebpf finished")
-
-// 	stdout, err := cmd.StdoutPipe()
-// 	if err != nil {
-// 		return fmt.Errorf("failed to create stdout pipe: %w", err)
-// 	}
-
-// 	cmd.Stderr = os.Stderr
-
-// 	fmt.Println("create new Scanner")
-// 	scanner := bufio.NewScanner(stdout)
-// 	re := regexp.MustCompile(`pid=(\d+)`)
-// 	fmt.Println("Start Scanner")
-
-// 	fmt.Println("Start ebpf")
-// 	if err := cmd.Start(); err != nil {
-// 		return fmt.Errorf("failed to start bpftrace: %w", err)
-// 	}
-// 	fmt.Println("ebpf was executed")
-
-// 	fmt.Println("Parse Output")
-// 	for scanner.Scan() {
-// 		line := scanner.Text()
-// 		fmt.Println(line)
-// 		matches := re.FindStringSubmatch(line)
-// 		fmt.Println(matches)
-// 		if len(matches) > 1 {
-// 			fmt.Println(matches[1])
-// 			pidAsInt, _ := strconv.Atoi(matches[1])
-// 			pidChan <- pidAsInt
-// 		}
-// 	}
-
-// 	if err := scanner.Err(); err != nil {
-// 		return fmt.Errorf("error reading output: %w", err)
-// 	}
-
-// 	if err := cmd.Wait(); err != nil {
-// 		return fmt.Errorf("bpftrace failed: %w", err)
-// 	}
-
-// 	return nil
-// }
