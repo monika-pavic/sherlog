@@ -1,0 +1,129 @@
+[INFO] 2026/06/08 17:48:00 core.go:19: Application started
+[INFO] 2026/06/08 17:48:00 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/08 17:48:00 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/08 17:48:00 aggregator.go:47: [SCAN] Start Routine
+[INFO] 2026/06/08 17:48:00 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/08 17:48:00 analyzer.go:22: [Analyze] Start Routine
+[INFO] 2026/06/08 17:48:00 analyzer.go:33: [Analyze] Waiting for candidates
+[INFO] 2026/06/08 17:48:00 inspector.go:41: [SCAN] Start Routine
+[INFO] 2026/06/08 17:59:08 core.go:19: Application started
+[INFO] 2026/06/08 17:59:08 analyzer.go:22: [Analyze] Start Routine
+[INFO] 2026/06/08 17:59:08 analyzer.go:33: [Analyze] Waiting for candidates
+[INFO] 2026/06/08 17:59:08 aggregator.go:47: [SCAN] Start Routine
+[INFO] 2026/06/08 17:59:08 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/08 17:59:08 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/08 17:59:08 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/08 17:59:08 inspector.go:41: [SCAN] Start Routine
+[INFO] 2026/06/08 18:00:26 core.go:19: Application started
+[INFO] 2026/06/08 18:00:26 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/08 18:00:26 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/08 18:00:26 analyzer.go:22: [Analyze] Start Routine
+[INFO] 2026/06/08 18:00:26 analyzer.go:33: [Analyze] Waiting for candidates
+[INFO] 2026/06/08 18:00:26 inspector.go:41: [SCAN] Start Routine
+[INFO] 2026/06/08 18:00:26 aggregator.go:47: [SCAN] Start Routine
+[INFO] 2026/06/08 18:00:26 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 12:33:57 core.go:19: Application started
+[INFO] 2026/06/17 12:33:57 aggregator.go:47: [SCAN] Start Routine
+[INFO] 2026/06/17 12:33:57 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 12:33:57 analyzer.go:24: [Analyze] Start Routine
+[INFO] 2026/06/17 12:33:57 analyzer.go:35: [Analyze] Waiting for candidates
+[INFO] 2026/06/17 12:33:57 inspector.go:41: [SCAN] Start Routine
+[INFO] 2026/06/17 12:33:57 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/17 12:33:57 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/17 13:17:33 core.go:19: Application started
+[INFO] 2026/06/17 13:17:33 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/17 13:17:33 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/17 13:17:33 analyzer.go:24: [Analyze] Start Routine
+[INFO] 2026/06/17 13:17:33 aggregator.go:47: [SCAN] Start Routine
+[INFO] 2026/06/17 13:17:33 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:17:33 analyzer.go:35: [Analyze] Waiting for candidates
+[INFO] 2026/06/17 13:17:33 inspector.go:41: [SCAN] Start Routine
+[INFO] 2026/06/17 13:17:33 aggregator.go:64: [SCAN] Input found 3 new candidates([1 972 1970])
+[INFO] 2026/06/17 13:17:38 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:17:38 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:17:38 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:17:43 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:17:44 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:17:44 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:17:48 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:17:49 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:17:49 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:17:53 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:17:54 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:17:54 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:17:58 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:17:59 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:17:59 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:03 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:05 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:05 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:08 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:10 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:10 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:13 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:15 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:15 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:18 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:21 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:21 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:23 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:26 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:26 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:28 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:31 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:31 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:33 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:36 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:37 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:38 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:42 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:42 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:43 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:47 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:47 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:48 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:52 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:52 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:53 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:18:58 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:18:58 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:18:58 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:03 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:03 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:03 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:08 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:08 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:09 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:14 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:14 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:14 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:19 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:19 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:19 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:24 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:24 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:24 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:29 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:29 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:29 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:34 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:35 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:35 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:39 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:40 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:40 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:44 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:45 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:45 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:49 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:51 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:51 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:54 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:19:56 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:19:56 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:19:59 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 13:20:01 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/17 13:20:01 aggregator.go:53: [SCAN] Search new candidates...
+[INFO] 2026/06/17 13:20:04 analyzer.go:29: [Analyze] Updating scores for 3 candidates
+[INFO] 2026/06/17 14:44:30 core.go:21: Application started
+[INFO] 2026/06/17 15:17:12 core.go:21: Application started

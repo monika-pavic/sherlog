@@ -1,30 +1,30 @@
 default:
   just --list
 
-# Run a specific file
-run:
-  go build -o sherlog cmd/sherlog/main.go
-  #generate go tool bpf2go -tags linux -target amd64 bpf keylogger.bpf.c -- -I. -O2
+# Build and run the application
+run: build
   sudo ./sherlog
 
+# Build the application
 build: 
+  go tool bpf2go -tags linux -output-dir internal/kernel/ebpf -target amd64 -go-package=ebpf bpf internal/kernel/ebpf/keylogger.bpf.c -- -I. -O2
   go build -o sherlog cmd/sherlog/main.go
 
 update:
   go mod tidy
 
-# Run tests
+# Run all tests
 test: 
   echo "Running tests is not implemented yet"
 
 # Setup the environment
 install:
-  echo "Installing dependencies is not implemented yet"
+  go mod tidy
+  sudo ./scripts/ebpf-install.sh
 
 tui:
-  go build -o sherlog-tui ./cmd/sherlog-tui
+  go build -o sherlog-tui cmd/sherlog-tui
   ./sherlog-tui
-
 
 
 logger-demo:
