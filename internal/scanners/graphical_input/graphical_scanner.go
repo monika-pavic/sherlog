@@ -19,7 +19,7 @@ type GraphicalScanner struct {
 	windowPids  []int
 	x11Pids     *[]int
 	ebpfRunning bool
-	ebpfMu      sync.RWMutex
+	ebpfMu      sync.Mutex
 }
 
 func NewGraphicalScanner() *GraphicalScanner {
@@ -100,7 +100,8 @@ tracepoint:syscalls:sys_enter_connect {
 	cmd.Stderr = os.Stderr
 
 	scanner := bufio.NewScanner(stdout)
-	re := regexp.MustCompile(`pid=(\d+)`)
+	rePid := regexp.MustCompile(`pid=(\d+)`)
+	reComm := regexp.MustCompile(`comm=([^ ]+)`)
 
 	if err := cmd.Start(); err != nil {
 		return
@@ -108,9 +109,18 @@ tracepoint:syscalls:sys_enter_connect {
 
 	for scanner.Scan() {
 		line := scanner.Text()
-		matches := re.FindStringSubmatch(line)
-		if len(matches) > 1 {
-			pidAsInt, _ := strconv.Atoi(matches[1])
+		pidMatches := rePid.FindStringSubmatch(line)
+		commMatches := reComm.FindStringSubmatch(line)
+
+		logger.AppLogger.Debug(line)
+		if len(commMatches) > 1 {
+
+			if commMatches[1] == "xprop" || commMatches[1] == "xwininfo" {
+				continue
+			}
+		}
+		if len(pidMatches) > 1 {
+			pidAsInt, _ := strconv.Atoi(pidMatches[1])
 			s.ebpfMu.Lock()
 			if !helper.Contains(*s.x11Pids, func(oldPid int) bool {
 				return oldPid == pidAsInt
@@ -118,7 +128,7 @@ tracepoint:syscalls:sys_enter_connect {
 				*s.x11Pids = append(*s.x11Pids, pidAsInt)
 			}
 			s.ebpfMu.Unlock()
-			logger.AppLogger.Debug("Graphical EBPF scan found " + matches[1])
+			logger.AppLogger.Debug("Graphical EBPF scan found " + pidMatches[1])
 		}
 	}
 
