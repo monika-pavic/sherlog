@@ -16,8 +16,8 @@ type EventFileScanner struct {
 	checker func(string) bool
 }
 
-func (efs *EventFileScanner) GetType() string {
-	return "Input"
+func (efs *EventFileScanner) GetType() candidates.CandidateType {
+	return candidates.Input
 }
 
 // Constructs the default /dev/input event scanner and initializes its lsof checker.
@@ -55,7 +55,7 @@ func NewGenericInputEventScanner(folder string, filter func(string) ([]string, e
 func (s *EventFileScanner) Scan() ([]candidates.ICandidate, error) {
 	eventFiles, err := s.filter(s.folder)
 	if err != nil {
-		logger.AppLogger.Error("[SCANNER] Error listing relevant events: " + err.Error())
+		logger.AppLogger.Error("[SCANNER] Error listing relevant events", err)
 		return nil, err
 	}
 
@@ -69,10 +69,9 @@ func (s *EventFileScanner) Scan() ([]candidates.ICandidate, error) {
 
 	results, err := ScanEventFiles(s.checker)
 	if err != nil {
-		logger.AppLogger.Error("[SCANNER] Error during scan: " + err.Error())
+		logger.AppLogger.Error("[SCANNER] Error during scan: ", err)
 		return nil, err
 	}
-
 
 	// Please Refactor: Collect croutines should start after appending candidates to candidateList!
 	result := make([]candidates.ICandidate, 0, len(results))

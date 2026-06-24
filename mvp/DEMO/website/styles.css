@@ -2,12 +2,25 @@
   box-sizing: border-box;
 }
 
+:root {
+  --color-border: #00d7ff;
+  --color-title: #00ffff;
+  --color-selected: #005fd7;
+  --color-selected-text: #ffffff;
+  --color-warn: #ff0000;
+  --color-ok: #00d75f;
+  --color-info: #ffffaf;
+  --color-help: #8a8a8a;
+}
+
 body {
   min-height: 100vh;
   margin: 0;
   font-family: Arial, sans-serif;
-  color: white;
-  background: black;
+  color: var(--color-info);
+  background:
+    radial-gradient(circle at top, rgba(0, 95, 215, 0.25), transparent 40%),
+    linear-gradient(180deg, #050505, #000000 55%, #050505);
 }
 
 main {
@@ -19,40 +32,117 @@ main {
 
 .login-box,
 .welcome-box {
-  width: min(100%, 360px);
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 h1 {
   margin: 0 0 28px;
   font-size: 32px;
   font-weight: 400;
+  color: var(--color-title);
 }
 
 label {
   display: block;
   margin: 18px 0 8px;
+  width: 70%;
+  text-align: left;
+  color: var(--color-help);
 }
 
 input,
 button {
-  width: 100%;
+  display: block;
+  width: 70%;
   height: 44px;
-  border: 1px solid white;
+  border: 1px solid var(--color-border);
   border-radius: 0;
   font: inherit;
+  margin-inline: auto;
 }
 
 input {
   padding: 0 10px;
-  color: white;
-  background: black;
+  color: var(--color-info);
+  background: #111822;
+  border: 1px solid var(--color-border);
+}
+
+input:focus,
+button:focus-visible {
+  outline: 2px solid var(--color-title);
+  outline-offset: 2px;
+}
+
+.input-big {
+  display: block;
+  width: 100%;
+  height: 500px;
+  margin-inline: auto;
+
+  background: #111822;
+  color: var(--color-info);
+
+  border: 1px solid var(--color-border);
+
+  font-size: 16px;
+  text-align: left;
+  padding: 12px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-help);
+}
+
+textarea.input-big {
+  resize: vertical;
 }
 
 button {
   margin-top: 24px;
-  color: black;
-  background: white;
+  color: var(--color-selected-text);
+  background: var(--color-selected);
   cursor: pointer;
+  width: 50%;
+  text-align: center;
+}
+
+button:hover {
+  background: var(--color-title);
+  color: #000000;
+}
+
+button:active {
+  background: var(--color-ok);
+  color: #000000;
+}
+
+.logo {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 150px;
+  height: auto;
+}
+
+.hint {
+  width: 70%;
+  margin: 0 auto;
+  color: var(--color-help);
+}
+
+.warning {
+  color: var(--color-warn);
+}
+
+.success {
+  color: var(--color-ok);
 }
 
 [hidden] {

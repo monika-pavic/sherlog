@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"sync"
 
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/files"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/network"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
 )
 
 type InputEventCandidate struct {
@@ -22,12 +22,12 @@ func (dc *InputEventCandidate) Collect() {
 	logger.AppLogger.Debug(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] %d is collecting", dc.PID))
 	networkInfo, err := network.GetNetworkInformation(dc.PID)
 	if err != nil {
-		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting network information (%d): %s", dc.PID, err.Error()))
+		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting network information (%d)", dc.PID), err)
 	}
 	dc.NetworkInfo = networkInfo
 	openfile, err := files.GetOpenFileInformation(dc.PID)
 	if err != nil {
-		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting file information (%d): %s", dc.PID, err.Error()))
+		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting file information (%d)", dc.PID), err)
 	}
 	dc.OpenFile = openfile
 	dc.ProcessInfo = psinfo.NewProcessInfo(dc.PID)

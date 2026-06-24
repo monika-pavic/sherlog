@@ -3,9 +3,9 @@ package candidates
 import (
 	"fmt"
 
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/files"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/network"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
 )
 
 type KernelCandidate struct {
