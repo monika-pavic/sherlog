@@ -3,6 +3,7 @@ package candidates
 import (
 	"fmt"
 	"sync"
+	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
@@ -13,6 +14,10 @@ import (
 type InputEventCandidate struct {
 	mu          sync.RWMutex
 	PID         int
+	EventFiles  []string
+	OpenedAt    time.Time
+	LastSeenAt  time.Time
+	ClosedAt    *time.Time
 	ProcessInfo psinfo.ProcessInfo
 	NetworkInfo network.NetworkInformation
 	OpenFile    files.FileInformation

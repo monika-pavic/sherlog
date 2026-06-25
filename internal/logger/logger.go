@@ -4,6 +4,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -18,6 +19,15 @@ var AppLogger *Logger
 
 func Init(cfg *LoggerConfig) error {
 	var output io.Writer
+
+	if cfg.Output == "file" || cfg.Output == "both" {
+		dir := filepath.Dir(cfg.FilePath)
+		if dir != "." && dir != "" {
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return err
+			}
+		}
+	}
 
 	// Determine output destination
 	switch cfg.Output {
