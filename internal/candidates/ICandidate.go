@@ -15,6 +15,7 @@ type ICandidate interface {
 	GetProcessInformation() psinfo.ProcessInfo
 	GetNetworkInformation() network.NetworkInformation
 	GetOpenFileInformation() files.FileInformation
+	ToString() string
 }
 
 type CandidateType string

@@ -2,6 +2,7 @@ package candidates
 
 import (
 	"fmt"
+	"strings"
 	"sync"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
@@ -51,4 +52,27 @@ func (kc *GraphicalCandidate) GetNetworkInformation() network.NetworkInformation
 
 func (kc *GraphicalCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
+}
+
+func (iec *GraphicalCandidate) ToString() string {
+	if iec == nil {
+		return "<nil>"
+	}
+
+	var buf strings.Builder
+
+	buf.WriteString("╔════════════════════════════════════════════════════════════════╗\n")
+	buf.WriteString("║           INPUT EVENT CANDIDATE                                ║\n")
+	buf.WriteString("╚════════════════════════════════════════════════════════════════╝\n\n")
+
+	// Process Information
+	buf.WriteString(iec.ProcessInfo.ToString())
+
+	// Network Information
+	buf.WriteString(iec.NetworkInfo.ToString())
+
+	// File Information
+	buf.WriteString(iec.OpenFile.ToString())
+
+	return buf.String()
 }

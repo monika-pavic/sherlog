@@ -9,6 +9,7 @@ import (
 
 	"github.com/gen2brain/beeep"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
@@ -18,12 +19,20 @@ type Analyzer struct {
 }
 
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
-
+	score := 0
 	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %s(%s)\n", candidate.GetPID(), candidate.GetType()))
+	if check.NetworkCheck(candidate) {
+		score += 80
+	}
+	if score > 70 {
+		logger.AppLogger.Info(fmt.Sprintf("[ANALYZE] Found very sus process (%d)", candidate.GetPID()))
+	}
 }
 
 func (this *Analyzer) BigAnalyze() {
 	logger.AppLogger.Info("[Analyze] Start Routine")
+
+	ShowNotification("ich bin title", "ich erkläre was falsch ist", "/usr/share/icons/Yaru/32x32/status/dialog-warning.png")
 
 	for true {
 		if this.candidateList != nil && len(*this.candidateList) > 0 {
@@ -41,7 +50,7 @@ func (this *Analyzer) BigAnalyze() {
 
 }
 
-func ShowNotification(title, message string, icon any) error {
+func ShowNotification(title string, message string, icon any) error {
 	beeep.AppName = "sherlog"
 
 	return beeep.Alert(
@@ -57,10 +66,9 @@ func main() {
 
 	if isActive {
 		_ = ShowNotification(
-			"Warnung",
-			"Verdaechtiger Prozess entdeckt",
+			"Warning",
+			"Process is sus!",
 			"/usr/share/icons/Yaru/32x32/status/dialog-warning.png", // warning icon, doesnt work lol
-
 		)
 	}
 }

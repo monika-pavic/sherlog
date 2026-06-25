@@ -9,6 +9,7 @@ import (
 )
 
 func RunSherlog() {
+	ShowNotification("test", "test_msg", "/usr/share/icons/Yaru/32x32/status/dialog-warning.png")
 	cfg := logger.LoadLoggerConfig()
 
 	if err := logger.Init(cfg); err != nil {

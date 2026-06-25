@@ -31,6 +31,43 @@ type NetworkConnection struct {
 	Inode      uint64
 }
 
+func (ni *NetworkInformation) ToString() string {
+	var buf strings.Builder
+
+	buf.WriteString("=== Network Information ===\n")
+
+	// Network Connections
+	buf.WriteString("\nNetwork Connections:\n")
+	if len(ni.NetworkConnections) == 0 {
+		buf.WriteString("  (none)\n")
+	} else {
+		buf.WriteString(fmt.Sprintf("  %-8s %-20s %-20s %-10s %-15s %-15s\n",
+			"PID", "Local Address", "Remote Address", "Protocol", "State", "Inode"))
+		buf.WriteString("  " + strings.Repeat("-", 98) + "\n")
+
+		for _, conn := range ni.NetworkConnections {
+			buf.WriteString(fmt.Sprintf("  %-8d %-20s %-20s %-10s %-15s %-15d\n",
+				conn.PID, conn.LocalAddr, conn.RemoteAddr, conn.Protocol, conn.State, conn.Inode))
+		}
+	}
+
+	// Socket References
+	buf.WriteString("\nSocket References:\n")
+	if len(ni.SocketRefs) == 0 {
+		buf.WriteString("  (none)\n")
+	} else {
+		buf.WriteString(fmt.Sprintf("  %-8s %-15s\n", "PID", "Inode"))
+		buf.WriteString("  " + strings.Repeat("-", 25) + "\n")
+
+		for _, ref := range ni.SocketRefs {
+			buf.WriteString(fmt.Sprintf("  %-8d %-15d\n", ref.PID, ref.Inode))
+		}
+	}
+
+	buf.WriteString("\n")
+	return buf.String()
+}
+
 func GetNetworkInformation(pid int) (NetworkInformation, error) {
 	connections, err := getNetworkConnections(pid)
 

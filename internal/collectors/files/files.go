@@ -19,6 +19,27 @@ type OpenFile struct {
 	Inode uint64
 }
 
+func (fi *FileInformation) ToString() string {
+	var buf strings.Builder
+
+	buf.WriteString("=== File Information ===\n")
+
+	buf.WriteString("\nOpen Files:\n")
+	if len(fi.OpenFiles) == 0 {
+		buf.WriteString("  (none)\n")
+	} else {
+		buf.WriteString(fmt.Sprintf("  %-15s %s\n", "Inode", "Path"))
+		buf.WriteString("  " + strings.Repeat("-", 100) + "\n")
+
+		for _, file := range fi.OpenFiles {
+			buf.WriteString(fmt.Sprintf("  %-15d %s\n", file.Inode, file.Path))
+		}
+	}
+
+	buf.WriteString("\n")
+	return buf.String()
+}
+
 func GetOpenFileInformation(pid int) (FileInformation, error) {
 	openfiles, err := getOpenFilesWrite(pid)
 
