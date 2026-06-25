@@ -11,8 +11,8 @@ import (
 	"sync"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helper"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/watson"
 )
 
 type GraphicalScanner struct {
@@ -54,7 +54,7 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 
 	var results []candidates.ICandidate
 	for _, pid := range *s.x11Pids {
-		if helper.Contains(s.windowPids, func(windowpid int) bool { return windowpid == pid }) {
+		if watson.Contains(s.windowPids, func(windowpid int) bool { return windowpid == pid }) {
 			continue
 		}
 		new, err := candidates.CreateCandidate(candidates.Graphical, pid)
@@ -122,7 +122,7 @@ tracepoint:syscalls:sys_enter_connect {
 		if len(pidMatches) > 1 {
 			pidAsInt, _ := strconv.Atoi(pidMatches[1])
 			s.ebpfMu.Lock()
-			if !helper.Contains(*s.x11Pids, func(oldPid int) bool {
+			if !watson.Contains(*s.x11Pids, func(oldPid int) bool {
 				return oldPid == pidAsInt
 			}) {
 				*s.x11Pids = append(*s.x11Pids, pidAsInt)

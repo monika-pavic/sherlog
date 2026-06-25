@@ -12,7 +12,7 @@ import (
 )
 
 type InputEventCandidate struct {
-	mu          sync.RWMutex
+	mu          sync.Mutex
 	PID         int
 	EventFiles  []string
 	OpenedAt    time.Time
