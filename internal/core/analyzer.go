@@ -7,15 +7,16 @@ import (
 
 	_ "embed"
 
-	"github.com/gen2brain/beeep"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/notifications"
 )
 
 type Analyzer struct {
-	candidateList *[]candidates.ICandidate
-	candidateMu   *sync.Mutex
+	candidateList      *[]candidates.ICandidate
+	candidateMu        *sync.Mutex
+	notificationServer *notifications.NotificationServer
 }
 
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
@@ -30,45 +31,30 @@ func (this *Analyzer) analyze(candidate candidates.ICandidate) {
 }
 
 func (this *Analyzer) BigAnalyze() {
-	logger.AppLogger.Info("[Analyze] Start Routine")
 
-	ShowNotification("ich bin title", "ich erkläre was falsch ist", "/usr/share/icons/Yaru/32x32/status/dialog-warning.png")
+	for {
+		time.Sleep(1 * time.Second)
 
-	for true {
-		if this.candidateList != nil && len(*this.candidateList) > 0 {
-			this.candidateMu.Lock()
-			logger.AppLogger.Info(fmt.Sprintf("[Analyze] Calculating scores for %d candidates", len(*this.candidateList)))
-			for _, candidate := range *this.candidateList {
-				this.analyze(candidate)
-			}
-			this.candidateMu.Unlock()
-		} else {
-			logger.AppLogger.Info("[Analyze] Waiting for candidates")
-		}
-		time.Sleep(5 * time.Second)
-	}
-
-}
-
-func ShowNotification(title string, message string, icon any) error {
-	beeep.AppName = "sherlog"
-
-	return beeep.Alert(
-		title,
-		message,
-		icon,
-	)
-}
-
-// example how to call ShowNotification, vary text according to "scroe" or warning level (low - high - medium)
-func main() {
-	var isActive = true
-
-	if isActive {
-		_ = ShowNotification(
-			"Warning",
+		this.notificationServer.SendNotification(
+			"Test",
 			"Process is sus!",
-			"/usr/share/icons/Yaru/32x32/status/dialog-warning.png", // warning icon, doesnt work lol
+			"/usr/share/icons/Yaru/32x32/status/dialog-warning.png",
 		)
+		logger.AppLogger.Info("[Analyze] Start Routine")
+
+		for {
+			if this.candidateList != nil && len(*this.candidateList) > 0 {
+				this.candidateMu.Lock()
+				logger.AppLogger.Info(fmt.Sprintf("[Analyze] Calculating scores for %d candidates", len(*this.candidateList)))
+				for _, candidate := range *this.candidateList {
+					this.analyze(candidate)
+				}
+				this.candidateMu.Unlock()
+			} else {
+				logger.AppLogger.Info("[Analyze] Waiting for candidates")
+			}
+			time.Sleep(5 * time.Second)
+		}
+
 	}
 }

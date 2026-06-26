@@ -6,10 +6,19 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/notifications"
 )
 
 func RunSherlog() {
-	ShowNotification("test", "test_msg", "/usr/share/icons/Yaru/32x32/status/dialog-warning.png")
+
+	nf := notifications.NewNotificationServer()
+	if err := nf.Start(); err != nil {
+		panic(err)
+	}
+
+	nf.SendNotification("test", "test", "test")
+	//ShowNotification("test", "test_msg", "/usr/share/icons/Yaru/32x32/status/dialog-warning.png")
+
 	cfg := logger.LoadLoggerConfig()
 
 	if err := logger.Init(cfg); err != nil {
@@ -23,7 +32,7 @@ func RunSherlog() {
 
 	aggregator := Aggregator{candidateList: &candidates_list, candidateMu: &candidateMu}
 
-	requestedScannerTypes := []ScannerType{InputEventType, GraphicalType}
+	requestedScannerTypes := []ScannerType{InputEventType}
 	for _, scannerType := range requestedScannerTypes {
 		if err := aggregator.AddScanner(scannerType); err != nil {
 			logger.AppLogger.Error("[CORE] Error creating and adding scanner to aggregator", err)
@@ -34,7 +43,7 @@ func RunSherlog() {
 	collector := Collector{candidateList: &candidates_list, candidateMu: &candidateMu}
 	go collector.BigCollect()
 
-	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
+	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu, notificationServer: nf}
 	go analyzer.BigAnalyze()
 
 	select {}
