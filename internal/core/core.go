@@ -22,14 +22,16 @@ func RunSherlog() {
 	candidates_list := make([]candidates.ICandidate, 0)
 	var candidateMu sync.Mutex
 
-	api.RegisterCandidateProvider(func() []candidates.ICandidate {
+	apiProvider := func() []candidates.ICandidate {
 		candidateMu.Lock()
 		defer candidateMu.Unlock()
 
 		snapshot := make([]candidates.ICandidate, len(candidates_list))
 		copy(snapshot, candidates_list)
 		return snapshot
-	})
+	}
+	api.RegisterCandidateProvider(apiProvider)
+	go api.ListenAndServe(api.DefaultSocketPath)
 
 	aggregator := Aggregator{candidateList: &candidates_list, candidateMu: &candidateMu}
 
@@ -44,7 +46,7 @@ func RunSherlog() {
 	collector := Collector{candidateList: &candidates_list, candidateMu: &candidateMu}
 	go collector.BigCollect()
 
-	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
+	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu, tuiConnect: apiProvider}
 	go analyzer.BigAnalyze()
 	go func() {
 		if err := api.ListenAndServe(api.DefaultSocketPath); err != nil {
