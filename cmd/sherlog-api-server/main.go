@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	socketPath := flag.String("socket", api.DefaultSocketPath, "Unix socket path")
+	socketPath := flag.String("socket", api.DefaultSocketPath(), "Unix socket path")
 	flag.Parse()
 
 	log.Printf("Sherlog API listening on %s", *socketPath)

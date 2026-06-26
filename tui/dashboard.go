@@ -6,6 +6,10 @@ import (
 )
 
 func (m Model) renderDashboard(width int) string {
+	if len(m.candidates) == 0 {
+		return m.renderEmptyDashboard(width)
+	}
+
 	contentHeight := max(1, m.height-2)
 	helpHeight := 1
 	usableHeight := max(1, contentHeight-helpHeight)
@@ -60,7 +64,22 @@ func (m Model) renderTitleOnlyDashboard(width int) string {
 		"Details",
 		"Critical Warning",
 	}, " | ")
-	return truncate(titleStyle.Render(titleLine), width)
+	return strings.Join([]string{
+		truncate(titleStyle.Render(titleLine), width),
+		m.statusLine(width),
+		helpStyle.Render("Waiting for live data  q Quit"),
+	}, "\n")
+}
+
+func (m Model) renderEmptyDashboard(width int) string {
+	lines := []string{
+		truncate(titleStyle.Render("Suspicious Processes"), width),
+		truncate(infoStyle.Render("No candidates yet"), width),
+		truncate(infoStyle.Render("Waiting for sherlog-core data over the unix socket"), width),
+		m.statusLine(width),
+		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
+	}
+	return strings.Join(lines, "\n")
 }
 
 func (m Model) renderNarrowDashboard(width int, usableHeight int) string {

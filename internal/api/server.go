@@ -30,7 +30,7 @@ func RegisterCandidateProvider(provider CandidateProvider) {
 
 func ListenAndServe(socketPath string) error { //Startet den Server und hört auf eingehende Verbindungen
 	if socketPath == "" {
-		socketPath = DefaultSocketPath
+		socketPath = DefaultSocketPath()
 	}
 
 	if err := removeStaleSocket(socketPath); err != nil {
@@ -40,6 +40,10 @@ func ListenAndServe(socketPath string) error { //Startet den Server und hört au
 	listener, err := net.Listen("unix", socketPath)
 	if err != nil {
 		return fmt.Errorf("listen on unix socket: %w", err)
+	}
+	if err := os.Chmod(socketPath, 0o666); err != nil {
+		listener.Close()
+		return fmt.Errorf("set socket permissions: %w", err)
 	}
 	defer listener.Close()
 	defer os.Remove(socketPath)

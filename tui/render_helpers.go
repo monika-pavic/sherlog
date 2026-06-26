@@ -154,6 +154,10 @@ func compactEvidenceLines(candidate api.ProcessCandidate, width int) []string {
 
 func compactInputLines(candidate api.ProcessCandidate, width int) []string {
 	lines := []string{"Input:"}
+	if len(candidate.Signals) > 0 {
+		lines = append(lines, "Threats:")
+		lines = appendCompactPaths(lines, signalPaths(candidate.Signals), width, 2, "keylogger threat")
+	}
 	lines = appendCompactPaths(lines, candidateEventFiles(candidate), width, 2, "/dev/input/event*")
 
 	files := openFilePaths(candidateOpenFiles(candidate))
@@ -200,28 +204,55 @@ func detailItems(candidate api.ProcessCandidate) []detailItem {
 
 func inputDetailItems(candidate api.ProcessCandidate) []detailItem {
 	_, sockets := candidateNetwork(candidate)
-	return []detailItem{
-		{
+	items := make([]detailItem, 0, 5)
+	if len(candidate.Signals) > 0 {
+		items = append(items, detailItem{
+			label: "Threats",
+			info:  "WARN: analyzer findings mapped from live evidence",
+			paths: signalPaths(candidate.Signals),
+		})
+	}
+	items = append(items,
+		detailItem{
 			label: "Input Events",
 			info:  "WARN: live /dev/input/event access detected by scanner",
 			paths: pathsOrNone(candidateEventFiles(candidate), "/dev/input/event*"),
 		},
-		{
+		detailItem{
 			label: "Write Access",
 			info:  "WARN: write-capable files opened by this process",
 			paths: pathsOrNone(openFilePaths(candidateOpenFiles(candidate)), "write-capable files"),
 		},
-		{
+		detailItem{
 			label: "Network",
 			info:  "INFO: network connections observed in evidence",
 			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
 		},
-		{
+		detailItem{
 			label: "Sockets",
 			info:  "INFO: socket references matched to network evidence",
 			paths: pathsOrNone(socketPaths(sockets), "socket refs"),
 		},
+	)
+	return items
+}
+
+func signalPaths(signals []api.SignalFinding) []string {
+	paths := make([]string, 0, len(signals))
+	for _, finding := range signals {
+		summary := finding.Name
+		if finding.Target != "" {
+			summary += " -> " + finding.Target
+		}
+		if finding.Severity != "" {
+			summary = "[" + finding.Severity + "] " + summary
+		}
+		paths = append(paths, summary)
+		for _, evidence := range finding.Evidence {
+			paths = append(paths, "  "+evidence)
+		}
 	}
+	return paths
 }
 
 func kernelDetailItems(candidate api.ProcessCandidate) []detailItem {

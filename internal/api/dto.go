@@ -24,10 +24,18 @@ type ProcessCandidate struct {
 	Type    string             `json:"type"`
 	Score   int                `json:"score"`
 	Process GeneralProcessInfo `json:"process"`
+	Signals []SignalFinding    `json:"signals,omitempty"`
 
 	DevInput  *DevInputEvidence  `json:"dev_input,omitempty"`
 	Kernel    *KernelEvidence    `json:"kernel,omitempty"`
 	Graphical *GraphicalEvidence `json:"graphical,omitempty"`
+}
+
+type SignalFinding struct {
+	Name     string   `json:"name"`
+	Severity string   `json:"severity"`
+	Target   string   `json:"target"`
+	Evidence []string `json:"evidence,omitempty"`
 }
 
 type DevInputEvidence struct {

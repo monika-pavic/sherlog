@@ -7,9 +7,13 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/signals"
 )
 func calculateScore(pc *ProcessCandidate) int {
 	score := 0
+	if hasSignal(pc.Signals, "Keylogger threat") {
+		score += 40
+	}
 
 	// Check DevInput Evidence
 	if pc.DevInput != nil {
@@ -114,6 +118,7 @@ func MapCandidate(candidate candidates.ICandidate) ProcessCandidate {
 		Type:    string(candidate.GetType()),
 		Score:   0, // Score will be calculated separately by calculateScore()
 		Process: MapProcessInfo(candidate.GetProcessInformation()),
+		Signals: mapSignals(candidate),
 	}
 
 	// Map network information into the appropriate evidence type
@@ -175,6 +180,29 @@ func mapOpenFiles(fileInfo files.FileInformation) []OpenFile {
 			Path:   file.Path,
 			Inode:  file.Inode,
 			Access: file.Access,
+		})
+	}
+	return result
+}
+
+func hasSignal(signals []SignalFinding, name string) bool {
+	for _, signal := range signals {
+		if signal.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
+func mapSignals(candidate candidates.ICandidate) []SignalFinding {
+	findings := signals.ForCandidate(candidate)
+	result := make([]SignalFinding, 0, len(findings))
+	for _, finding := range findings {
+		result = append(result, SignalFinding{
+			Name:     finding.Name,
+			Severity: finding.Severity,
+			Target:   finding.Target,
+			Evidence: append([]string(nil), finding.Evidence...),
 		})
 	}
 	return result

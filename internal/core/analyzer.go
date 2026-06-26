@@ -7,10 +7,10 @@ import (
 
 	_ "embed"
 
-	"github.com/gen2brain/beeep"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/signals"
 )
 
 type Analyzer struct {
@@ -21,6 +21,9 @@ type Analyzer struct {
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
 	score := 0
 	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %d(%s)\n", candidate.GetPID(), candidate.GetType()))
+	for _, finding := range signals.ForCandidate(candidate) {
+		logger.AppLogger.Info(fmt.Sprintf("[Analyze] %s -> %s", finding.Name, finding.Target))
+	}
 	if check.NetworkCheck(candidate) {
 		score += 80
 	}
@@ -38,8 +41,6 @@ func (this *Analyzer) analyze(candidate candidates.ICandidate) {
 func (this *Analyzer) BigAnalyze() {
 	logger.AppLogger.Info("[Analyze] Start Routine")
 
-	ShowNotification("ich bin title", "ich erkläre was falsch ist", "/usr/share/icons/Yaru/32x32/status/dialog-warning.png")
-
 	for true {
 		if this.candidateList != nil && len(*this.candidateList) > 0 {
 			this.candidateMu.Lock()
@@ -54,27 +55,4 @@ func (this *Analyzer) BigAnalyze() {
 		time.Sleep(5 * time.Second)
 	}
 
-}
-
-func ShowNotification(title string, message string, icon any) error {
-	beeep.AppName = "sherlog"
-
-	return beeep.Alert(
-		title,
-		message,
-		icon,
-	)
-}
-
-// example how to call ShowNotification, vary text according to "scroe" or warning level (low - high - medium)
-func main() {
-	var isActive = true
-
-	if isActive {
-		_ = ShowNotification(
-			"Warning",
-			"Process is sus!",
-			"/usr/share/icons/Yaru/32x32/status/dialog-warning.png", // warning icon, doesnt work lol
-		)
-	}
 }

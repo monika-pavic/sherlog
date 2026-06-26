@@ -65,7 +65,7 @@ func NewModel() Model {
 		candidates: nil,
 		width:      1,
 		height:     1,
-		socketPath: api.DefaultSocketPath,
+		socketPath: api.DefaultSocketPath(),
 		status:     "offline: waiting for live data",
 	}
 }

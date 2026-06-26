@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	socketPath := flag.String("socket", api.DefaultSocketPath, "Unix socket path")
+	socketPath := flag.String("socket", api.DefaultSocketPath(), "Unix socket path")
 	flag.Parse()
 
 	conn, err := net.Dial("unix", *socketPath) //stellt eine Verbindung zum Unix-Socket her

@@ -1,5 +1,11 @@
 package logger
 
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
 type LoggerConfig struct {
 	Level      string `json:"level"`      // debug, info, warn, error
 	Output     string `json:"output"`     // console, file, both
@@ -10,9 +16,10 @@ type LoggerConfig struct {
 
 func LoadLoggerConfig() *LoggerConfig {
 	// possible LEVELs: debug/info/warn/error
+	logDir := filepath.Join(os.TempDir(), fmt.Sprintf("sherlog-%d", os.Getuid()))
 	return &LoggerConfig{
 		Level:    "info",
 		Output:   "both",
-		FilePath: "./logs/app.log",
+		FilePath: filepath.Join(logDir, "app.log"),
 	}
 }

@@ -10,7 +10,6 @@ import (
 )
 
 func RunSherlog() {
-	ShowNotification("test", "test_msg", "/usr/share/icons/Yaru/32x32/status/dialog-warning.png")
 	cfg := logger.LoadLoggerConfig()
 
 	if err := logger.Init(cfg); err != nil {
@@ -31,11 +30,10 @@ func RunSherlog() {
 		return snapshot
 	}
 	api.RegisterCandidateProvider(apiProvider)
-	go api.ListenAndServe(api.DefaultSocketPath)
 
 	aggregator := Aggregator{candidateList: &candidates_list, candidateMu: &candidateMu}
 
-	requestedScannerTypes := []ScannerType{InputEventType, GraphicalType}
+	requestedScannerTypes := []ScannerType{InputEventType, DetectorType, GraphicalType}
 	for _, scannerType := range requestedScannerTypes {
 		if err := aggregator.AddScanner(scannerType); err != nil {
 			logger.AppLogger.Error("[CORE] Error creating and adding scanner to aggregator", err)
@@ -46,10 +44,10 @@ func RunSherlog() {
 	collector := Collector{candidateList: &candidates_list, candidateMu: &candidateMu}
 	go collector.BigCollect()
 
-	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu, tuiConnect: apiProvider}
+	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
 	go analyzer.BigAnalyze()
 	go func() {
-		if err := api.ListenAndServe(api.DefaultSocketPath); err != nil {
+		if err := api.ListenAndServe(api.DefaultSocketPath()); err != nil {
 			log.Fatal(err)
 		}
 	}()
