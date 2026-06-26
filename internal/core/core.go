@@ -4,6 +4,7 @@ import (
 	"log"
 	"sync"
 
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
@@ -21,6 +22,15 @@ func RunSherlog() {
 	candidates_list := make([]candidates.ICandidate, 0)
 	var candidateMu sync.Mutex
 
+	api.RegisterCandidateProvider(func() []candidates.ICandidate {
+		candidateMu.Lock()
+		defer candidateMu.Unlock()
+
+		snapshot := make([]candidates.ICandidate, len(candidates_list))
+		copy(snapshot, candidates_list)
+		return snapshot
+	})
+
 	aggregator := Aggregator{candidateList: &candidates_list, candidateMu: &candidateMu}
 
 	requestedScannerTypes := []ScannerType{InputEventType, GraphicalType}
@@ -36,6 +46,11 @@ func RunSherlog() {
 
 	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
 	go analyzer.BigAnalyze()
+	go func() {
+		if err := api.ListenAndServe(api.DefaultSocketPath); err != nil {
+			log.Fatal(err)
+		}
+	}()
 
 	select {}
 }

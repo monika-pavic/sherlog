@@ -1,6 +1,13 @@
 package tui
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"time"
+
 	tea "github.com/charmbracelet/bubbletea"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
@@ -14,6 +21,7 @@ const (
 	scoreBarSize = 12
 	typeWidth    = 9
 	riskWidth    = scoreBarSize + 7
+	refreshEvery  = 2 * time.Second
 )
 
 type viewMode int
@@ -31,6 +39,19 @@ type Model struct {
 	width        int
 	height       int
 	mode         viewMode
+	socketPath   string
+	connected    bool
+	status       string
+	lastUpdate   time.Time
+}
+
+type refreshMsg struct{}
+
+type loadedMsg struct {
+	response  api.ProcessesResponse
+	err       error
+	connected bool
+	status    string
 }
 
 type detailItem struct {
@@ -40,11 +61,12 @@ type detailItem struct {
 }
 
 func NewModel() Model {
-	response := api.DummyProcessesResponse()
 	return Model{
-		candidates: response.Candidates,
+		candidates: nil,
 		width:      1,
 		height:     1,
+		socketPath: api.DefaultSocketPath,
+		status:     "offline: waiting for live data",
 	}
 }
 
@@ -58,11 +80,26 @@ func Run() error {
 }
 
 func (m Model) Init() tea.Cmd {
-	return nil
+	return fetchProcessesCmd(m.socketPath)
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case refreshMsg:
+		return m, fetchProcessesCmd(m.socketPath)
+	case loadedMsg:
+		m.lastUpdate = time.Now()
+		if msg.err != nil {
+			m.connected = false
+			m.status = msg.status + ": " + msg.err.Error()
+			return m, tea.Tick(refreshEvery, func(time.Time) tea.Msg { return refreshMsg{} })
+		}
+		m.candidates = msg.response.Candidates
+		m.connected = msg.connected
+		m.status = msg.status
+		m.keepSelectedVisible()
+		m.keepDetailScrollValid()
+		return m, tea.Tick(refreshEvery, func(time.Time) tea.Msg { return refreshMsg{} })
 	case tea.WindowSizeMsg:
 		m.width = max(1, msg.Width)
 		m.height = max(1, msg.Height)
@@ -113,6 +150,42 @@ func (m Model) View() string {
 		return m.renderDetailView(width)
 	}
 	return m.renderDashboard(width)
+}
+
+func fetchProcessesCmd(socketPath string) tea.Cmd {
+	return func() tea.Msg {
+		conn, err := net.Dial("unix", socketPath)
+		if err != nil {
+			return loadedMsg{err: err, status: "offline: api socket unavailable"}
+		}
+		defer conn.Close()
+
+		if _, err := fmt.Fprintln(conn, "GET /processes"); err != nil {
+			return loadedMsg{err: err, status: "offline: request failed"}
+		}
+
+		payload, err := io.ReadAll(conn)
+		if err != nil {
+			return loadedMsg{err: err, status: "offline: response failed"}
+		}
+
+		var response struct {
+			Candidates []api.ProcessCandidate `json:"candidates"`
+			Error      string                 `json:"error"`
+		}
+		if err := json.Unmarshal(payload, &response); err != nil {
+			return loadedMsg{err: err, status: "offline: invalid api response"}
+		}
+		if response.Error != "" {
+			return loadedMsg{err: errors.New(response.Error), status: "offline: api reported error"}
+		}
+
+		return loadedMsg{
+			response:  api.ProcessesResponse{Candidates: response.Candidates},
+			connected: true,
+			status:    fmt.Sprintf("live: %d candidate(s)", len(response.Candidates)),
+		}
+	}
 }
 
 func (m *Model) keepSelectedVisible() {

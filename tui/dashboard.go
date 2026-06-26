@@ -35,8 +35,9 @@ func (m Model) renderDashboard(width int) string {
 	)
 	right := m.renderAccessPanel(rightWidth, usableHeight)
 	body := joinColumns(left, right, gap)
+	status := m.statusLine(width)
 	help := helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit")
-	return body + "\n" + help
+	return body + "\n" + status + "\n" + help
 }
 
 func (m Model) renderFocusedDashboard(width int, usableHeight int) string {
@@ -82,6 +83,7 @@ func (m Model) renderDetailView(width int) string {
 
 	return strings.Join([]string{
 		m.renderDetailBox(width, m.height-2, lines),
+		m.statusLine(width),
 		helpStyle.Render("Up/Down Scroll  Delete/Left Back  Esc Home  q Quit"),
 	}, "\n")
 }

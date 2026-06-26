@@ -17,7 +17,10 @@ type FileInformation struct {
 type OpenFile struct {
 	Path  string
 	Inode uint64
+	Access string
 }
+
+
 
 func (fi *FileInformation) ToString() string {
 	var buf strings.Builder
@@ -104,8 +107,9 @@ func getOpenFilesWrite(pid int) ([]OpenFile, error) {
 		}
 
 		result = append(result, OpenFile{
-			Path:  target,
-			Inode: st.Ino,
+			Path:   target,
+			Inode:  st.Ino,
+			Access: "write",
 		})
 
 		seen[target] = true

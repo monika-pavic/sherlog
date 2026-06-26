@@ -48,7 +48,7 @@ type KernelEvidence struct {
 
 type GraphicalEvidence struct {
 	CmdLine    string `json:"cmd_line,omitempty"`
-	//HasInputFD bool   `json:"has_input_fd"`
+	HasInputFD bool   `json:"has_input_fd"`
 	SuspReason string `json:"susp_reason,omitempty"`
 
 	NetworkConnections []NetworkConnection `json:"network_connections,omitempty"`

@@ -20,11 +20,17 @@ type Analyzer struct {
 
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
 	score := 0
-	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %s(%s)\n", candidate.GetPID(), candidate.GetType()))
+	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %d(%s)\n", candidate.GetPID(), candidate.GetType()))
 	if check.NetworkCheck(candidate) {
 		score += 80
 	}
-	if score > 70 {
+	if check.WriteAccessCheck(candidate) {
+		score += 20
+	}
+	if check.LongTimeInputEventCheck(candidate) {
+		score += 30
+	}
+	if score >= 70 {
 		logger.AppLogger.Info(fmt.Sprintf("[ANALYZE] Found very sus process (%d)", candidate.GetPID()))
 	}
 }

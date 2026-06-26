@@ -99,6 +99,20 @@ func appendDetailItems(lines []string, items []detailItem, width int) []string {
 	return lines
 }
 
+func (m Model) statusLine(width int) string {
+	state := m.status
+	if state == "" {
+		state = "offline"
+	}
+	if !m.lastUpdate.IsZero() {
+		state = fmt.Sprintf("%s  updated: %s", state, m.lastUpdate.Format("15:04:05"))
+	}
+	if m.connected {
+		state = "connected  " + state
+	}
+	return truncate(helpStyle.Render(state), width)
+}
+
 func scoreWarningBanner(score int, width int) string {
 	label := scoreWarningLabel(score)
 	if width <= len([]rune(label))+2 {
@@ -115,15 +129,15 @@ func scoreWarningBanner(score int, width int) string {
 func scoreWarningLabel(score int) string {
 	switch {
 	case score < 10:
-		return "No Warning"
+		return "No Findings"
 	case score < 33:
-		return "Low Warning"
+		return "Low Findings"
 	case score < 67:
-		return "Moderate Warning"
+		return "Moderate Findings"
 	case score < 90:
-		return "Warning"
+		return "High Findings"
 	default:
-		return "Critical Warning"
+		return "Critical Findings"
 	}
 }
 
@@ -144,8 +158,8 @@ func compactInputLines(candidate api.ProcessCandidate, width int) []string {
 
 	files := openFilePaths(candidateOpenFiles(candidate))
 	if len(files) > 0 {
-		lines = append(lines, "Files:")
-		lines = appendCompactPaths(lines, files, width, 1, "open files")
+		lines = append(lines, "Write Access:")
+		lines = appendCompactPaths(lines, files, width, 1, "write-capable files")
 	}
 	return lines
 }
@@ -189,22 +203,22 @@ func inputDetailItems(candidate api.ProcessCandidate) []detailItem {
 	return []detailItem{
 		{
 			label: "Input Events",
-			info:  "WARN: direct access to /dev/input/event files",
+			info:  "WARN: live /dev/input/event access detected by scanner",
 			paths: pathsOrNone(candidateEventFiles(candidate), "/dev/input/event*"),
 		},
 		{
-			label: "Open Files",
-			info:  "INFO: files opened by this process",
-			paths: pathsOrNone(openFilePaths(candidateOpenFiles(candidate)), "open files"),
+			label: "Write Access",
+			info:  "WARN: write-capable files opened by this process",
+			paths: pathsOrNone(openFilePaths(candidateOpenFiles(candidate)), "write-capable files"),
 		},
 		{
 			label: "Network",
-			info:  "INFO: network connections from evidence",
+			info:  "INFO: network connections observed in evidence",
 			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
 		},
 		{
 			label: "Sockets",
-			info:  "INFO: socket references from evidence",
+			info:  "INFO: socket references matched to network evidence",
 			paths: pathsOrNone(socketPaths(sockets), "socket refs"),
 		},
 	}
@@ -214,17 +228,17 @@ func kernelDetailItems(candidate api.ProcessCandidate) []detailItem {
 	return []detailItem{
 		{
 			label: "Kernel Module",
-			info:  "WARN: suspicious kernel module data",
+			info:  "WARN: kernel module evidence is active",
 			paths: pathsOrNone(kernelModulePaths(candidate.Kernel), "kernel module info"),
 		},
 		{
 			label: "Hook",
-			info:  "WARN: kernel hook information",
+			info:  "WARN: kernel hook evidence from the module",
 			paths: pathsOrNone(kernelHookPaths(candidate.Kernel), "kernel hook"),
 		},
 		{
 			label: "Memory",
-			info:  "INFO: module memory address",
+			info:  "INFO: module memory address captured from evidence",
 			paths: pathsOrNone(kernelMemoryPaths(candidate.Kernel), "kernel memory address"),
 		},
 	}
@@ -235,17 +249,17 @@ func graphicalDetailItems(candidate api.ProcessCandidate) []detailItem {
 	return []detailItem{
 		{
 			label: "Graphical Input",
-			info:  "WARN: graphical/input scanner signal",
+			info:  "WARN: graphical/input scanner matched this process",
 			paths: pathsOrNone(graphicalSignalPaths(candidate.Graphical), "graphical input signals"),
 		},
 		{
 			label: "Network",
-			info:  "INFO: network connections from evidence",
+			info:  "INFO: network connections observed in evidence",
 			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
 		},
 		{
 			label: "Sockets",
-			info:  "INFO: socket references from evidence",
+			info:  "INFO: socket references matched to network evidence",
 			paths: pathsOrNone(socketPaths(sockets), "socket refs"),
 		},
 	}

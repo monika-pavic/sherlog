@@ -7,8 +7,26 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"sync"
 	"strings"
+
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 )
+
+type CandidateProvider func() []candidates.ICandidate
+
+var (
+	providerMu        sync.RWMutex
+	candidateProvider CandidateProvider
+)
+
+// RegisterCandidateProvider sets the callback used by GET /processes to fetch
+// the current in-memory candidate snapshot from the core runtime.
+func RegisterCandidateProvider(provider CandidateProvider) {
+	providerMu.Lock()
+	defer providerMu.Unlock()
+	candidateProvider = provider
+}
 
 func ListenAndServe(socketPath string) error { //Startet den Server und hört auf eingehende Verbindungen
 	if socketPath == "" {
@@ -57,7 +75,15 @@ func handleConnection(conn net.Conn) { //verarbeitet die eingehende Verbindung
 func handleRequest(request string) (any, error) { //Hier werden Anfragen verarbeitet  GET /processes
 	switch request {
 	case "GET /processes":
-		return DummyProcessesResponse(), nil
+		providerMu.RLock()
+		provider := candidateProvider
+		providerMu.RUnlock()
+
+		if provider == nil {
+			return ProcessesResponse{}, nil
+		}
+
+		return BuildProcessesResponseFromCandidates(provider()), nil
 	default:
 		return nil, errors.New("unknown request")
 	}
