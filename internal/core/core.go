@@ -5,8 +5,6 @@ import (
 	"sync"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	//"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/kernel"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/kernel/ebpf"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
@@ -31,22 +29,16 @@ func RunSherlog() {
 			logger.AppLogger.Error("[CORE] Error creating and adding scanner to aggregator", err)
 		}
 	}
-	//go aggregator.BigScan()
+	go aggregator.BigScan()
 
-	// collector := Collector{candidateList: &candidates_list, candidateMu: &candidateMu}
-	// //go collector.BigCollect()
+	collector := Collector{candidateList: &candidates_list, candidateMu: &candidateMu}
+	go collector.BigCollect()
 
-	// analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
-	// go analyzer.BigAnalyze()
+	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
+	go analyzer.BigAnalyze()
 
-	// inspector := kernel.NewInspector()
-	// go inspector.BigInspect()
-	result, err := ebpf.HookKeyboardNotifier()
-	if err != nil {
-		logger.AppLogger.Error(err.Error())
-	}
-	log.Printf("timestamp=%d pid=%d module=%s", result.Timestamp, result.Pid, result.Module)
 
+	// Keep the main function running indefinitely
 	// Keep the main function running indefinitely
 	select {}
 }

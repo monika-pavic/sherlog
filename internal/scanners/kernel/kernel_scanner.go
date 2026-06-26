@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/kernel/ebpf"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/ebpf"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 

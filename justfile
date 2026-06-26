@@ -7,7 +7,7 @@ run: build
 
 # Build the application
 build: 
-  go tool bpf2go -tags linux -output-dir internal/kernel/ebpf -target amd64 -go-package=ebpf bpf internal/kernel/ebpf/keylogger.bpf.c -- -I. -O2
+  go tool bpf2go -tags linux -output-dir internal/ebpf -target amd64 -go-package=ebpf xclients internal/ebpf/xclients.bpf.c -- -I. -O2
   go build -o sherlog cmd/sherlog/main.go
 
 update:
@@ -20,6 +20,7 @@ test:
 # Setup the environment
 install:
   go mod tidy
+  # Setup eBPF depdendencies
   sudo ./scripts/ebpf-install.sh
 
 tui:

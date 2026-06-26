@@ -1,144 +1,88 @@
 package graphicalinput
 
 import (
-	"bufio"
 	"fmt"
-	"os"
-	"os/exec"
-	"regexp"
-	"strconv"
-	"strings"
-	"sync"
-
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/watson"
-	
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/ebpf"
+
 	"github.com/BurntSushi/xgbutil"
 	"github.com/BurntSushi/xgbutil/ewmh"
 )
 
 type GraphicalScanner struct {
-	windowPids  []int
-	x11Pids     *[]int
-	ebpfRunning bool
-	ebpfMu      sync.Mutex
+	visibleX11Windows map[int]bool
+	x11Pids           map[int]bool
+	x11Hook     *ebpf.X11SocketListener
 }
 
 func NewGraphicalScanner() *GraphicalScanner {
-	return &GraphicalScanner{windowPids: make([]int, 0), x11Pids: &[]int{}, ebpfRunning: false}
+	hook, err := ebpf.HookX11SocketListener()
+	if err != nil {
+		return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool), x11Hook: hook}
+	}
+	return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool), x11Hook: nil}
 }
 
 func (s *GraphicalScanner) GetType() candidates.CandidateType {
 	return candidates.Graphical
 }
 
-// Scan findet alle verdächtigen X11 Prozesse
-func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
-	logger.AppLogger.Debug("Check ebpf already started")
-	s.ebpfMu.Lock()
-	if !s.ebpfRunning {
-		logger.AppLogger.Debug("Starting ebpf routine")
-		go s.startEbpf()
-		s.ebpfRunning = true
-	}
-	s.ebpfMu.Unlock()
-	logger.AppLogger.Debug("Check ended")
 
+func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
+
+	// Update the list of currently visible X11 windows
 	currWindowPids, err := getActiveX11Windows()
 	if err != nil {
 		return nil, err
 	}
-	s.windowPids = currWindowPids
+	s.visibleX11Windows = make(map[int]bool)
+	for _, pid := range currWindowPids {
+		s.visibleX11Windows[pid] = true
+	}
 
-	s.ebpfMu.Lock()
-	logger.AppLogger.Debug(fmt.Sprintf("Pids of active Windows: %v", s.windowPids))
-	logger.AppLogger.Debug(fmt.Sprintf("Pids of registered x11: %v", s.x11Pids))
+	// Get the list of PIDs of processes that have active X11 socket connections
+	pids, err := s.x11Hook.ReadAvailable(0)
+	if err != nil {
+		return nil, err
+	}
 
-	var results []candidates.ICandidate
-	for _, pid := range *s.x11Pids {
-		if watson.Contains(s.windowPids, func(windowpid int) bool { return windowpid == pid }) {
+	for _, client := range pids {
+		if !isValidX11Socket(client.Socket) {
 			continue
 		}
-		new, err := candidates.CreateCandidate(candidates.Graphical, pid)
+		// Add the PID to the list of PIDs with active X11 socket connections
+		s.x11Pids[int(client.PID)] = true
+	}
+
+	var results []candidates.ICandidate
+
+	for pid := range s.x11Pids {
+		// Skip if the PID is in the list of visible X11 windows
+		// This ensures that we only create candidates for processes that are not currently visible in the X11 environment
+		if s.visibleX11Windows[pid] {
+			continue
+		}
+
+		newCandidate, err := candidates.CreateCandidate(candidates.Graphical, pid)
 		if err != nil {
 			continue
 		}
-		results = append(results, new)
+		results = append(results, newCandidate)
 	}
-	s.ebpfMu.Unlock()
+
 	return results, nil
 }
 
-func (s *GraphicalScanner) ebpfRoutineStopped() {
-	s.ebpfMu.Lock()
-	s.ebpfRunning = false
-	s.ebpfMu.Unlock()
-	logger.AppLogger.Error("[SCAN] Error during EBPF graphical scan ", nil)
 
-}
-
-func (s *GraphicalScanner) startEbpf() {
-	defer s.ebpfRoutineStopped()
-
-	bpftraceScript := `
-struct sockaddr_un {
-	unsigned short sun_family;
-	char sun_path[108];
-};
-tracepoint:syscalls:sys_enter_connect {
-	$addr = (struct sockaddr_un *)args->uservaddr;
-	if (strcontains($addr->sun_path, "X11")) {
-		printf( "X11 CONNECT pid=%d comm=%s socket=%s\n", pid, comm, $addr->sun_path );
-	}
-}
-`
-	cmd := exec.Command("sudo", "bpftrace", "-e", strings.TrimSpace(bpftraceScript))
-
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
-		return
-	}
-
-	cmd.Stderr = os.Stderr
-
-	scanner := bufio.NewScanner(stdout)
-	rePid := regexp.MustCompile(`pid=(\d+)`)
-	reComm := regexp.MustCompile(`comm=([^ ]+)`)
-
-	if err := cmd.Start(); err != nil {
-		return
-	}
-
-	for scanner.Scan() {
-		line := scanner.Text()
-		pidMatches := rePid.FindStringSubmatch(line)
-		commMatches := reComm.FindStringSubmatch(line)
-
-		logger.AppLogger.Debug(line)
-		if len(commMatches) > 1 {
-
-			if commMatches[1] == "xprop" || commMatches[1] == "xwininfo" {
-				continue
-			}
-		}
-		if len(pidMatches) > 1 {
-			pidAsInt, _ := strconv.Atoi(pidMatches[1])
-			s.ebpfMu.Lock()
-			if !watson.Contains(*s.x11Pids, func(oldPid int) bool {
-				return oldPid == pidAsInt
-			}) {
-				*s.x11Pids = append(*s.x11Pids, pidAsInt)
-			}
-			s.ebpfMu.Unlock()
-			logger.AppLogger.Debug("Graphical EBPF scan found " + pidMatches[1])
-		}
-	}
-
+func isValidX11Socket(socketPath string) bool {
+	// TODO: Implement if config is set to check for valid X11 socket paths
+	return true
 }
 
 
+// Get all list of PIDs of visible X11 windows using xgbutil and ewmh
 func getActiveX11Windows() ([]int, error) {
+
 	X, err := xgbutil.NewConn()
 	if err != nil {
 		return nil, err
@@ -154,7 +98,10 @@ func getActiveX11Windows() ([]int, error) {
 		pid, err := ewmh.WmPidGet(X, win)
 		if err == nil && pid > 0 {
 			pids = append(pids, int(pid))
+		} else if err != nil {
+			fmt.Printf("Error occurred while fetching PID for window %v: %v\n", win, err)
 		}
 	}
+
 	return pids, nil
 }

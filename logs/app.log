@@ -127,3 +127,792 @@
 [INFO] 2026/06/17 13:20:04 analyzer.go:29: [Analyze] Updating scores for 3 candidates
 [INFO] 2026/06/17 14:44:30 core.go:21: Application started
 [INFO] 2026/06/17 15:17:12 core.go:21: Application started
+[INFO] 2026/06/26 13:54:34 core.go:20: Application started
+[INFO] 2026/06/26 13:55:48 core.go:20: Application started
+[INFO] 2026/06/26 13:59:15 core.go:19: Application started
+[INFO] 2026/06/26 13:59:15 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 13:59:15 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 13:59:15 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 13:59:15 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 13:59:15 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 13:59:15 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 13:59:15 aggregator.go:63: [SCAN] input found 3 new candidates: [984 2072 1]
+[INFO] 2026/06/26 13:59:20 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 13:59:20 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 13:59:20 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 13:59:25 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 13:59:25 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 13:59:25 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 13:59:30 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 13:59:30 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 13:59:30 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 13:59:30 aggregator.go:63: [SCAN] graphical found 1 new candidates: [23410]
+[INFO] 2026/06/26 13:59:35 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 13:59:35 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 13:59:35 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 13:59:40 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 13:59:41 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 13:59:41 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 13:59:45 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 13:59:46 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 13:59:46 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 13:59:50 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 13:59:51 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 13:59:51 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:04:29 core.go:19: Application started
+[INFO] 2026/06/26 14:04:29 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 14:04:29 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 14:04:29 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 14:04:29 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 14:04:29 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 14:04:29 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:04:29 aggregator.go:63: [SCAN] input found 3 new candidates: [984 1 2072]
+[INFO] 2026/06/26 14:04:29 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:04:29 graphical_scanner.go:43: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 14:04:29 graphical_scanner.go:100: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 14:04:29 xclients.go:35: [X11_EBPF] HookX11SocketListener() - Starting X11 eBPF initialization
+[INFO] 2026/06/26 14:04:29 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:04:29 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:04:29 xclients.go:51: [X11_EBPF] eBPF objects loaded successfully
+[INFO] 2026/06/26 14:04:29 xclients.go:68: [X11_EBPF] Tracepoint attached successfully
+[INFO] 2026/06/26 14:04:29 xclients.go:85: [X11_EBPF] Ringbuffer reader created successfully
+[INFO] 2026/06/26 14:04:29 xclients.go:92: [X11_EBPF] HookX11SocketListener() completed successfully
+[INFO] 2026/06/26 14:04:29 graphical_scanner.go:109: [GRAPHICAL_SCANNER] X11 eBPF hook successfully initialized
+[INFO] 2026/06/26 14:04:29 graphical_scanner.go:115: [GRAPHICAL_SCANNER] Starting X11 client collection loop (polling every 10 seconds)
+[INFO] 2026/06/26 14:04:29 xclients.go:170: [X11_EBPF] ReadAvailable() completed - Read 0 total events
+[INFO] 2026/06/26 14:04:34 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:04:34 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:04:34 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:04:34 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:04:34 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:04:34 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:04:39 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:04:39 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:04:39 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:04:39 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:04:39 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:04:39 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:04:39 xclients.go:170: [X11_EBPF] ReadAvailable() completed - Read 2 total events
+[INFO] 2026/06/26 14:04:39 graphical_scanner.go:148: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:04:39 graphical_scanner.go:164: [GRAPHICAL_SCANNER] NEW X11 client added - PID: 24288, Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:04:53 core.go:19: Application started
+[INFO] 2026/06/26 14:04:53 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 14:04:53 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 14:04:53 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 14:04:53 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:04:53 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 14:04:53 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 14:04:53 aggregator.go:63: [SCAN] input found 3 new candidates: [1 984 2072]
+[INFO] 2026/06/26 14:04:53 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:04:53 graphical_scanner.go:43: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 14:04:53 graphical_scanner.go:100: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 14:04:53 xclients.go:35: [X11_EBPF] HookX11SocketListener() - Starting X11 eBPF initialization
+[INFO] 2026/06/26 14:04:53 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:04:53 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:04:53 xclients.go:51: [X11_EBPF] eBPF objects loaded successfully
+[INFO] 2026/06/26 14:04:53 xclients.go:68: [X11_EBPF] Tracepoint attached successfully
+[INFO] 2026/06/26 14:04:53 xclients.go:85: [X11_EBPF] Ringbuffer reader created successfully
+[INFO] 2026/06/26 14:04:53 xclients.go:92: [X11_EBPF] HookX11SocketListener() completed successfully
+[INFO] 2026/06/26 14:04:53 graphical_scanner.go:109: [GRAPHICAL_SCANNER] X11 eBPF hook successfully initialized
+[INFO] 2026/06/26 14:04:53 graphical_scanner.go:115: [GRAPHICAL_SCANNER] Starting X11 client collection loop (polling every 10 seconds)
+[INFO] 2026/06/26 14:04:53 xclients.go:170: [X11_EBPF] ReadAvailable() completed - Read 0 total events
+[INFO] 2026/06/26 14:05:05 core.go:19: Application started
+[INFO] 2026/06/26 14:05:05 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 14:05:05 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 14:05:05 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 14:05:05 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 14:05:05 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:05 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 14:05:05 aggregator.go:63: [SCAN] input found 3 new candidates: [1 984 2072]
+[INFO] 2026/06/26 14:05:05 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:05 graphical_scanner.go:43: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 14:05:05 graphical_scanner.go:100: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 14:05:05 xclients.go:35: [X11_EBPF] HookX11SocketListener() - Starting X11 eBPF initialization
+[INFO] 2026/06/26 14:05:05 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:05 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:05:05 xclients.go:51: [X11_EBPF] eBPF objects loaded successfully
+[INFO] 2026/06/26 14:05:05 xclients.go:68: [X11_EBPF] Tracepoint attached successfully
+[INFO] 2026/06/26 14:05:05 xclients.go:85: [X11_EBPF] Ringbuffer reader created successfully
+[INFO] 2026/06/26 14:05:05 xclients.go:92: [X11_EBPF] HookX11SocketListener() completed successfully
+[INFO] 2026/06/26 14:05:05 graphical_scanner.go:109: [GRAPHICAL_SCANNER] X11 eBPF hook successfully initialized
+[INFO] 2026/06/26 14:05:05 graphical_scanner.go:115: [GRAPHICAL_SCANNER] Starting X11 client collection loop (polling every 10 seconds)
+[INFO] 2026/06/26 14:05:05 xclients.go:170: [X11_EBPF] ReadAvailable() completed - Read 0 total events
+[INFO] 2026/06/26 14:05:10 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:05:10 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:05:10 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:10 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:10 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:10 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:05:15 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:05:15 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:05:15 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:15 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:15 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:15 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:05:15 xclients.go:170: [X11_EBPF] ReadAvailable() completed - Read 2 total events
+[INFO] 2026/06/26 14:05:15 graphical_scanner.go:148: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:05:15 graphical_scanner.go:164: [GRAPHICAL_SCANNER] NEW X11 client added - PID: 24773, Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:05:20 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:05:20 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:05:20 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:20 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:20 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:20 graphical_scanner.go:72: [GRAPHICAL_SCANNER] Found suspicious X11 client: PID 24773 (NOT in active windows)
+[INFO] 2026/06/26 14:05:20 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:05:20 aggregator.go:63: [SCAN] graphical found 1 new candidates: [24773]
+[INFO] 2026/06/26 14:05:25 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:05:25 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:05:25 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:25 xclients.go:170: [X11_EBPF] ReadAvailable() completed - Read 1 total events
+[INFO] 2026/06/26 14:05:25 graphical_scanner.go:148: [GRAPHICAL_SCANNER] Received 1 events from ringbuffer
+[INFO] 2026/06/26 14:05:25 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:25 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:25 graphical_scanner.go:72: [GRAPHICAL_SCANNER] Found suspicious X11 client: PID 24773 (NOT in active windows)
+[INFO] 2026/06/26 14:05:25 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:05:30 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:05:30 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:05:30 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:30 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:30 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:30 graphical_scanner.go:72: [GRAPHICAL_SCANNER] Found suspicious X11 client: PID 24773 (NOT in active windows)
+[INFO] 2026/06/26 14:05:30 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:05:35 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:05:35 xclients.go:170: [X11_EBPF] ReadAvailable() completed - Read 2 total events
+[INFO] 2026/06/26 14:05:35 graphical_scanner.go:148: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:05:35 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:05:35 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:36 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:36 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:36 graphical_scanner.go:72: [GRAPHICAL_SCANNER] Found suspicious X11 client: PID 24773 (NOT in active windows)
+[INFO] 2026/06/26 14:05:36 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:05:40 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:05:41 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:05:41 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:41 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:41 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:41 graphical_scanner.go:72: [GRAPHICAL_SCANNER] Found suspicious X11 client: PID 24773 (NOT in active windows)
+[INFO] 2026/06/26 14:05:41 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:05:45 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:05:45 xclients.go:170: [X11_EBPF] ReadAvailable() completed - Read 2 total events
+[INFO] 2026/06/26 14:05:45 graphical_scanner.go:148: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:05:46 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:05:46 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:46 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:46 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:46 graphical_scanner.go:72: [GRAPHICAL_SCANNER] Found suspicious X11 client: PID 24773 (NOT in active windows)
+[INFO] 2026/06/26 14:05:46 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:05:50 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:05:51 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:05:51 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:51 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:51 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:51 graphical_scanner.go:72: [GRAPHICAL_SCANNER] Found suspicious X11 client: PID 24773 (NOT in active windows)
+[INFO] 2026/06/26 14:05:51 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:05:55 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:05:55 xclients.go:170: [X11_EBPF] ReadAvailable() completed - Read 2 total events
+[INFO] 2026/06/26 14:05:55 graphical_scanner.go:148: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:05:56 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:05:56 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:05:56 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:05:56 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:05:56 graphical_scanner.go:72: [GRAPHICAL_SCANNER] Found suspicious X11 client: PID 24773 (NOT in active windows)
+[INFO] 2026/06/26 14:05:56 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:06:00 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:06:01 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:06:01 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:06:01 graphical_scanner.go:38: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:06:01 graphical_scanner.go:207: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:06:01 graphical_scanner.go:72: [GRAPHICAL_SCANNER] Found suspicious X11 client: PID 24773 (NOT in active windows)
+[INFO] 2026/06/26 14:06:01 graphical_scanner.go:82: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:10:38 core.go:19: Application started
+[INFO] 2026/06/26 14:10:38 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 14:10:38 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 14:10:38 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 14:10:38 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 14:10:38 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:10:38 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 14:10:38 aggregator.go:63: [SCAN] input found 3 new candidates: [1 984 2072]
+[INFO] 2026/06/26 14:10:38 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:10:38 graphical_scanner.go:44: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 14:10:38 graphical_scanner.go:103: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 14:10:38 xclients.go:36: [X11_EBPF] HookX11SocketListener() - Starting X11 eBPF initialization
+[INFO] 2026/06/26 14:10:38 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:10:38 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 14:10:38 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:10:38 xclients.go:52: [X11_EBPF] eBPF objects loaded successfully
+[INFO] 2026/06/26 14:10:38 xclients.go:69: [X11_EBPF] Tracepoint attached successfully
+[INFO] 2026/06/26 14:10:38 xclients.go:86: [X11_EBPF] Ringbuffer reader created successfully
+[INFO] 2026/06/26 14:10:38 xclients.go:93: [X11_EBPF] HookX11SocketListener() completed successfully
+[INFO] 2026/06/26 14:10:38 graphical_scanner.go:112: [GRAPHICAL_SCANNER] X11 eBPF hook successfully initialized
+[INFO] 2026/06/26 14:10:38 graphical_scanner.go:118: [GRAPHICAL_SCANNER] Starting X11 client collection loop (polling every 10 seconds)
+[INFO] 2026/06/26 14:10:38 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 0 total events from ringbuffer
+[INFO] 2026/06/26 14:10:43 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:10:43 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:10:43 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:10:43 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:10:43 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:10:43 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 14:10:43 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:10:48 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:10:48 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:10:48 xclients.go:170: [X11_EBPF] Event #1 - PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:10:48 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:10:48 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:10:48 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:10:48 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 14:10:48 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:10:48 xclients.go:170: [X11_EBPF] Event #2 - PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:10:48 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 2 total events from ringbuffer
+[INFO] 2026/06/26 14:10:48 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:10:48 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:10:48 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/2] PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[WARN] 2026/06/26 14:10:48 graphical_scanner.go:169: [GRAPHICAL_SCANNER] *** NEW X11 CLIENT *** PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:10:48 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [2/2] PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:10:53 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:10:53 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:10:53 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:10:53 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:10:53 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:10:53 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:10:53 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 25966 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:10:53 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:10:53 aggregator.go:63: [SCAN] graphical found 1 new candidates: [25966]
+[INFO] 2026/06/26 14:10:58 xclients.go:170: [X11_EBPF] Event #1 - PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:10:58 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:10:58 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 1 total events from ringbuffer
+[INFO] 2026/06/26 14:10:58 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 1 events from ringbuffer
+[INFO] 2026/06/26 14:10:58 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:10:58 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/1] PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:10:58 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:10:58 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:10:58 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:10:58 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:10:58 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:10:58 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 25966 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:10:58 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:11:03 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:11:03 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:11:03 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:03 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:03 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:03 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:11:03 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 25966 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:11:03 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:11:08 xclients.go:170: [X11_EBPF] Event #1 - PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:08 xclients.go:170: [X11_EBPF] Event #2 - PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:08 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:11:08 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 2 total events from ringbuffer
+[INFO] 2026/06/26 14:11:08 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:11:08 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:11:08 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/2] PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:08 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [2/2] PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:08 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:11:08 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:08 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:08 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:08 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:11:09 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 25966 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:11:09 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:11:13 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:11:13 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:11:14 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:14 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:14 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:14 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:11:14 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 25966 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:11:14 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:11:18 xclients.go:170: [X11_EBPF] Event #1 - PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:18 xclients.go:170: [X11_EBPF] Event #2 - PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:18 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:11:18 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 2 total events from ringbuffer
+[INFO] 2026/06/26 14:11:18 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:11:18 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:11:18 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/2] PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:18 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [2/2] PID: 25966 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:19 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:11:19 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:19 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:19 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:19 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:11:19 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 25966 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:11:19 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:11:26 core.go:19: Application started
+[INFO] 2026/06/26 14:11:26 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 14:11:26 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 14:11:26 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 14:11:26 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:26 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 14:11:26 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 14:11:26 aggregator.go:63: [SCAN] input found 3 new candidates: [2072 1 984]
+[INFO] 2026/06/26 14:11:27 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:27 graphical_scanner.go:44: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 14:11:27 graphical_scanner.go:103: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 14:11:27 xclients.go:36: [X11_EBPF] HookX11SocketListener() - Starting X11 eBPF initialization
+[INFO] 2026/06/26 14:11:27 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:27 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 14:11:27 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:11:27 xclients.go:52: [X11_EBPF] eBPF objects loaded successfully
+[INFO] 2026/06/26 14:11:27 xclients.go:69: [X11_EBPF] Tracepoint attached successfully
+[INFO] 2026/06/26 14:11:27 xclients.go:86: [X11_EBPF] Ringbuffer reader created successfully
+[INFO] 2026/06/26 14:11:27 xclients.go:93: [X11_EBPF] HookX11SocketListener() completed successfully
+[INFO] 2026/06/26 14:11:27 graphical_scanner.go:112: [GRAPHICAL_SCANNER] X11 eBPF hook successfully initialized
+[INFO] 2026/06/26 14:11:27 graphical_scanner.go:118: [GRAPHICAL_SCANNER] Starting X11 client collection loop (polling every 10 seconds)
+[INFO] 2026/06/26 14:11:27 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 0 total events from ringbuffer
+[INFO] 2026/06/26 14:11:31 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:11:31 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:11:32 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:32 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:32 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:32 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 14:11:32 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:11:36 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:11:37 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:11:37 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:37 xclients.go:170: [X11_EBPF] Event #1 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:37 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:37 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:37 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 14:11:37 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:11:37 xclients.go:170: [X11_EBPF] Event #2 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:37 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 2 total events from ringbuffer
+[INFO] 2026/06/26 14:11:37 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:11:37 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:11:37 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[WARN] 2026/06/26 14:11:37 graphical_scanner.go:169: [GRAPHICAL_SCANNER] *** NEW X11 CLIENT *** PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:37 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [2/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:41 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:11:42 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:11:42 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:42 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:42 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:42 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:11:42 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:11:42 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:11:42 aggregator.go:63: [SCAN] graphical found 1 new candidates: [26441]
+[INFO] 2026/06/26 14:11:46 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:11:47 xclients.go:170: [X11_EBPF] Event #1 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:47 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:11:47 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 1 total events from ringbuffer
+[INFO] 2026/06/26 14:11:47 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 1 events from ringbuffer
+[INFO] 2026/06/26 14:11:47 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:11:47 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:47 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/1] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:47 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:47 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:47 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:11:47 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:11:47 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:11:51 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:11:52 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:11:52 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:52 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:52 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:52 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:11:52 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:11:52 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:11:56 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:11:57 xclients.go:170: [X11_EBPF] Event #1 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:57 xclients.go:170: [X11_EBPF] Event #2 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:57 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 2 total events from ringbuffer
+[INFO] 2026/06/26 14:11:57 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:11:57 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:11:57 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:57 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [2/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:11:57 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:11:57 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:11:57 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:11:57 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:11:57 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:11:57 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:11:57 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:12:01 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:12:02 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:12:02 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:12:02 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:12:02 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:12:02 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:12:02 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:12:02 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:12:06 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:12:07 xclients.go:170: [X11_EBPF] Event #1 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:07 xclients.go:170: [X11_EBPF] Event #2 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:07 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 2 total events from ringbuffer
+[INFO] 2026/06/26 14:12:07 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:12:07 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:12:07 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:07 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [2/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:07 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:12:07 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:12:08 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:12:08 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:12:08 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:12:08 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:12:08 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:12:11 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:12:13 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:12:13 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:12:13 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:12:13 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:12:13 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:12:13 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:12:13 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:12:16 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:12:17 xclients.go:170: [X11_EBPF] Event #1 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:17 xclients.go:170: [X11_EBPF] Event #2 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:17 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 2 total events from ringbuffer
+[INFO] 2026/06/26 14:12:17 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:12:17 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:12:17 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:17 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [2/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:18 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:12:18 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:12:18 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:12:18 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:12:18 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:12:18 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:12:18 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:12:21 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:12:23 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:12:23 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:12:23 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:12:23 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:12:23 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 14:12:23 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:12:23 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 14:12:26 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 14:12:27 xclients.go:170: [X11_EBPF] Event #1 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:27 xclients.go:170: [X11_EBPF] Event #2 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:27 xclients.go:170: [X11_EBPF] Event #3 - PID: 26904 (python3), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:27 xclients.go:170: [X11_EBPF] Event #4 - PID: 26904 (python3), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:27 xclients.go:170: [X11_EBPF] Event #5 - PID: 26904 (python3), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:27 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 5 total events from ringbuffer
+[INFO] 2026/06/26 14:12:27 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 5 events from ringbuffer
+[INFO] 2026/06/26 14:12:27 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:12:27 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/5] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:27 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [2/5] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:27 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [3/5] PID: 26904 (python3), Socket: /tmp/.X11-unix/X0
+[WARN] 2026/06/26 14:12:27 graphical_scanner.go:169: [GRAPHICAL_SCANNER] *** NEW X11 CLIENT *** PID: 26904 (python3), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:27 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [4/5] PID: 26904 (python3), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:27 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [5/5] PID: 26904 (python3), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:28 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 14:12:28 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:12:28 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:12:28 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:12:28 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 2
+[WARN] 2026/06/26 14:12:28 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[WARN] 2026/06/26 14:12:28 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26904 (python3) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:12:28 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 2 suspicious candidates
+[INFO] 2026/06/26 14:12:28 aggregator.go:63: [SCAN] graphical found 1 new candidates: [26904]
+[INFO] 2026/06/26 14:12:31 analyzer.go:31: [Analyze] Calculating scores for 5 candidates
+[INFO] 2026/06/26 14:12:33 collector.go:21: [Collect] Update information of 5 candidates
+[INFO] 2026/06/26 14:12:33 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:12:33 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:12:33 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:12:33 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 2
+[WARN] 2026/06/26 14:12:33 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[WARN] 2026/06/26 14:12:33 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26904 (python3) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:12:33 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 2 suspicious candidates
+[INFO] 2026/06/26 14:12:36 analyzer.go:31: [Analyze] Calculating scores for 5 candidates
+[INFO] 2026/06/26 14:12:37 xclients.go:170: [X11_EBPF] Event #1 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:37 xclients.go:170: [X11_EBPF] Event #2 - PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:37 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 2 total events from ringbuffer
+[INFO] 2026/06/26 14:12:37 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 2 events from ringbuffer
+[INFO] 2026/06/26 14:12:37 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 14:12:37 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:37 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [2/2] PID: 26441 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 14:12:38 collector.go:21: [Collect] Update information of 5 candidates
+[INFO] 2026/06/26 14:12:38 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:12:38 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:12:38 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:12:38 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 2
+[WARN] 2026/06/26 14:12:38 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[WARN] 2026/06/26 14:12:38 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26904 (python3) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:12:38 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 2 suspicious candidates
+[INFO] 2026/06/26 14:12:41 analyzer.go:31: [Analyze] Calculating scores for 5 candidates
+[INFO] 2026/06/26 14:12:43 collector.go:21: [Collect] Update information of 5 candidates
+[INFO] 2026/06/26 14:12:43 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:12:44 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:12:44 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:12:44 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 2
+[WARN] 2026/06/26 14:12:44 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26441 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[WARN] 2026/06/26 14:12:44 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 26904 (python3) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 14:12:44 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 2 suspicious candidates
+[INFO] 2026/06/26 14:57:27 core.go:19: Application started
+[INFO] 2026/06/26 14:57:27 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 14:57:27 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 14:57:27 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 14:57:27 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:57:27 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 14:57:27 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 14:57:27 aggregator.go:63: [SCAN] input found 3 new candidates: [1 984 2072]
+[INFO] 2026/06/26 14:57:28 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 14:57:28 graphical_scanner.go:44: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 14:57:28 graphical_scanner.go:103: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 14:57:28 xclients.go:36: [X11_EBPF] HookX11SocketListener() - Starting X11 eBPF initialization
+[INFO] 2026/06/26 14:57:28 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 14:57:28 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 14:57:28 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 14:57:28 xclients.go:52: [X11_EBPF] eBPF objects loaded successfully
+[ERROR] 2026/06/26 14:57:28 xclients.go:65: [X11_EBPF] Failed to attach tracepoint(eBPF program type Kprobe is not a Tracepoint: invalid input)
+[ERROR] 2026/06/26 14:57:28 graphical_scanner.go:108: [GRAPHICAL_SCANNER] Failed to initialize X11 eBPF hook(attach x11 tracepoint: eBPF program type Kprobe is not a Tracepoint: invalid input)
+[WARN] 2026/06/26 14:57:28 graphical_scanner.go:90: [GRAPHICAL_SCANNER] eBPF routine stopped - cleaning up
+[INFO] 2026/06/26 15:02:51 core.go:19: Application started
+[INFO] 2026/06/26 15:02:51 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 15:02:51 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 15:02:51 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 15:02:51 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 15:02:51 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 15:02:51 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 15:02:51 aggregator.go:63: [SCAN] input found 3 new candidates: [984 2072 1]
+[INFO] 2026/06/26 15:02:51 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 15:02:51 graphical_scanner.go:44: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 15:02:51 graphical_scanner.go:103: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 15:02:51 xclients.go:45: [X11_EBPF] Initializing
+[INFO] 2026/06/26 15:02:51 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 15:02:51 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 15:02:51 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 15:02:51 graphical_scanner.go:112: [GRAPHICAL_SCANNER] X11 eBPF hook successfully initialized
+[INFO] 2026/06/26 15:02:51 graphical_scanner.go:118: [GRAPHICAL_SCANNER] Starting X11 client collection loop (polling every 10 seconds)
+[INFO] 2026/06/26 15:02:56 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 15:02:56 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 15:02:56 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 15:02:56 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 15:02:56 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 15:02:56 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 15:02:56 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 15:03:01 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 15:03:01 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 15:03:01 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 15:03:02 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 15:03:02 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 15:03:02 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 15:03:02 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 15:03:06 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 15:03:07 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 15:03:07 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 15:03:07 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 15:03:07 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 15:03:07 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 15:03:07 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 15:03:11 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 15:03:12 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 15:03:12 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 15:03:12 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 15:03:12 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 15:03:12 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 15:03:12 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 15:03:16 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 15:03:17 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 15:03:17 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 15:03:17 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 15:03:17 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 15:03:17 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 15:03:17 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 15:03:21 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 15:03:22 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 15:03:22 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 15:03:22 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 15:03:22 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 15:03:22 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 15:03:22 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 15:03:26 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 15:03:27 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 15:03:27 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 15:03:27 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 15:03:27 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 15:03:27 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 15:03:27 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 15:03:31 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 15:03:32 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 15:03:32 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 15:03:32 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 15:03:32 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 15:03:32 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 15:03:32 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:32:33 core.go:19: Application started
+[INFO] 2026/06/26 16:32:33 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 16:32:33 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 16:32:33 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 16:32:33 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 16:32:33 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 16:32:33 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:32:33 aggregator.go:63: [SCAN] input found 3 new candidates: [2072 984 1]
+[INFO] 2026/06/26 16:32:34 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:32:34 graphical_scanner.go:44: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 16:32:34 graphical_scanner.go:103: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 16:32:34 xclients.go:36: [X11_EBPF] HookX11SocketListener() - Starting X11 eBPF initialization
+[INFO] 2026/06/26 16:32:34 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:32:34 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 16:32:34 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:32:34 xclients.go:52: [X11_EBPF] eBPF objects loaded successfully
+[INFO] 2026/06/26 16:32:34 xclients.go:69: [X11_EBPF] Tracepoint attached successfully
+[INFO] 2026/06/26 16:32:34 xclients.go:86: [X11_EBPF] Ringbuffer reader created successfully
+[INFO] 2026/06/26 16:32:34 xclients.go:93: [X11_EBPF] HookX11SocketListener() completed successfully
+[INFO] 2026/06/26 16:32:34 graphical_scanner.go:112: [GRAPHICAL_SCANNER] X11 eBPF hook successfully initialized
+[INFO] 2026/06/26 16:32:34 graphical_scanner.go:118: [GRAPHICAL_SCANNER] Starting X11 client collection loop (polling every 10 seconds)
+[INFO] 2026/06/26 16:32:34 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 0 total events from ringbuffer
+[INFO] 2026/06/26 16:32:38 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 16:32:39 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:32:39 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 16:32:39 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:32:39 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:32:39 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 16:32:39 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:32:44 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 16:32:44 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 16:32:44 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:32:44 xclients.go:170: [X11_EBPF] Event #1 - PID: 32401 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 16:32:44 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:32:44 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:32:44 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 16:32:44 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:32:44 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 1 total events from ringbuffer
+[INFO] 2026/06/26 16:32:44 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 1 events from ringbuffer
+[INFO] 2026/06/26 16:32:44 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 16:32:44 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/1] PID: 32401 (sherlog), Socket: /tmp/.X11-unix/X0
+[WARN] 2026/06/26 16:32:44 graphical_scanner.go:169: [GRAPHICAL_SCANNER] *** NEW X11 CLIENT *** PID: 32401 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 16:32:49 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 16:32:49 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 16:32:49 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:32:49 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:32:49 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:32:49 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 1
+[WARN] 2026/06/26 16:32:49 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 32401 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 16:32:49 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 1 suspicious candidates
+[INFO] 2026/06/26 16:32:49 aggregator.go:63: [SCAN] graphical found 1 new candidates: [32401]
+[INFO] 2026/06/26 16:32:54 analyzer.go:31: [Analyze] Calculating scores for 4 candidates
+[INFO] 2026/06/26 16:32:54 xclients.go:170: [X11_EBPF] Event #1 - PID: 32518 (python3), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 16:32:54 collector.go:21: [Collect] Update information of 4 candidates
+[INFO] 2026/06/26 16:32:54 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 1 total events from ringbuffer
+[INFO] 2026/06/26 16:32:54 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 1 events from ringbuffer
+[INFO] 2026/06/26 16:32:54 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 16:32:54 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/1] PID: 32518 (python3), Socket: /tmp/.X11-unix/X0
+[WARN] 2026/06/26 16:32:54 graphical_scanner.go:169: [GRAPHICAL_SCANNER] *** NEW X11 CLIENT *** PID: 32518 (python3), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 16:32:54 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:32:54 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:32:54 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:32:54 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 2
+[WARN] 2026/06/26 16:32:54 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 32401 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[WARN] 2026/06/26 16:32:54 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 32518 (python3) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 16:32:54 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 2 suspicious candidates
+[INFO] 2026/06/26 16:32:54 aggregator.go:63: [SCAN] graphical found 1 new candidates: [32518]
+[INFO] 2026/06/26 16:32:59 analyzer.go:31: [Analyze] Calculating scores for 5 candidates
+[INFO] 2026/06/26 16:32:59 collector.go:21: [Collect] Update information of 5 candidates
+[INFO] 2026/06/26 16:32:59 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:32:59 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:32:59 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:32:59 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 2
+[WARN] 2026/06/26 16:32:59 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 32401 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[WARN] 2026/06/26 16:32:59 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 32518 (python3) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 16:32:59 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 2 suspicious candidates
+[INFO] 2026/06/26 16:33:04 analyzer.go:31: [Analyze] Calculating scores for 5 candidates
+[INFO] 2026/06/26 16:33:04 xclients.go:173: [X11_EBPF] ReadAvailable() completed - Read 0 total events from ringbuffer
+[INFO] 2026/06/26 16:33:04 collector.go:21: [Collect] Update information of 5 candidates
+[INFO] 2026/06/26 16:33:04 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:33:04 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:33:04 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:33:04 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 2
+[WARN] 2026/06/26 16:33:04 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 32401 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[WARN] 2026/06/26 16:33:04 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 32518 (python3) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 16:33:04 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 2 suspicious candidates
+[INFO] 2026/06/26 16:33:09 analyzer.go:31: [Analyze] Calculating scores for 5 candidates
+[INFO] 2026/06/26 16:33:09 collector.go:21: [Collect] Update information of 5 candidates
+[INFO] 2026/06/26 16:33:09 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:33:10 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:33:10 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:33:10 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 2
+[WARN] 2026/06/26 16:33:10 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 32401 (sherlog) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[WARN] 2026/06/26 16:33:10 graphical_scanner.go:75: [GRAPHICAL_SCANNER] PID: 32518 (python3) - Status: SUSPICIOUS (NOT in active windows) ⚠️
+[INFO] 2026/06/26 16:33:10 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 2 suspicious candidates
+[INFO] 2026/06/26 16:52:49 core.go:19: Application started
+[INFO] 2026/06/26 16:52:49 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 16:52:49 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 16:52:49 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 16:52:49 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:52:49 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 16:52:49 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 16:52:49 aggregator.go:63: [SCAN] input found 3 new candidates: [1 984 2072]
+[INFO] 2026/06/26 16:52:49 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:52:49 graphical_scanner.go:44: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 16:52:49 graphical_scanner.go:103: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 16:52:49 xclients.go:37: [X11_EBPF] HookX11SocketListener() - Starting X11 eBPF initialization
+[INFO] 2026/06/26 16:52:49 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:52:49 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 16:52:49 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:52:49 xclients.go:53: [X11_EBPF] eBPF objects loaded successfully
+[INFO] 2026/06/26 16:52:49 xclients.go:74: [X11_EBPF] Tracepoint attached successfully
+[INFO] 2026/06/26 16:52:49 xclients.go:84: [X11_EBPF] Ringbuffer reader created successfully
+[INFO] 2026/06/26 16:52:49 xclients.go:91: [X11_EBPF] HookX11SocketListener() completed successfully
+[INFO] 2026/06/26 16:52:49 graphical_scanner.go:112: [GRAPHICAL_SCANNER] X11 eBPF hook successfully initialized
+[INFO] 2026/06/26 16:52:49 graphical_scanner.go:118: [GRAPHICAL_SCANNER] Starting X11 client collection loop (polling every 10 seconds)
+[INFO] 2026/06/26 16:52:49 xclients.go:175: [X11_EBPF] ReadAvailable() completed - Read 0 total events from ringbuffer
+[INFO] 2026/06/26 16:52:54 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 16:52:54 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 16:52:54 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:52:54 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:52:54 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:52:54 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 16:52:54 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:52:59 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 16:52:59 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 16:52:59 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:52:59 xclients.go:172: [X11_EBPF] Event #1 - PID: 33780 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 16:52:59 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:52:59 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:52:59 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 16:52:59 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:52:59 xclients.go:175: [X11_EBPF] ReadAvailable() completed - Read 1 total events from ringbuffer
+[INFO] 2026/06/26 16:52:59 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 1 events from ringbuffer
+[INFO] 2026/06/26 16:52:59 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 16:52:59 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/1] PID: 33780 (sherlog), Socket: /tmp/.X11-unix/X0
+[WARN] 2026/06/26 16:52:59 graphical_scanner.go:169: [GRAPHICAL_SCANNER] *** NEW X11 CLIENT *** PID: 33780 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 16:54:42 core.go:19: Application started
+[INFO] 2026/06/26 16:54:42 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 16:54:42 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 16:54:42 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 16:54:42 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:54:42 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 16:54:42 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 16:54:42 aggregator.go:63: [SCAN] input found 3 new candidates: [1 984 2072]
+[INFO] 2026/06/26 16:54:42 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:54:42 graphical_scanner.go:44: [GRAPHICAL_SCANNER] Starting eBPF routine (first time)
+[INFO] 2026/06/26 16:54:42 graphical_scanner.go:103: [GRAPHICAL_SCANNER] startEbpf() - Initializing X11 eBPF hook
+[INFO] 2026/06/26 16:54:42 xclients.go:37: [X11_EBPF] HookX11SocketListener() - Starting X11 eBPF initialization
+[INFO] 2026/06/26 16:54:42 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:54:42 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 16:54:42 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:54:42 xclients.go:53: [X11_EBPF] eBPF objects loaded successfully
+[INFO] 2026/06/26 16:54:42 xclients.go:74: [X11_EBPF] Tracepoint attached successfully
+[INFO] 2026/06/26 16:54:42 xclients.go:84: [X11_EBPF] Ringbuffer reader created successfully
+[INFO] 2026/06/26 16:54:42 xclients.go:91: [X11_EBPF] HookX11SocketListener() completed successfully
+[INFO] 2026/06/26 16:54:42 graphical_scanner.go:112: [GRAPHICAL_SCANNER] X11 eBPF hook successfully initialized
+[INFO] 2026/06/26 16:54:42 graphical_scanner.go:118: [GRAPHICAL_SCANNER] Starting X11 client collection loop (polling every 10 seconds)
+[INFO] 2026/06/26 16:54:42 xclients.go:176: [X11_EBPF] ReadAvailable() completed - Read 0 total events from ringbuffer
+[INFO] 2026/06/26 16:54:47 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 16:54:47 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:54:47 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 16:54:47 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:54:47 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:54:47 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 16:54:47 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:54:52 analyzer.go:31: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 16:54:52 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 16:54:52 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 16:54:52 xclients.go:173: [X11_EBPF] Event #1 - PID: 34240 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 16:54:52 graphical_scanner.go:39: [GRAPHICAL_SCANNER] Scan() started
+[INFO] 2026/06/26 16:54:52 graphical_scanner.go:223: [GRAPHICAL_SCANNER] getActiveX11Windows() completed - Found 7 active window PIDs
+[INFO] 2026/06/26 16:54:52 graphical_scanner.go:66: [GRAPHICAL_SCANNER] ===== REGISTERED X11 CLIENTS ===== Total: 0
+[INFO] 2026/06/26 16:54:52 graphical_scanner.go:85: [GRAPHICAL_SCANNER] Scan() completed - found 0 suspicious candidates
+[INFO] 2026/06/26 16:54:52 xclients.go:176: [X11_EBPF] ReadAvailable() completed - Read 1 total events from ringbuffer
+[INFO] 2026/06/26 16:54:52 graphical_scanner.go:151: [GRAPHICAL_SCANNER] Received 1 events from ringbuffer
+[INFO] 2026/06/26 16:54:52 graphical_scanner.go:152: [GRAPHICAL_SCANNER] ===== RINGBUFFER CANDIDATES =====
+[INFO] 2026/06/26 16:54:52 graphical_scanner.go:159: [GRAPHICAL_SCANNER] [1/1] PID: 34240 (sherlog), Socket: /tmp/.X11-unix/X0
+[WARN] 2026/06/26 16:54:52 graphical_scanner.go:169: [GRAPHICAL_SCANNER] *** NEW X11 CLIENT *** PID: 34240 (sherlog), Socket: /tmp/.X11-unix/X0
+[INFO] 2026/06/26 19:16:46 core.go:19: Application started
+[INFO] 2026/06/26 19:16:46 analyzer.go:26: [Analyze] Start Routine
+[INFO] 2026/06/26 19:16:46 analyzer.go:37: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 19:16:46 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 19:16:46 aggregator.go:49: [SCAN] Search new candidates...
+[INFO] 2026/06/26 19:16:46 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 19:16:46 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 19:16:46 aggregator.go:61: [SCAN] input found 3 new candidates: [2072 984 1]
