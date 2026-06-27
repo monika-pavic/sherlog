@@ -2,6 +2,8 @@ package graphicalinput
 
 import (
 	"fmt"
+	"os"
+
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/ebpf"
 
@@ -12,23 +14,26 @@ import (
 type GraphicalScanner struct {
 	visibleX11Windows map[int]bool
 	x11Pids           map[int]bool
-	x11Hook     *ebpf.X11SocketListener
+	x11Listener           *ebpf.X11SocketListener
 }
 
 func NewGraphicalScanner() *GraphicalScanner {
-	hook, err := ebpf.HookX11SocketListener()
+	listener, err := ebpf.NewX11SocketListener()
 	if err != nil {
-		return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool), x11Hook: hook}
+		return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool)}
 	}
-	return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool), x11Hook: nil}
+	go listener.ReadRingBufferItems() // Start reading events from the eBPF ring buffer in a separate goroutine
+	return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool), x11Listener: listener}
 }
 
 func (s *GraphicalScanner) GetType() candidates.CandidateType {
 	return candidates.Graphical
 }
 
-
 func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
+	if s.x11Listener == nil {
+		return nil, fmt.Errorf("x11 socket listener is not initialized")
+	}
 
 	// Update the list of currently visible X11 windows
 	currWindowPids, err := getActiveX11Windows()
@@ -40,45 +45,48 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 		s.visibleX11Windows[pid] = true
 	}
 
-	// Get the list of PIDs of processes that have active X11 socket connections
-	pids, err := s.x11Hook.ReadAvailable(0)
-	if err != nil {
-		return nil, err
-	}
-
-	for _, client := range pids {
-		if !isValidX11Socket(client.Socket) {
-			continue
-		}
-		// Add the PID to the list of PIDs with active X11 socket connections
-		s.x11Pids[int(client.PID)] = true
-	}
-
 	var results []candidates.ICandidate
 
-	for pid := range s.x11Pids {
-		// Skip if the PID is in the list of visible X11 windows
-		// This ensures that we only create candidates for processes that are not currently visible in the X11 environment
-		if s.visibleX11Windows[pid] {
-			continue
-		}
+	// Read the eBPF Ringbuffer events from the channel
+	for {
+		select {
+		case client, ok := <-s.x11Listener.Events:
+			if !ok {
+				return nil, fmt.Errorf("x11 event channel closed")
+			}
 
-		newCandidate, err := candidates.CreateCandidate(candidates.Graphical, pid)
-		if err != nil {
-			continue
+			if !isValidX11Socket(client.Socket) {
+				continue
+			}
+
+			if s.visibleX11Windows[int(client.PID)] {
+				continue
+			}
+
+			if pidIsSherlog(int(client.PID)) {
+				continue
+			}
+			
+			newCandidate, err := candidates.CreateCandidate(candidates.Graphical, int(client.PID))
+			if err != nil {
+				continue
+			}
+			results = append(results, newCandidate)
+
+		default:
+			return results, nil
 		}
-		results = append(results, newCandidate)
 	}
-
-	return results, nil
 }
-
 
 func isValidX11Socket(socketPath string) bool {
 	// TODO: Implement if config is set to check for valid X11 socket paths
 	return true
 }
 
+func pidIsSherlog(pid int) bool {
+	return (pid == os.Getpid())
+}
 
 // Get all list of PIDs of visible X11 windows using xgbutil and ewmh
 func getActiveX11Windows() ([]int, error) {

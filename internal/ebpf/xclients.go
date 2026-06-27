@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"sync"
-	"time"
 
 	"github.com/cilium/ebpf/link"
 	"github.com/cilium/ebpf/ringbuf"
@@ -26,11 +25,14 @@ type X11SocketListener struct {
 	objects    *xclientsObjects
 	tracepoint link.Link
 	reader     *ringbuf.Reader
-	mu         sync.RWMutex
-	closeOnce  sync.Once
+	// Channel to send X11Client events to the Scan() function
+	Events chan X11Client
+
+	mu        sync.RWMutex
+	closeOnce sync.Once
 }
 
-func HookX11SocketListener() (listener *X11SocketListener, err error) {
+func NewX11SocketListener() (listener *X11SocketListener, err error) {
 
 	if err = rlimit.RemoveMemlock(); err != nil {
 		err = fmt.Errorf("remove memlock: %w", err)
@@ -71,6 +73,7 @@ func HookX11SocketListener() (listener *X11SocketListener, err error) {
 		objects:    &objs,
 		tracepoint: tracepoint,
 		reader:     reader,
+		Events:     make(chan X11Client, 1024),
 	}
 	return
 }
@@ -99,60 +102,31 @@ func (h *X11SocketListener) Close() error {
 	return closeErr
 }
 
-func (h *X11SocketListener) ReadAvailable(timeout time.Duration) ([]X11Client, error) {
-	h.mu.RLock()
-	defer h.mu.RUnlock()
-	reader := h.reader
-
-	if reader == nil {
-		return nil, fmt.Errorf("X11 ringbuf reader is closed")
-	}
-
-
-	// Set a deadline for reading from the ring buffer if a timeout is specified
-	if timeout > 0 {
-		reader.SetDeadline(time.Now().Add(timeout))
-		defer func() {
-			reader.SetDeadline(time.Time{})
-		}()
-	}
-
-	clients := make([]X11Client, 0, 32)
-	eventCount := 0
+func (h *X11SocketListener) ReadRingBufferItems() {
+	defer close(h.Events)
 
 	for {
-		record, err := reader.Read()
+		record, err := h.reader.Read()
 		if err != nil {
-			if timeout > 0 {
-				break
-			}
-			return clients, err
+			// Exit on reader closed
+			return
 		}
 
-		// Decode the raw event data into a structured format
-		// Total: 112 Byte
-		//			0       4 Byte        pid
-		//			4       108 Byte      socket
-
-		var raw rawX11ClientEvent
-		if len(record.RawSample) != 112 {
+		if len(record.RawSample) != binary.Size(rawX11ClientEvent{}) {
 			continue
 		}
 
-		// Read first 4 bytes as PID and the next 108 bytes as socket path
-		// Use binary.LittleEndian as Linux X86_64 uses little-endian byte order
+		var raw rawX11ClientEvent
+
 		raw.PID = binary.LittleEndian.Uint32(record.RawSample[:4])
 		copy(raw.Socket[:], record.RawSample[4:])
 
-		client := X11Client{
+		// Send the event to the channel
+		h.Events <- X11Client{
 			PID:    raw.PID,
 			Socket: bytesToString(raw.Socket),
 		}
-		clients = append(clients, client)
-		eventCount++
 	}
-
-	return clients, nil
 }
 
 func bytesToString(raw [108]byte) string {
@@ -163,4 +137,3 @@ func bytesToString(raw [108]byte) string {
 	result := string(raw[:])
 	return result
 }
-

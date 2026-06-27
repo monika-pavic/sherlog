@@ -1,6 +1,6 @@
 sherlog
-internal/kernel/ebpf/vmlinux.h
-internal/kernel/ebpf/*bpfel.o
-internal/kernel/ebpf/*bpfel.go
+internal/ebpf/vmlinux.h
+internal/ebpf/*bpfel.o
+internal/ebpf/*bpfel.go
 sherlog-tui
 app.log
