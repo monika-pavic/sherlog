@@ -7,8 +7,9 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/signals"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/detectionSignals"
 )
+
 func calculateScore(pc *ProcessCandidate) int {
 	score := 0
 	if hasSignal(pc.Signals, "Keylogger threat") {
@@ -36,7 +37,7 @@ func calculateScore(pc *ProcessCandidate) int {
 		score += 30
 	}
 
-	// Check Kernel Evidence 
+	// Check Kernel Evidence
 	if pc.Kernel != nil && pc.Kernel.Active {
 		score += 100
 	}
@@ -195,7 +196,7 @@ func hasSignal(signals []SignalFinding, name string) bool {
 }
 
 func mapSignals(candidate candidates.ICandidate) []SignalFinding {
-	findings := signals.ForCandidate(candidate)
+	findings := detectionSignals.ForCandidate(candidate)
 	result := make([]SignalFinding, 0, len(findings))
 	for _, finding := range findings {
 		result = append(result, SignalFinding{

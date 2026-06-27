@@ -10,7 +10,7 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/signals"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/detectionSignals"
 )
 
 type Analyzer struct {
@@ -21,7 +21,7 @@ type Analyzer struct {
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
 	score := 0
 	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %d(%s)\n", candidate.GetPID(), candidate.GetType()))
-	for _, finding := range signals.ForCandidate(candidate) {
+	for _, finding := range detectionSignals.ForCandidate(candidate) {
 		logger.AppLogger.Info(fmt.Sprintf("[Analyze] %s -> %s", finding.Name, finding.Target))
 	}
 	if check.NetworkCheck(candidate) {

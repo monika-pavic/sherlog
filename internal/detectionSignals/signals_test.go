@@ -1,4 +1,4 @@
-package signals
+package detectionSignals
 
 import (
 	"testing"
@@ -14,8 +14,8 @@ func TestForCandidateBuildsDemoLoggerSignals(t *testing.T) {
 	candidate := &candidates.InputEventCandidate{
 		PID: 42,
 		ProcessInfo: psinfo.ProcessInfo{
-			Name:   "logger-demo",
-			Cmd:    "/home/monika/sherlog/mvp/DEMO/logger-demo/main --watch",
+			Name:    "logger-demo",
+			Cmd:     "/home/monika/sherlog/mvp/DEMO/logger-demo/main --watch",
 			BinPath: "/home/monika/sherlog/mvp/DEMO/logger-demo/main",
 		},
 		NetworkInfo: network.NetworkInformation{},

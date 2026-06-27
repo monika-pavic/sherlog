@@ -5,7 +5,7 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
-	sharedsignals "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/signals"
+	shareddetectionSignals "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/detectionSignals"
 )
 
 func TestCalculateScoreCountsWriteAccessAndNetwork(t *testing.T) {
@@ -32,7 +32,7 @@ func TestLoggerDemoSignalsDetectKeysLog(t *testing.T) {
 		},
 	}
 
-	signals := sharedsignals.ForCandidate(pc)
+	signals := shareddetectionSignals.ForCandidate(pc)
 	if len(signals) == 0 {
 		t.Fatalf("expected keylogger threat signals, got none")
 	}

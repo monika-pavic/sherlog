@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"strings"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -21,7 +22,7 @@ const (
 	scoreBarSize = 12
 	typeWidth    = 9
 	riskWidth    = scoreBarSize + 7
-	refreshEvery  = 2 * time.Second
+	refreshEvery = 2 * time.Second
 )
 
 type viewMode int
@@ -154,7 +155,7 @@ func (m Model) View() string {
 
 func fetchProcessesCmd(socketPath string) tea.Cmd {
 	return func() tea.Msg {
-		conn, err := net.Dial("unix", socketPath)
+		conn, err := dialAPISocket(socketPath)
 		if err != nil {
 			return loadedMsg{err: err, status: "offline: api socket unavailable"}
 		}
@@ -186,6 +187,25 @@ func fetchProcessesCmd(socketPath string) tea.Cmd {
 			status:    fmt.Sprintf("live: %d candidate(s)", len(response.Candidates)),
 		}
 	}
+}
+
+func dialAPISocket(primaryPath string) (net.Conn, error) {
+	paths := []string{primaryPath}
+	const rootSocketPath = "/tmp/sherlog-0.sock"
+	if primaryPath != rootSocketPath {
+		paths = append(paths, rootSocketPath)
+	}
+
+	attempts := make([]string, 0, len(paths))
+	for _, path := range paths {
+		conn, err := net.Dial("unix", path)
+		if err == nil {
+			return conn, nil
+		}
+		attempts = append(attempts, fmt.Sprintf("%s (%v)", path, err))
+	}
+
+	return nil, errors.New(strings.Join(attempts, "; "))
 }
 
 func (m *Model) keepSelectedVisible() {

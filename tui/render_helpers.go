@@ -19,6 +19,8 @@ var (
 	helpStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
 )
 
+const maxPathsPerItem = 3
+
 func processRow(candidate api.ProcessCandidate, selected bool, width int) string {
 	process := candidate.Process
 	typeText := fallback(candidate.Type, "unknown")
@@ -89,10 +91,19 @@ func appendDetailItems(lines []string, items []detailItem, width int) []string {
 	for _, item := range items {
 		lines = append(lines, accessHeaderLine(item, width))
 		if strings.TrimSpace(item.info) != "" {
-			lines = append(lines, infoStyle.Render(truncate("  "+item.info, width)))
+			for _, line := range wrapWithPrefix("  ", item.info, width) {
+				lines = append(lines, infoStyle.Render(line))
+			}
 		}
-		for _, path := range item.paths {
-			lines = append(lines, truncate("  "+path, width))
+
+		pathLimit := min(maxPathsPerItem, len(item.paths))
+		for i := 0; i < pathLimit; i++ {
+			for _, line := range wrapWithPrefix("  ", item.paths[i], width) {
+				lines = append(lines, line)
+			}
+		}
+		if len(item.paths) > pathLimit {
+			lines = append(lines, infoStyle.Render(fmt.Sprintf("  ... +%d more", len(item.paths)-pathLimit)))
 		}
 		lines = append(lines, "")
 	}
@@ -203,35 +214,29 @@ func detailItems(candidate api.ProcessCandidate) []detailItem {
 }
 
 func inputDetailItems(candidate api.ProcessCandidate) []detailItem {
-	_, sockets := candidateNetwork(candidate)
-	items := make([]detailItem, 0, 5)
+	items := make([]detailItem, 0, 4)
 	if len(candidate.Signals) > 0 {
 		items = append(items, detailItem{
 			label: "Threats",
-			info:  "WARN: analyzer findings mapped from live evidence",
+			info:  "WARN: findings from live evidence",
 			paths: signalPaths(candidate.Signals),
 		})
 	}
 	items = append(items,
 		detailItem{
 			label: "Input Events",
-			info:  "WARN: live /dev/input/event access detected by scanner",
+			info:  "WARN: live /dev/input/event access",
 			paths: pathsOrNone(candidateEventFiles(candidate), "/dev/input/event*"),
 		},
 		detailItem{
 			label: "Write Access",
-			info:  "WARN: write-capable files opened by this process",
+			info:  "WARN: write-capable open files",
 			paths: pathsOrNone(openFilePaths(candidateOpenFiles(candidate)), "write-capable files"),
 		},
 		detailItem{
 			label: "Network",
-			info:  "INFO: network connections observed in evidence",
+			info:  "INFO: observed network connections",
 			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
-		},
-		detailItem{
-			label: "Sockets",
-			info:  "INFO: socket references matched to network evidence",
-			paths: pathsOrNone(socketPaths(sockets), "socket refs"),
 		},
 	)
 	return items
@@ -276,22 +281,16 @@ func kernelDetailItems(candidate api.ProcessCandidate) []detailItem {
 }
 
 func graphicalDetailItems(candidate api.ProcessCandidate) []detailItem {
-	_, sockets := candidateNetwork(candidate)
 	return []detailItem{
 		{
 			label: "Graphical Input",
-			info:  "WARN: graphical/input scanner matched this process",
+			info:  "WARN: graphical/input scanner match",
 			paths: pathsOrNone(graphicalSignalPaths(candidate.Graphical), "graphical input signals"),
 		},
 		{
 			label: "Network",
-			info:  "INFO: network connections observed in evidence",
+			info:  "INFO: observed network connections",
 			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
-		},
-		{
-			label: "Sockets",
-			info:  "INFO: socket references matched to network evidence",
-			paths: pathsOrNone(socketPaths(sockets), "socket refs"),
 		},
 	}
 }
@@ -644,6 +643,54 @@ func truncate(value string, width int) string {
 		return "."
 	}
 	return string(runes[:width-1]) + "."
+}
+
+func wrapText(value string, width int) []string {
+	if width <= 0 {
+		return nil
+	}
+	if value == "" {
+		return []string{""}
+	}
+
+	wrapped := make([]string, 0)
+	for _, rawLine := range strings.Split(value, "\n") {
+		runes := []rune(rawLine)
+		if len(runes) == 0 {
+			wrapped = append(wrapped, "")
+			continue
+		}
+		for len(runes) > width {
+			wrapped = append(wrapped, string(runes[:width]))
+			runes = runes[width:]
+		}
+		wrapped = append(wrapped, string(runes))
+	}
+
+	return wrapped
+}
+
+func wrapWithPrefix(prefix string, value string, width int) []string {
+	prefixWidth := len([]rune(prefix))
+	if width <= prefixWidth {
+		return []string{truncate(prefix+value, width)}
+	}
+
+	wrapped := wrapText(value, width-prefixWidth)
+	if len(wrapped) == 0 {
+		return []string{prefix}
+	}
+
+	result := make([]string, 0, len(wrapped))
+	indent := strings.Repeat(" ", prefixWidth)
+	for i, line := range wrapped {
+		if i == 0 {
+			result = append(result, prefix+line)
+			continue
+		}
+		result = append(result, indent+line)
+	}
+	return result
 }
 
 func clamp(value, minValue, maxValue int) int {

@@ -1,4 +1,4 @@
-package signals
+package detectionSignals
 
 import (
 	"fmt"
