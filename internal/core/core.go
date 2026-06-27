@@ -6,6 +6,7 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
@@ -52,5 +53,8 @@ func RunSherlog() {
 		}
 	}()
 
+
+	// Keep the main function running indefinitely
+	// Keep the main function running indefinitely
 	select {}
 }

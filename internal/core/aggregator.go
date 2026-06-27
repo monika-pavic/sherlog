@@ -49,8 +49,6 @@ func (this *Aggregator) AddScanner(scannerType ScannerType) error {
 func (this *Aggregator) BigScan() {
 	logger.AppLogger.Info("[SCAN] Start Routine")
 
-	ticker := time.NewTicker(15 * time.Second)
-	defer ticker.Stop()
 	for true {
 		logger.AppLogger.Info("[SCAN] Search new candidates...\n")
 		for _, sc := range this.scannerList {

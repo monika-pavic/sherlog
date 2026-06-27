@@ -11,9 +11,12 @@ import (
 
 type KernelCandidate struct {
 	PID         int
+	ModuleName	string
+	Timestamp	uint64
 	ProcessInfo psinfo.ProcessInfo
 	NetworkInfo network.NetworkInformation
 	OpenFile    files.FileInformation
+
 }
 
 func (kc *KernelCandidate) Collect() {
