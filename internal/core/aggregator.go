@@ -10,8 +10,9 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
 	detectorbridge "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/detector_bridge"
 	graphicalinput "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/graphical_input"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/kernel"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/watson"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
 )
 
 type Aggregator struct {
@@ -39,6 +40,8 @@ func (this *Aggregator) AddScanner(scannerType ScannerType) error {
 		createdScanner = detectorbridge.NewDetectorBridgeScanner(detectorbridge.DefaultDetectorResultsPath)
 	case GraphicalType:
 		createdScanner = graphicalinput.NewGraphicalScanner()
+	case KernelType:
+		createdScanner = kernel.NewKernelScanner()
 	default:
 		return fmt.Errorf("[SCAN] no implementation for scanner type: %s", scannerType)
 	}
@@ -62,7 +65,7 @@ func (this *Aggregator) BigScan() {
 
 			newCandidates := this.checkForNewCandidates(res)
 			if len(newCandidates) > 0 {
-				logger.AppLogger.Info(fmt.Sprintf("[SCAN] %s found %d new candidates: %v", sc.GetType(), len(newCandidates), watson.Map(newCandidates, func(can candidates.ICandidate) int { return can.GetPID() })))
+				logger.AppLogger.Info(fmt.Sprintf("[SCAN] %s found %d new candidates: %v", sc.GetType(), len(newCandidates), helpers.Map(newCandidates, func(can candidates.ICandidate) int { return can.GetPID() })))
 				for _, newCan := range newCandidates {
 					newCan.Collect()
 				}
@@ -85,7 +88,7 @@ func (this *Aggregator) checkForNewCandidates(Candidates []candidates.ICandidate
 			continue
 		}
 		this.candidateMu.Lock()
-		if !watson.Contains(*this.candidateList, func(can candidates.ICandidate) bool {
+		if !helpers.Contains(*this.candidateList, func(can candidates.ICandidate) bool {
 			return can.GetPID() == r.GetPID() && can.GetType() == r.GetType()
 		}) {
 			candidatesToReturn = append(candidatesToReturn, r)

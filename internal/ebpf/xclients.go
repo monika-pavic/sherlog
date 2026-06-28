@@ -1,7 +1,6 @@
 package ebpf
 
 import (
-	"bytes"
 	"encoding/binary"
 	"fmt"
 	"sync"
@@ -9,6 +8,8 @@ import (
 	"github.com/cilium/ebpf/link"
 	"github.com/cilium/ebpf/ringbuf"
 	"github.com/cilium/ebpf/rlimit"
+
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
 )
 
 type X11Client struct {
@@ -124,16 +125,7 @@ func (h *X11SocketListener) ReadRingBufferItems() {
 		// Send the event to the channel
 		h.Events <- X11Client{
 			PID:    raw.PID,
-			Socket: bytesToString(raw.Socket),
+			Socket: helpers.BytesToString(raw.Socket[:]),
 		}
 	}
-}
-
-func bytesToString(raw [108]byte) string {
-	if idx := bytes.IndexByte(raw[:], 0); idx >= 0 {
-		result := string(raw[:idx])
-		return result
-	}
-	result := string(raw[:])
-	return result
 }

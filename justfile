@@ -8,6 +8,7 @@ run: build
 # Build the application
 build: 
   go tool bpf2go -tags linux -output-dir internal/ebpf -target amd64 -go-package=ebpf xclients internal/ebpf/xclients.bpf.c -- -I. -O2
+  go tool bpf2go -tags linux -output-dir internal/ebpf -target amd64 -go-package=ebpf kernel_keyboard_notifier internal/ebpf/kernel_keyboard_notifier.bpf.c -- -I. -O2
   go build -o sherlog cmd/sherlog/main.go
 
 update:

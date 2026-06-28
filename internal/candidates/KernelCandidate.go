@@ -65,3 +65,13 @@ func (iec *KernelCandidate) ToString() string {
 
 	return buf.String()
 }
+
+func (kc *KernelCandidate) SetKernelInformation(moduleName string, timestamp uint64, comm string) {
+	kc.ModuleName = moduleName
+	kc.Timestamp = timestamp
+	kc.ProcessInfo.Cmd = comm
+}
+
+func (kc *KernelCandidate) SetGraphicalInformation(socketPath string) {
+	// KernelCandidate does not have graphical information, so this method does nothing.
+}

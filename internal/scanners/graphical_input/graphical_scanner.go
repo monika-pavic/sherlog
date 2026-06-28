@@ -71,6 +71,8 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 			if err != nil {
 				continue
 			}
+			newCandidate.SetGraphicalInformation(client.Socket)
+
 			results = append(results, newCandidate)
 
 		default:

@@ -2,81 +2,55 @@ package kernel
 
 import (
 	"fmt"
-	"sync"
-	"time"
-
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/ebpf"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
-type InspectorAggregator struct {
-	mu            sync.RWMutex
-	candidateList *[]candidates.ICandidate
+type KernelScanner struct {
+	KernelModules           map[string]bool
+	KernelListener          *ebpf.KeyboardNotifierListener
 }
 
-func NewInspector() *InspectorAggregator {
-	return &InspectorAggregator{
-		mu:            sync.RWMutex{},
-		candidateList: &[]candidates.ICandidate{},
+func NewKernelScanner() *KernelScanner {
+	listener, err := ebpf.NewKeyBoardNotifierListener()
+	if err != nil {
+		return &KernelScanner{KernelModules: make(map[string]bool), KernelListener: nil}
 	}
+	go listener.ReadRingBufferItems() // Start reading events from the eBPF ring buffer in a separate goroutine
+	return &KernelScanner{KernelModules: make(map[string]bool), KernelListener: listener}
 }
 
-func contains(slice []candidates.ICandidate, x candidates.ICandidate) bool {
-	if x == nil {
-		return false
-	}
-	for _, v := range slice {
-		if v == nil {
-			continue
-		}
-		if v.GetPID() == x.GetPID() && v.GetType() == x.GetType() {
-			return true
-		}
-	}
-	return false
+func (s *KernelScanner) GetType() candidates.CandidateType {
+	return candidates.Kernel
 }
 
-func (this *InspectorAggregator) BigInspect() {
-	logger.AppLogger.Info("[SCAN] Start Routine")
+func (s *KernelScanner) Scan() ([]candidates.ICandidate, error) {
+	if s.KernelListener == nil {
+		return nil, fmt.Errorf("kernel listener is not initialized")
+	}
 
-	eventChannel := make(chan ebpf.NotifierResult, 100)
-	ebpf.HookKeyboardNotifier()
+	fmt.Printf("[SCAN] KernelScanner: Scanning for kernel events...\n")
 
-	ticker := time.NewTicker(17 * time.Second)
-	defer ticker.Stop()
+	var results []candidates.ICandidate
 
+	// Read the eBPF Ringbuffer events from the channel
 	for {
 		select {
-
-		case event, ok := <-eventChannel:
+		case client, ok := <-s.KernelListener.Events:
 			if !ok {
-				logger.AppLogger.Info("[INSPECTOR] Channel closed")
-				return
+				return nil, fmt.Errorf("kernel event channel closed")
 			}
 
-			candidate := &candidates.KernelCandidate{
-				PID:        int(event.Pid),
-				ModuleName: event.Module,
-				Timestamp:  event.Timestamp,
+			newCandidate, err := candidates.CreateCandidate(candidates.Kernel, int(client.PID))
+			if err != nil {
+				continue
 			}
+			// Fill KernelCandidate with all other information
+			newCandidate.SetKernelInformation(client.ModuleName, client.Timestamp, client.Comm)
+			results = append(results, newCandidate)
 
-			this.mu.Lock()
-			if !contains(*this.candidateList, candidate) {
-				logger.AppLogger.Info("[INSPECTOR] Search new candidate")
-				*this.candidateList = append(*this.candidateList, candidate)
-				this.mu.Unlock()
-				logger.AppLogger.Info(fmt.Sprintf("  Module: %s", event.Module))
-				logger.AppLogger.Info(fmt.Sprintf("  PID:    %d", event.Pid))
-				logger.AppLogger.Info(fmt.Sprintf("  Time:  %s", time.Unix(int64(event.Timestamp), 0).Format(time.RFC3339)))
-			} else {
-				this.mu.Unlock()
-			}
-
-		// Phase 2: Ticker for already loaded modules
-		case <-ticker.C:
-			logger.AppLogger.Info("[INSPECTOR] Scanning...")
-
+		default:
+			return results, nil
 		}
 	}
 }

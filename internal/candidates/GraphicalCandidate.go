@@ -17,6 +17,7 @@ type GraphicalCandidate struct {
 	ProcessInfo psinfo.ProcessInfo
 	NetworkInfo network.NetworkInformation
 	OpenFile    files.FileInformation
+	X11SocketPath string
 }
 
 func (gc *GraphicalCandidate) Collect() {
@@ -75,4 +76,12 @@ func (iec *GraphicalCandidate) ToString() string {
 	buf.WriteString(iec.OpenFile.ToString())
 
 	return buf.String()
+}
+
+func (kc *GraphicalCandidate) SetKernelInformation(moduleName string, timestamp uint64, comm string) {
+	// DO nothing, as this method is not applicable for GraphicalCandidate
+}
+
+func (kc *GraphicalCandidate) SetGraphicalInformation(socketPath string) {
+	kc.X11SocketPath = socketPath
 }
