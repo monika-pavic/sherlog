@@ -186,7 +186,7 @@ func compactKernelLines(candidate api.ProcessCandidate, width int) []string {
 
 func compactGraphicalLines(candidate api.ProcessCandidate, width int) []string {
 	lines := []string{"Graphical:"}
-	return appendCompactPaths(lines, graphicalSignalPaths(candidate.Graphical), width, 2, "graphical input")
+	return appendCompactPaths(lines, graphicalEvidencePaths(candidate.Graphical), width, 2, "graphical network and socket evidence")
 }
 
 func appendCompactPaths(lines []string, paths []string, width int, limit int, fallback string) []string {
@@ -283,14 +283,24 @@ func kernelDetailItems(candidate api.ProcessCandidate) []detailItem {
 func graphicalDetailItems(candidate api.ProcessCandidate) []detailItem {
 	return []detailItem{
 		{
-			label: "Graphical Input",
-			info:  "WARN: graphical/input scanner match",
-			paths: pathsOrNone(graphicalSignalPaths(candidate.Graphical), "graphical input signals"),
+			label: "Network",
+			info:  "INFO: observed graphical network connections",
+			paths: pathsOrNone(graphicalNetworkPaths(candidate.Graphical), "network sockets"),
 		},
 		{
-			label: "Network",
-			info:  "INFO: observed network connections",
-			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
+			label: "Socket Refs",
+			info:  "INFO: observed graphical socket references",
+			paths: pathsOrNone(graphicalSocketPaths(candidate.Graphical), "socket refs"),
+		},
+		{
+			label: "X11 Socket",
+			info:  "INFO: X11 socket path captured by the scanner",
+			paths: pathsOrNone(graphicalX11Paths(candidate.Graphical), "x11 socket path"),
+		},
+		{
+			label: "Open Files",
+			info:  "INFO: open files observed for the graphical process",
+			paths: pathsOrNone(graphicalOpenFilePaths(candidate.Graphical), "open files"),
 		},
 	}
 }
@@ -422,22 +432,64 @@ func openFilePaths(files []api.OpenFile) []string {
 	return paths
 }
 
-func graphicalSignalPaths(candidate *api.GraphicalEvidence) []string {
+func graphicalEvidencePaths(candidate *api.GraphicalEvidence) []string {
 	if candidate == nil {
 		return nil
 	}
-	if strings.TrimSpace(candidate.SuspReason) == "" &&
-		strings.TrimSpace(candidate.CmdLine) == "" &&
-		!candidate.HasInputFD {
+	if len(candidate.NetworkConnections) == 0 && len(candidate.SocketRefs) == 0 &&
+		strings.TrimSpace(candidate.X11SocketPath) == "" && len(candidate.OpenFiles) == 0 {
 		return nil
 	}
 
-	reason := fallback(candidate.SuspReason, "graphical scanner signal")
-	cmdLine := fallback(candidate.CmdLine, "no command")
-	if candidate.HasInputFD {
-		return []string{fmt.Sprintf("%s (%s, input fd)", reason, cmdLine)}
+	paths := make([]string, 0)
+	paths = append(paths, graphicalNetworkPaths(candidate)...)
+	paths = append(paths, graphicalSocketPaths(candidate)...)
+	paths = append(paths, graphicalX11Paths(candidate)...)
+	paths = append(paths, graphicalOpenFilePaths(candidate)...)
+	return paths
+}
+
+func graphicalNetworkPaths(candidate *api.GraphicalEvidence) []string {
+	if candidate == nil || len(candidate.NetworkConnections) == 0 {
+		return nil
 	}
-	return []string{fmt.Sprintf("%s (%s)", reason, cmdLine)}
+	paths := make([]string, 0, len(candidate.NetworkConnections))
+	for _, conn := range candidate.NetworkConnections {
+		paths = append(paths, fmt.Sprintf(
+			"%s %s -> %s %s inode:%d",
+			fallback(conn.Protocol, "unknown"),
+			fallback(conn.LocalAddr, "no local"),
+			fallback(conn.RemoteAddr, "no remote"),
+			fallback(conn.State, "unknown"),
+			conn.Inode,
+		))
+	}
+	return paths
+}
+
+func graphicalSocketPaths(candidate *api.GraphicalEvidence) []string {
+	if candidate == nil || len(candidate.SocketRefs) == 0 {
+		return nil
+	}
+	paths := make([]string, 0, len(candidate.SocketRefs))
+	for _, ref := range candidate.SocketRefs {
+		paths = append(paths, fmt.Sprintf("socket:[%d] pid:%d", ref.Inode, ref.PID))
+	}
+	return paths
+}
+
+func graphicalX11Paths(candidate *api.GraphicalEvidence) []string {
+	if candidate == nil || strings.TrimSpace(candidate.X11SocketPath) == "" {
+		return nil
+	}
+	return []string{candidate.X11SocketPath}
+}
+
+func graphicalOpenFilePaths(candidate *api.GraphicalEvidence) []string {
+	if candidate == nil || len(candidate.OpenFiles) == 0 {
+		return nil
+	}
+	return openFilePaths(candidate.OpenFiles)
 }
 
 func processRiskBar(score int, width int, selected bool) string {
