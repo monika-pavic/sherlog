@@ -4,21 +4,12 @@ import (
 	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
 const longInputEventThreshold = 30 * time.Minute
 
-func FirstCheck(candidate candidates.ICandidate) {
-	logger.AppLogger.Info(candidate.ToString())
-}
-
 func NetworkCheck(candidate candidates.ICandidate) bool {
 	return len(candidate.GetNetworkInformation().NetworkConnections) != 0
-}
-
-func OpenFileCheck(candidate candidates.ICandidate) bool {
-	return len(candidate.GetOpenFileInformation().OpenFiles) != 0
 }
 
 func WriteAccessCheck(candidate candidates.ICandidate) bool {

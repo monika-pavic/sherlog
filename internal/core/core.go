@@ -33,7 +33,7 @@ func RunSherlog() {
 
 	aggregator := Aggregator{candidateList: &candidates_list, candidateMu: &candidateMu}
 
-	requestedScannerTypes := []ScannerType{InputEventType, DetectorType, GraphicalType}
+	requestedScannerTypes := []ScannerType{InputEventType, GraphicalType}
 	for _, scannerType := range requestedScannerTypes {
 		if err := aggregator.AddScanner(scannerType); err != nil {
 			logger.AppLogger.Error("[CORE] Error creating and adding scanner to aggregator", err)
