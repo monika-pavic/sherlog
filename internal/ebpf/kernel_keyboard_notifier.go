@@ -9,10 +9,8 @@ import (
 	"github.com/cilium/ebpf/link"
 	"github.com/cilium/ebpf/ringbuf"
 	"github.com/cilium/ebpf/rlimit"
-
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
-
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
 type KeyboardNotifierEvent struct {
@@ -23,15 +21,15 @@ type KeyboardNotifierEvent struct {
 }
 
 type RawKeyboardNotifierEvent struct {
-	Timestamp uint64
-	PID       uint32
-	_         uint32 // Alignment
-	IP        uint64
-	Comm      [16]byte
+	Timestamp    uint64
+	PID          uint32
+	_            uint32 // Alignment
+	CallbackAddr uint64
+	Comm         [16]byte
 }
 
 type KeyboardNotifierListener struct {
-	objects *bpfObjects
+	objects *kernel_keyboard_notifierObjects
 	kprobe  link.Link
 	reader  *ringbuf.Reader
 
@@ -49,8 +47,8 @@ func NewKeyBoardNotifierListener() (*KeyboardNotifierListener, error) {
 	}
 	logger.AppLogger.Info("[SCAN] KeyboardNotifierListener: Initializing...")
 
-	objs := bpfObjects{}
-	if err := loadBpfObjects(&objs, nil); err != nil {
+	objs := kernel_keyboard_notifierObjects{}
+	if err := loadKernel_keyboard_notifierObjects(&objs, nil); err != nil {
 		logger.AppLogger.Info("[SCAN] KeyboardNotifierListener: Failed to load BPF objects...")
 		return nil, fmt.Errorf("load BPF objects: %w", err)
 	}
@@ -68,7 +66,7 @@ func NewKeyBoardNotifierListener() (*KeyboardNotifierListener, error) {
 
 	logger.AppLogger.Info("[SCAN] KeyboardNotifierListener: Kprobe attached successfully")
 	reader, err := ringbuf.NewReader(
-		objs.Notifiers,
+		objs.KeyboardNotifiers,
 	)
 	if err != nil {
 		kprobe.Close()
@@ -136,7 +134,11 @@ func (h *KeyboardNotifierListener) ReadRingBufferItems() {
 			continue
 		}
 
-		moduleName := helpers.ResolveKernelModule(raw.IP)
+		symbols, err := helpers.LoadKernelSymbols()
+		if err != nil {
+			panic(err)
+		}
+		moduleName := symbols.ResolveKernelModule(raw.CallbackAddr)
 
 		h.Events <- KeyboardNotifierEvent{
 			PID:        raw.PID,

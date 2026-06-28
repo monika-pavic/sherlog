@@ -14,11 +14,11 @@ type LoggerConfig struct {
 	TimeFormat string `json:"timeformat"` // time format string
 }
 
-func LoadLoggerConfig() *LoggerConfig {
+func LoadLoggerConfig(debugLevel string) *LoggerConfig {
 	// possible LEVELs: debug/info/warn/error
 	logDir := filepath.Join(os.TempDir(), fmt.Sprintf("sherlog-%d", os.Getuid()))
 	return &LoggerConfig{
-		Level:    "info",
+		Level:    debugLevel,
 		Output:   "both",
 		FilePath: filepath.Join(logDir, "app.log"),
 	}

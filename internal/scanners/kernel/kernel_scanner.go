@@ -50,6 +50,10 @@ func (s *KernelScanner) Scan() ([]candidates.ICandidate, error) {
 			results = append(results, newCandidate)
 
 		default:
+			// Print the canditates found so far with all the information collected
+			for _, candidate := range results {
+				fmt.Printf("[SCAN] KernelCandidate found: %s\n", candidate.ToString())
+			}
 			return results, nil
 		}
 	}

@@ -51,11 +51,7 @@ type DevInputEvidence struct {
 
 type KernelEvidence struct {
 	ModuleName    string `json:"module_name,omitempty"`
-	State         string `json:"state,omitempty"`
-	Active        bool   `json:"active"`
 	RegisterTime  int64  `json:"register_time,omitempty"`
-	Hook          string `json:"hook,omitempty"`           // Point where the module listens/hooks into the system.
-	MemoryAddress string `json:"memory_address,omitempty"` // Memory address where the module is loaded.
 }
 
 type GraphicalEvidence struct {

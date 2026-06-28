@@ -44,15 +44,20 @@ func (this *Analyzer) BigAnalyze() {
 	for true {
 		if this.candidateList != nil && len(*this.candidateList) > 0 {
 			this.candidateMu.Lock()
+			
 			logger.AppLogger.Info(fmt.Sprintf("[Analyze] Calculating scores for %d candidates", len(*this.candidateList)))
 			for _, candidate := range *this.candidateList {
 				this.analyze(candidate)
+				if candidate.GetType() == candidates.Kernel {
+					logger.AppLogger.Info(fmt.Sprintf("[Analyze] Kernel Candidate: %s", candidate.ToString()))
+				}
 			}
 			this.candidateMu.Unlock()
 		} else {
 			logger.AppLogger.Info("[Analyze] Waiting for candidates")
 		}
 		time.Sleep(5 * time.Second)
+		
 	}
 
 }

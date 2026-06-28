@@ -3,17 +3,17 @@ package core
 import (
 	"log"
 	"sync"
+	"context"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/config"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
-func RunSherlog() {
-	cfg := logger.LoadLoggerConfig()
-
-	if err := logger.Init(cfg); err != nil {
+func RunSherlog(ctx context.Context) error {
+	cfg := config.Get()
+	if err := logger.Init(cfg.Logger); err != nil {
 		log.Fatal(err)
 	}
 

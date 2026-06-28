@@ -11,7 +11,7 @@
 struct notifier_event {
     __u64 ts_ns;
     __u32 pid;
-    __u64 ip; // Instruction pointer of the function that triggered the event (The Kernel Module)
+    __u64 callback_addr; // Address of notifier_block->notifier_call to identify the kernel module
     char comm[TASK_COMM_LEN];
 };
 
@@ -25,6 +25,8 @@ SEC("kprobe/register_keyboard_notifier")
 int BPF_KPROBE(register_keyboard_notifier)
 {
     struct notifier_event *event;
+    struct notifier_block *nb;
+    void *callback;
 
     event = bpf_ringbuf_reserve(
         &keyboard_notifiers,
@@ -43,7 +45,8 @@ int BPF_KPROBE(register_keyboard_notifier)
         sizeof(event->comm)
     );
 
-    event->ip = PT_REGS_IP(ctx);
+    nb = (struct notifier_block *)PT_REGS_PARM1(ctx);
+    event->callback_addr = (__u64)BPF_CORE_READ(nb, notifier_call);
 
     bpf_ringbuf_submit(event, 0);
 

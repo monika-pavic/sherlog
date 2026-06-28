@@ -38,7 +38,7 @@ func calculateScore(pc *ProcessCandidate) int {
 	}
 
 	// Check Kernel Evidence
-	if pc.Kernel != nil && pc.Kernel.Active {
+	if pc.Kernel != nil {
 		score += 100
 	}
 
@@ -143,7 +143,8 @@ func MapCandidate(candidate candidates.ICandidate) ProcessCandidate {
 		}
 	case candidates.Kernel:
 		pc.Kernel = &KernelEvidence{
-			Active: true,
+			ModuleName: "test",
+			RegisterTime: 0,
 		}
 	}
 

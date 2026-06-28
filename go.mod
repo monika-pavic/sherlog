@@ -8,6 +8,7 @@ require (
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/cilium/ebpf v0.21.0
 	github.com/shirou/gopsutil/v4 v4.26.3
+	github.com/urfave/cli/v3 v3.10.1
 )
 
 require (

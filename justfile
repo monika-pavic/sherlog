@@ -2,8 +2,11 @@ default:
   just --list
 
 # Build and run the application
-run: build
-  sudo ./sherlog
+# flag --debug-level can be set to debug/info/warn/error
+# Build and run the application
+run log_level="":
+    just build
+    sudo ./sherlog {{ if log_level != "" { "--log-level " + log_level } else { "" } }}
 
 # Build the application
 build: 
