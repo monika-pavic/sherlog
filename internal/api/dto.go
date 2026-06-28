@@ -1,8 +1,5 @@
 package api
 
-import (
-	"sync"
-)
 
 const (
 	CandidateTypeInput     = "dev/input"
@@ -55,10 +52,8 @@ type KernelEvidence struct {
 }
 
 type GraphicalEvidence struct {
-	windowPids  []int	`json:"window_pids,omitempty"`
-	x11Pids     *[]int	`json:"x11_pids,omitempty"`
-	ebpfRunning bool	`json:"ebpf_running,omitempty"`
-	ebpfMu      sync.Mutex	`json:"ebpf_mu,omitempty"`
+	X11SocketPath  string `json:"socket_path,omitempty"`
+	OpenFiles          []OpenFile          `json:"open_files,omitempty"`
 
 	NetworkConnections []NetworkConnection `json:"network_connections,omitempty"`
 	SocketRefs         []SocketRef         `json:"socket_refs,omitempty"`

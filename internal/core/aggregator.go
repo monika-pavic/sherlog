@@ -8,7 +8,6 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
-	detectorbridge "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/detector_bridge"
 	graphicalinput "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/graphical_input"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/kernel"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
@@ -25,7 +24,6 @@ type ScannerType string
 
 const (
 	InputEventType ScannerType = "devInput"
-	DetectorType   ScannerType = "detector"
 	GraphicalType  ScannerType = "graphical"
 	KernelType     ScannerType = "kernel"
 )
@@ -36,8 +34,6 @@ func (this *Aggregator) AddScanner(scannerType ScannerType) error {
 	case InputEventType:
 		sc, _ := input_events.NewInputEventScanner("/dev/input/")
 		createdScanner = sc
-	case DetectorType:
-		createdScanner = detectorbridge.NewDetectorBridgeScanner(detectorbridge.DefaultDetectorResultsPath)
 	case GraphicalType:
 		createdScanner = graphicalinput.NewGraphicalScanner()
 	case KernelType:
