@@ -28,7 +28,7 @@ install:
   sudo ./scripts/ebpf-install.sh
 
 tui:
-  go build -o sherlog-tui cmd/sherlog-tui
+  go build -o sherlog-tui cmd/sherlog-tui/main.go
   ./sherlog-tui
 
 

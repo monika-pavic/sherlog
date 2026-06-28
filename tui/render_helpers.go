@@ -358,65 +358,19 @@ func socketPaths(sockets []api.SocketRef) []string {
 }
 
 func kernelModulePaths(candidate *api.KernelEvidence) []string {
-	if candidate == nil {
-		return nil
-	}
-
-	active := "no"
-	if candidate.Active {
-		active = "yes"
-	}
-
-	paths := []string{
-		"name: " + fallback(candidate.ModuleName, "unknown"),
-		"state: " + fallback(candidate.State, "unknown"),
-		"active: " + active,
-	}
-	if candidate.RegisterTime != 0 {
-		paths = append(paths, fmt.Sprintf("registered: %d", candidate.RegisterTime))
-	}
-	return paths
+return nil
 }
 
 func kernelHookPaths(candidate *api.KernelEvidence) []string {
-	if candidate == nil || strings.TrimSpace(candidate.Hook) == "" {
-		return nil
-	}
-	return []string{candidate.Hook}
+return nil
 }
 
 func kernelMemoryPaths(candidate *api.KernelEvidence) []string {
-	if candidate == nil || strings.TrimSpace(candidate.MemoryAddress) == "" {
-		return nil
-	}
-	return []string{candidate.MemoryAddress}
+	return nil
 }
 
 func compactKernelPaths(candidate *api.KernelEvidence) []string {
-	if candidate == nil {
-		return nil
-	}
-	if strings.TrimSpace(candidate.ModuleName) == "" &&
-		strings.TrimSpace(candidate.Hook) == "" &&
-		strings.TrimSpace(candidate.MemoryAddress) == "" {
-		return nil
-	}
-
-	active := "inactive"
-	if candidate.Active {
-		active = "active"
-	}
-
-	paths := []string{
-		fmt.Sprintf("module: %s (%s)", fallback(candidate.ModuleName, "unknown"), active),
-	}
-	if strings.TrimSpace(candidate.Hook) != "" {
-		paths = append(paths, "hook: "+candidate.Hook)
-	}
-	if strings.TrimSpace(candidate.MemoryAddress) != "" {
-		paths = append(paths, "memory: "+candidate.MemoryAddress)
-	}
-	return paths
+	return nil
 }
 
 func openFilePaths(files []api.OpenFile) []string {
