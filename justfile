@@ -33,5 +33,5 @@ tui:
 
 
 logger-demo:
-  go build -o logger mvp/logger-demo/main.go mvp/logger-demo/mapCodes.go
+  go build -o logger mvp/DEMO/logger-demo/main.go mvp/DEMO/logger-demo/mapCodes.go
   sudo ./logger
