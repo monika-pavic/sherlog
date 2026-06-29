@@ -324,10 +324,11 @@ func networkPaths(candidate api.ProcessCandidate) []string {
 	paths := make([]string, 0, len(connections))
 	for _, conn := range connections {
 		paths = append(paths, fmt.Sprintf(
-			"%s %s -> %s %s inode:%d",
+			"%s %s -> %s %s %s inode:%d",
 			fallback(conn.Protocol, "unknown"),
 			fallback(conn.LocalAddr, "no local"),
 			fallback(conn.RemoteAddr, "no remote"),
+			fallback(conn.RemoteDNS, "unknown"),
 			fallback(conn.State, "unknown"),
 			conn.Inode,
 		))
@@ -358,11 +359,11 @@ func socketPaths(sockets []api.SocketRef) []string {
 }
 
 func kernelModulePaths(candidate *api.KernelEvidence) []string {
-return nil
+	return nil
 }
 
 func kernelHookPaths(candidate *api.KernelEvidence) []string {
-return nil
+	return nil
 }
 
 func kernelMemoryPaths(candidate *api.KernelEvidence) []string {
@@ -410,10 +411,11 @@ func graphicalNetworkPaths(candidate *api.GraphicalEvidence) []string {
 	paths := make([]string, 0, len(candidate.NetworkConnections))
 	for _, conn := range candidate.NetworkConnections {
 		paths = append(paths, fmt.Sprintf(
-			"%s %s -> %s %s inode:%d",
+			"%s %s -> %s %s %s inode:%d",
 			fallback(conn.Protocol, "unknown"),
 			fallback(conn.LocalAddr, "no local"),
 			fallback(conn.RemoteAddr, "no remote"),
+			fallback(conn.RemoteDNS, "unknown"),
 			fallback(conn.State, "unknown"),
 			conn.Inode,
 		))

@@ -71,6 +71,7 @@ func MapNetworkInformation(info network.NetworkInformation) ([]NetworkConnection
 			PID:        conn.PID,
 			LocalAddr:  conn.LocalAddr,
 			RemoteAddr: conn.RemoteAddr,
+			RemoteDNS:  conn.RemoteDNS,
 			Protocol:   conn.Protocol,
 			State:      conn.State,
 			Inode:      conn.Inode,
@@ -143,7 +144,7 @@ func MapCandidate(candidate candidates.ICandidate) ProcessCandidate {
 		}
 	case candidates.Kernel:
 		pc.Kernel = &KernelEvidence{
-			ModuleName: "test",
+			ModuleName:   "test",
 			RegisterTime: 0,
 		}
 	}
