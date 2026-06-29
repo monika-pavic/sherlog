@@ -231,10 +231,16 @@ func (m *Model) scrollDetail(delta int) {
 }
 
 func (m *Model) keepDetailScrollValid() {
-	contentWidth := clamp(m.width, minWidth, targetWidth) - 4
+	contentWidth := max(0, max(1, m.width)-4)
 	contentHeight := max(0, m.height-8)
 	maxScroll := maxDetailScroll(len(m.detailLines(contentWidth)), contentHeight)
 	m.detailScroll = clamp(m.detailScroll, 0, maxScroll)
+}
+
+func (m Model) detailLines(width int) []string {
+	candidate := m.selectedCandidate()
+	lines := []string{}
+	return appendDetailItems(lines, detailItems(candidate), width)
 }
 
 func (m Model) visibleDataRows() int {

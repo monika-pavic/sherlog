@@ -92,14 +92,14 @@ func appendDetailItems(lines []string, items []detailItem, width int) []string {
 	for _, item := range items {
 		lines = append(lines, accessHeaderLine(item, width))
 		if strings.TrimSpace(item.info) != "" {
-			for _, line := range wrapWithPrefix("  ", item.info, width) {
+			for _, line := range formatTextWithLabelInFront("  ", item.info, width) {
 				lines = append(lines, infoStyle.Render(line))
 			}
 		}
 
 		pathLimit := min(maxPathsPerItem, len(item.paths))
 		for i := 0; i < pathLimit; i++ {
-			for _, line := range wrapWithPrefix("  ", item.paths[i], width) {
+			for _, line := range formatTextWithLabelInFront("  ", item.paths[i], width) {
 				lines = append(lines, line)
 			}
 		}
@@ -691,7 +691,7 @@ func wrapText(value string, width int) []string {
 	return wrapped
 }
 
-func wrapWithPrefix(prefix string, value string, width int) []string {
+func formatTextWithLabelInFront(prefix string, value string, width int) []string {
 	prefixWidth := len([]rune(prefix))
 	if width <= prefixWidth {
 		return []string{truncate(prefix+value, width)}

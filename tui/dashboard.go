@@ -185,23 +185,28 @@ func (m Model) renderProcessDetails(width int, height int) string {
 		leftWidth = contentWidth
 	}
 
-	leftLines := []string{
+	shortInfoLines := []string{
 		fmt.Sprintf("PID:     %d", process.PID),
 		fmt.Sprintf("Name:    %s", process.Name),
 		fmt.Sprintf("Risk:    %d%%", candidate.Score),
 	}
-	leftLines = append(leftLines, wrapWithPrefix("Binary:  ", binaryPath(process.Cmdline), leftWidth)...)
-	leftLines = append(leftLines, wrapWithPrefix("Command: ", fallback(process.Cmdline, "no data"), leftWidth)...)
-	rightLines := []string{
+	fullWidthLines := []string{}
+	fullWidthLines = append(fullWidthLines, formatTextWithLabelInFront("Binary:  ", binaryPath(process.Cmdline), contentWidth)...)
+	fullWidthLines = append(fullWidthLines, formatTextWithLabelInFront("Command: ", fallback(process.Cmdline, "no data"), contentWidth)...)
+	statusAndTypeLines := []string{
 		truncate(fmt.Sprintf("%-7s %s", "Status:", fallback(process.State, "unknown")), rightWidth),
 		truncate(fmt.Sprintf("%-7s %s", "Type:", fallback(candidate.Type, "unknown")), rightWidth),
 	}
 
-	lines := leftLines
+	lines := append([]string{}, shortInfoLines...)
 	if contentWidth >= 52 {
-		combined := joinColumns(strings.Join(leftLines, "\n"), strings.Join(rightLines, "\n"), gap)
+		for i := range shortInfoLines {
+			shortInfoLines[i] = padANSI(shortInfoLines[i], leftWidth)
+		}
+		combined := joinColumns(strings.Join(shortInfoLines, "\n"), strings.Join(statusAndTypeLines, "\n"), gap)
 		lines = strings.Split(combined, "\n")
 	}
+	lines = append(lines, fullWidthLines...)
 	lines = append(lines, "")
 	lines = append(lines, compactEvidenceLines(candidate, contentWidth)...)
 
@@ -225,10 +230,4 @@ func (m Model) processPositionTitle() string {
 		return "0 of 0"
 	}
 	return fmt.Sprintf("%d of %d", m.selected+1, total)
-}
-
-func (m Model) detailLines(width int) []string {
-	candidate := m.selectedCandidate()
-	lines := []string{}
-	return appendDetailItems(lines, detailItems(candidate), width)
 }
