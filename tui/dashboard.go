@@ -189,12 +189,12 @@ func (m Model) renderProcessDetails(width int, height int) string {
 		fmt.Sprintf("PID:     %d", process.PID),
 		fmt.Sprintf("Name:    %s", process.Name),
 		fmt.Sprintf("Risk:    %d%%", candidate.Score),
-		fmt.Sprintf("Binary:  %s", binaryPath(process.Cmdline)),
 	}
+	leftLines = append(leftLines, wrapWithPrefix("Binary:  ", binaryPath(process.Cmdline), leftWidth)...)
 	leftLines = append(leftLines, wrapWithPrefix("Command: ", fallback(process.Cmdline, "no data"), leftWidth)...)
 	rightLines := []string{
-		fmt.Sprintf("%-7s %s", "Status:", fallback(process.State, "unknown")),
-		fmt.Sprintf("%-7s %s", "Type:", fallback(candidate.Type, "unknown")),
+		truncate(fmt.Sprintf("%-7s %s", "Status:", fallback(process.State, "unknown")), rightWidth),
+		truncate(fmt.Sprintf("%-7s %s", "Type:", fallback(candidate.Type, "unknown")), rightWidth),
 	}
 
 	lines := leftLines

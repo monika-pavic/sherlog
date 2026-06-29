@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
 
@@ -66,12 +67,12 @@ func detailTwoColumnLine(left string, right string, width int) string {
 		return ""
 	}
 	gap := 2
-	if len([]rune(left))+gap+len([]rune(right)) > width {
+	if lipgloss.Width(left)+gap+lipgloss.Width(right) > width {
 		columnWidth := max(1, (width-gap)/2)
 		left = truncate(left, columnWidth)
 		right = truncate(right, max(1, width-columnWidth-gap))
 	}
-	spaces := max(1, width-len([]rune(left))-len([]rune(right)))
+	spaces := max(1, width-lipgloss.Width(left)-lipgloss.Width(right))
 	return truncate(left+strings.Repeat(" ", spaces)+right, width)
 }
 
@@ -358,11 +359,11 @@ func socketPaths(sockets []api.SocketRef) []string {
 }
 
 func kernelModulePaths(candidate *api.KernelEvidence) []string {
-return nil
+	return nil
 }
 
 func kernelHookPaths(candidate *api.KernelEvidence) []string {
-return nil
+	return nil
 }
 
 func kernelMemoryPaths(candidate *api.KernelEvidence) []string {
@@ -475,6 +476,7 @@ func overflowLines(lines []string, scroll int, height int, width int) []string {
 	if height <= 0 {
 		return nil
 	}
+	lines = fitLines(lines, width)
 	if len(lines) <= height && scroll <= 0 {
 		return lines
 	}
@@ -566,7 +568,7 @@ func boxBottom(width int) string {
 }
 
 func boxLine(line string, width int) string {
-	return borderStyle.Render("| ") + padANSI(line, width) + borderStyle.Render(" |")
+	return borderStyle.Render("| ") + padANSI(fitLine(line, width), width) + borderStyle.Render(" |")
 }
 
 func joinColumns(left string, right string, gap int) string {
@@ -623,10 +625,11 @@ func isOnlyNoAccessPath(paths []string) bool {
 
 func padRight(value string, width int) string {
 	value = truncate(value, width)
-	return value + strings.Repeat(" ", max(0, width-len([]rune(value))))
+	return value + strings.Repeat(" ", max(0, width-lipgloss.Width(value)))
 }
 
 func padANSI(value string, width int) string {
+	value = fitLine(value, width)
 	return value + strings.Repeat(" ", max(0, width-lipgloss.Width(value)))
 }
 
@@ -641,14 +644,26 @@ func truncate(value string, width int) string {
 	if width <= 0 {
 		return ""
 	}
-	runes := []rune(value)
-	if len(runes) <= width {
+	if lipgloss.Width(value) <= width {
 		return value
 	}
-	if width == 1 {
-		return "."
+	tail := strings.Repeat(".", min(3, width))
+	return ansi.Truncate(value, width, tail)
+}
+
+func fitLines(lines []string, width int) []string {
+	fit := make([]string, len(lines))
+	for i, line := range lines {
+		fit[i] = fitLine(line, width)
 	}
-	return string(runes[:width-1]) + "."
+	return fit
+}
+
+func fitLine(line string, width int) string {
+	if width <= 0 {
+		return ""
+	}
+	return truncate(line, width)
 }
 
 func wrapText(value string, width int) []string {
