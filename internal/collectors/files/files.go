@@ -8,19 +8,28 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
+
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
 )
 
 type FileInformation struct {
 	OpenFiles []OpenFile
+
+	clock func() time.Time
 }
 
 type OpenFile struct {
-	Path  string
-	Inode uint64
+	Path   string
+	Inode  uint64
 	Access string
+	life   LifeTime
 }
 
-
+type LifeTime struct {
+	OpenedAt   time.Time
+	ClosedAt   time.Time
+}
 
 func (fi *FileInformation) ToString() string {
 	var buf strings.Builder
@@ -31,11 +40,28 @@ func (fi *FileInformation) ToString() string {
 	if len(fi.OpenFiles) == 0 {
 		buf.WriteString("  (none)\n")
 	} else {
-		buf.WriteString(fmt.Sprintf("  %-15s %s\n", "Inode", "Path"))
-		buf.WriteString("  " + strings.Repeat("-", 100) + "\n")
+		buf.WriteString(fmt.Sprintf("  %-15s %-10s %s\n", "Inode", "Access", "Path"))
+		buf.WriteString("  " + strings.Repeat("-", 120) + "\n")
 
 		for _, file := range fi.OpenFiles {
-			buf.WriteString(fmt.Sprintf("  %-15d %s\n", file.Inode, file.Path))
+			buf.WriteString(fmt.Sprintf("  %-15d %-10s %s\n", file.Inode, file.Access, file.Path))
+		}
+	}
+
+	buf.WriteString("\nLifetimes:\n")
+	if len(fi.OpenFiles) == 0 {
+		buf.WriteString("  (none)\n")
+	} else {
+		for path, lt := range helpers.Map(fi.OpenFiles, func(of OpenFile) LifeTime { return of.life }) {
+			buf.WriteString(fmt.Sprintf("  %s:\n", path))
+			buf.WriteString(fmt.Sprintf("    Opened At:    %s\n", lt.OpenedAt.Format(time.RFC3339)))
+			if lt.ClosedAt != nil {
+				buf.WriteString(fmt.Sprintf("    Closed At:    %s\n", lt.ClosedAt.Format(time.RFC3339)))
+			} else {
+				buf.WriteString("    Closed At:    (still open)\n")
+			}
+			buf.WriteString(fmt.Sprintf("    Last Seen At: %s\n", lt.LastSeenAt.Format(time.RFC3339)))
+			buf.WriteString(fmt.Sprintf("    Active:       %v\n", lt.Active))
 		}
 	}
 
@@ -50,11 +76,74 @@ func GetOpenFileInformation(pid int) (FileInformation, error) {
 		return FileInformation{}, err
 	}
 
-	return FileInformation{
+	fileInfo := FileInformation{
 		OpenFiles: openfiles,
-	}, nil
+	}
+	fileInfo.clock = time.Now
 
+	fileInfo.updateLifetime()
+
+	return fileInfo, nil
 }
+
+func (fi *FileInformation) updateLifetime() []OpenFile {
+	now := fi.clock()
+	if fi.OpenFiles == nil {
+		fi.OpenFiles = make(map[string]LifeTime)
+	}
+
+	activeKeys := make(map[string]struct{}, len(fi.OpenFiles))
+
+	for i := range fi.OpenFiles {
+		current := &fi.OpenFiles[i]
+		key := current.Path
+		activeKeys[key] = struct{}{}
+
+		prior, ok := helpers.Map(fi.OpenFiles, func(of )  {}
+		if !ok || prior.ClosedAt != nil || !prior.Active {
+			prior.OpenedAt = now
+			prior.ClosedAt = nil
+		}
+
+		prior.LastSeenAt = now
+		prior.Active = true
+		fi.lifetimes[key] = prior
+	}
+
+	for key, prior := range fi.lifetimes {
+		if _, ok := activeKeys[key]; ok {
+			continue
+		}
+		if !prior.Active {
+			continue
+		}
+
+		closedAt := now
+		prior.Active = false
+		prior.ClosedAt = &closedAt
+		prior.LastSeenAt = now
+		fi.lifetimes[key] = prior
+	}
+
+	return fi.OpenFiles
+}
+
+// func (fi *FileInformation) earliestOpenedAt(observed []OpenFile) time.Time {
+// 	var earliest time.Time
+// 	for _, lifetime := range observed {
+// 		if lifetime == nil {
+// 			continue
+// 		}
+// 		for _, file := range observed {
+// 			key := lifetimeKey(file.Path)
+// 			state, ok := fi.lifetimes[key]
+// 			if ok && (earliest.IsZero() || state.OpenedAt.Before(earliest)) {
+// 				earliest = state.OpenedAt
+// 			}
+// 		}
+// 	}
+// 	return earliest
+// }
 
 func getOpenFilesWrite(pid int) ([]OpenFile, error) {
 	var result []OpenFile
@@ -127,7 +216,7 @@ func readFlags(path string) (int, error) {
 
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
-		line := scanner.Text()
+		line := strings.TrimSpace(scanner.Text())
 
 		if strings.HasPrefix(line, "flags:") {
 			parts := strings.Fields(line)

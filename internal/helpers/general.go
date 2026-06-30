@@ -6,6 +6,15 @@ import (
 	"strconv"
 )
 
+func Find[T any](slice []T, fn func(T) bool) *T {
+	for _, v := range slice {
+		if fn(v) {
+			return &v
+		}
+	}
+	return nil
+}
+
 func Map[T any, U any](slice []T, fn func(T) U) []U {
 	result := make([]U, len(slice))
 	for i, v := range slice {

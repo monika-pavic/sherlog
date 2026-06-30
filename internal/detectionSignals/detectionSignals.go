@@ -3,10 +3,8 @@ package detectionSignals
 import (
 	"fmt"
 	"strings"
-	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
 )
@@ -44,15 +42,6 @@ func ForCandidate(candidate candidates.ICandidate) []Finding {
 			Severity: "warn",
 			Target:   "filesystem",
 			Evidence: writeFiles,
-		})
-	}
-
-	if check.LongTimeInputEventCheck(candidate) {
-		findings = append(findings, Finding{
-			Name:     "Long-lived input access",
-			Severity: "warn",
-			Target:   "/dev/input/event*",
-			Evidence: []string{openedAtEvidence(candidate)},
 		})
 	}
 
@@ -112,14 +101,6 @@ func writeAccessEvidence(openFiles []files.OpenFile) []string {
 		}
 	}
 	return paths
-}
-
-func openedAtEvidence(candidate candidates.ICandidate) string {
-	inputCandidate, ok := candidate.(*candidates.InputEventCandidate)
-	if !ok || inputCandidate.OpenedAt.IsZero() {
-		return "opened-at not available"
-	}
-	return fmt.Sprintf("opened at %s (age: %s)", inputCandidate.OpenedAt.Format(time.RFC3339), time.Since(inputCandidate.OpenedAt).Round(time.Second))
 }
 
 func keyloggerEvidence(name, cmdline, binPath string, writeFiles []string) []string {

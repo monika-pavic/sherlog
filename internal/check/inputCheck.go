@@ -22,14 +22,5 @@ func WriteAccessCheck(candidate candidates.ICandidate) bool {
 }
 
 func LongTimeInputEventCheck(candidate candidates.ICandidate) bool {
-	inputCandidate, ok := candidate.(*candidates.InputEventCandidate)
-	if !ok {
-		return false
-	}
-
-	if inputCandidate.OpenedAt.IsZero() {
-		return false
-	}
-
-	return time.Since(inputCandidate.OpenedAt) > longInputEventThreshold
+	return false
 }
