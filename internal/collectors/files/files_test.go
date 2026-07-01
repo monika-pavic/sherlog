@@ -109,43 +109,44 @@ func Test_readFlags_fileNotFound(t *testing.T) {
 	}
 }
 
-func Test_updateLifetimeTracksOpenAndClosedFiles(t *testing.T) {
+func Test_updateLifetimeTracksOpenCloseAndReopen(t *testing.T) {
 	now := time.Unix(1700000000, 0)
+	later := now.Add(10 * time.Minute)
+
 	fi := FileInformation{
-		OpenFiles: []OpenFile{{
-			Path:   "/tmp/example",
-			Inode:  1,
-			Access: "write",
-		}},
-		clock: func() time.Time { return now },
-	}
-	fi.lifetimes = map[string]LifeTime{
-		"/tmp/example": {
-			ClosedAt: &[]time.Time{now.Add(-time.Minute)}[0],
-			Active:   false,
-		},
+		OpenFiles: []OpenFile{{Path: "/tmp/file1", Inode: 42}},
+		clock:     func() time.Time { return now },
 	}
 
 	fi.updateLifetime()
-
-	if len(fi.OpenFiles) != 1 {
-		t.Fatalf("expected one file entry, got %d", len(fi.OpenFiles))
+	if fi.OpenFiles[0].life.ClosedAt != nil {
+		t.Fatalf("expected newly opened file to have nil ClosedAt")
+	}
+	if fi.OpenFiles[0].life.OpenedAt != now {
+		t.Fatalf("expected opened time to be set to %v, got %v", now, fi.OpenFiles[0].life.OpenedAt)
 	}
 
-	got, ok := fi.lifetimes["/tmp/example"]
+	fi.OpenFiles = nil
+	fi.clock = func() time.Time { return later }
+	fi.updateLifetime()
+
+	state, ok := fi.state[42]
 	if !ok {
-		t.Fatal("expected lifetime state to be tracked for the file")
+		t.Fatal("expected lifetime state for inode 42")
 	}
-	if got.OpenedAt != now {
-		t.Fatalf("expected reopened at %v, got %v", now, got.OpenedAt)
+	if state.ClosedAt == nil || !state.ClosedAt.Equal(later) {
+		t.Fatalf("expected closed time to be %v, got %v", later, state.ClosedAt)
 	}
-	if got.ClosedAt != nil {
-		t.Fatalf("expected closed timestamp to be cleared, got %v", got.ClosedAt)
+
+	fi.OpenFiles = []OpenFile{{Path: "/tmp/file1", Inode: 42}}
+	fi.clock = func() time.Time { return later.Add(5 * time.Minute) }
+	fi.updateLifetime()
+
+	reopened := fi.OpenFiles[0].life
+	if reopened.ClosedAt != nil {
+		t.Fatalf("expected reopened file to have nil ClosedAt, got %v", reopened.ClosedAt)
 	}
-	if !got.Active {
-		t.Fatal("expected file to be marked active")
-	}
-	if got.LastSeenAt != now {
-		t.Fatalf("expected last seen at %v, got %v", now, got.LastSeenAt)
+	if reopened.OpenedAt != later.Add(5*time.Minute) {
+		t.Fatalf("expected reopened file to use new opened time, got %v", reopened.OpenedAt)
 	}
 }

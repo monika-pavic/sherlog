@@ -26,7 +26,7 @@ func (dc *InputEventCandidate) Collect() {
 		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting network information (%d)", dc.PID), err)
 	}
 	dc.NetworkInfo = networkInfo
-	openfile, err := files.GetOpenFileInformation(dc.PID)
+	openfile, err := files.GetUpdatedOpenFileInformation(dc.PID, dc.OpenFile)
 	if err != nil {
 		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting file information (%d)", dc.PID), err)
 	}
