@@ -16,6 +16,7 @@ type inputEvent struct {
 
 const (
 	keyBackspace  = 14
+	keyTab        = 15
 	keyEnter      = 28
 	keyLeftShift  = 42
 	keyRightShift = 54
@@ -210,7 +211,7 @@ func main() {
 			if len(text) > 0 {
 				text = text[:len(text)-1]
 			}
-		case keyEnter:
+		case keyEnter, keyTab:
 			text = append(text, '\n')
 		default:
 			if value := keyToText(event.inputCode); value != "" {
