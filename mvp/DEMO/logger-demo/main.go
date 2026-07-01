@@ -208,11 +208,13 @@ func main() {
 
 		switch event.inputCode {
 		case keyBackspace, keyDelete:
-			if len(text) > 0 {
+			if len(text) > 0 && text[len(text)-1] != '\n' {
 				text = text[:len(text)-1]
 			}
 		case keyEnter, keyTab:
-			text = append(text, '\n')
+			if len(text) == 0 || text[len(text)-1] != '\n' {
+				text = append(text, '\n')
+			}
 		default:
 			if value := keyToText(event.inputCode); value != "" {
 				text = append(text, []rune(value)...)
