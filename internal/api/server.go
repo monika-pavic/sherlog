@@ -7,10 +7,11 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"sync"
 	"strings"
+	"sync"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/store"
 )
 
 type CandidateProvider func() []candidates.ICandidate
@@ -76,19 +77,31 @@ func handleConnection(conn net.Conn) { //verarbeitet die eingehende Verbindung
 	writeJSON(conn, response)
 }
 
-func handleRequest(request string) (any, error) { //Hier werden Anfragen verarbeitet  GET /processes
+func handleRequest(request string) (any, error) {
 	switch request {
 	case "GET /processes":
 		providerMu.RLock()
 		provider := candidateProvider
 		providerMu.RUnlock()
-
 		if provider == nil {
 			return ProcessesResponse{}, nil
 		}
-
 		return BuildProcessesResponseFromCandidates(provider()), nil
 	default:
+		if strings.HasPrefix(request, "POST /whitelist ") {
+			name := strings.TrimPrefix(request, "POST /whitelist ")
+			store.GlobalWhitelist.Add(name)
+			return map[string]string{"status": "ok"}, nil
+		}
+		if strings.HasPrefix(request, "DELETE /whitelist ") {
+			name := strings.TrimPrefix(request, "DELETE /whitelist ")
+			store.GlobalWhitelist.Remove(name)
+			return map[string]string{"status": "ok"}, nil
+		}
+		if request == "GET /whitelist" {
+			names := store.GlobalWhitelist.List()
+			return map[string][]string{"entries": names}, nil
+		}
 		return nil, errors.New("unknown request")
 	}
 }

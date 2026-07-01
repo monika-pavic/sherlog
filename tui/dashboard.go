@@ -5,6 +5,9 @@ import (
 	"strings"
 )
 
+var Navigationtext = "Up/Down Select  Enter/Right Access  Esc Home  l Whitelist  w Open Whitelist  q Quit"
+var WhitelistText = "Up/Down Select  l Whitelist  w Whitelist-View  Esc Home  d Remove from Whitelist  q Quit"
+
 func (m Model) renderDashboard(width int) string {
 	if len(m.candidates) == 0 {
 		return m.renderEmptyDashboard(width)
@@ -40,7 +43,7 @@ func (m Model) renderDashboard(width int) string {
 	right := m.renderAccessPanel(rightWidth, usableHeight)
 	body := joinColumns(left, right, gap)
 	status := m.statusLine(width)
-	help := helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit")
+	help := helpStyle.Render(Navigationtext)
 	return body + "\n" + status + "\n" + help
 }
 
@@ -53,7 +56,7 @@ func (m Model) renderFocusedDashboard(width int, usableHeight int) string {
 		truncate(processRow(candidate, true, width), width),
 		m.renderProcessDetails(width, detailHeight),
 		truncate(scoreWarningBanner(candidate.Score, width), width),
-		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
+		helpStyle.Render(Navigationtext),
 	}
 	return strings.Join(parts, "\n")
 }
@@ -77,7 +80,7 @@ func (m Model) renderEmptyDashboard(width int) string {
 		truncate(infoStyle.Render("No candidates yet"), width),
 		truncate(infoStyle.Render("Waiting for sherlog-core data over the unix socket"), width),
 		m.statusLine(width),
-		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
+		helpStyle.Render(Navigationtext),
 	}
 	return strings.Join(lines, "\n")
 }
@@ -90,7 +93,7 @@ func (m Model) renderNarrowDashboard(width int, usableHeight int) string {
 		m.renderProcessList(width, processHeight),
 		m.renderProcessDetails(width, detailHeight),
 		m.renderAccessPanel(width, accessHeight),
-		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
+		helpStyle.Render(Navigationtext),
 	}
 	return strings.Join(parts, "\n")
 }
@@ -103,7 +106,7 @@ func (m Model) renderDetailView(width int) string {
 	return strings.Join([]string{
 		m.renderDetailBox(width, m.height-2, lines),
 		m.statusLine(width),
-		helpStyle.Render("Up/Down Scroll  Delete/Left Back  Esc Home  q Quit"),
+		helpStyle.Render(Navigationtext),
 	}, "\n")
 }
 
@@ -230,4 +233,21 @@ func (m Model) processPositionTitle() string {
 		return "0 of 0"
 	}
 	return fmt.Sprintf("%d of %d", m.selected+1, total)
+}
+
+func (m Model) renderWhitelistView(width int) string {
+	lines := []string{}
+	if len(m.whitelistEntries) == 0 {
+		lines = append(lines, "No entries in whitelist")
+	} else {
+		for i, name := range m.whitelistEntries {
+			if i == m.whitelistSelected {
+				lines = append(lines, "> "+name)
+			} else {
+				lines = append(lines, "  "+name)
+			}
+		}
+	}
+	help := helpStyle.Render(Navigationtext)
+	return renderBox("Whitelist", width, m.height-2, lines) + "\n" + m.statusLine(width) + "\n" + help
 }
