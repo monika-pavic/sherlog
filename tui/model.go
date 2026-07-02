@@ -100,7 +100,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				filtered = append(filtered, c)
 			}
 		}
-		m.candidates = filtered
+		m.candidates = sortedCandidatesByRisk(filtered)
 		m.connected = msg.connected
 		m.status = msg.status
 		m.keepSelectedVisible()
