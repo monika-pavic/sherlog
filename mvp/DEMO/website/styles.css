@@ -148,3 +148,7 @@ button:active {
 [hidden] {
   display: none !important;
 }
+
+p {
+  color:var(--color-warn)
+}

@@ -1,6 +1,5 @@
 package api
 
-
 const (
 	CandidateTypeInput     = "dev/input"
 	CandidateTypeKernel    = "kernel"
@@ -47,13 +46,13 @@ type DevInputEvidence struct {
 }
 
 type KernelEvidence struct {
-	ModuleName    string `json:"module_name,omitempty"`
-	RegisterTime  int64  `json:"register_time,omitempty"`
+	ModuleName   string `json:"module_name,omitempty"`
+	RegisterTime int64  `json:"register_time,omitempty"`
 }
 
 type GraphicalEvidence struct {
-	X11SocketPath  string `json:"socket_path,omitempty"`
-	OpenFiles          []OpenFile          `json:"open_files,omitempty"`
+	X11SocketPath string     `json:"socket_path,omitempty"`
+	OpenFiles     []OpenFile `json:"open_files,omitempty"`
 
 	NetworkConnections []NetworkConnection `json:"network_connections,omitempty"`
 	SocketRefs         []SocketRef         `json:"socket_refs,omitempty"`
@@ -69,6 +68,7 @@ type NetworkConnection struct {
 
 	LocalAddr  string `json:"local_addr"`
 	RemoteAddr string `json:"remote_addr"`
+	RemoteDNS  string `json:"remote_DNS"`
 	Protocol   string `json:"protocol"`
 	State      string `json:"state"`
 	Inode      uint64 `json:"inode"`

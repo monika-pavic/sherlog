@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-DEMO_BINARY="$SCRIPT_DIR/../mvp/DEMO/logger-demo/main"
+DEMO_BINARY="$SCRIPT_DIR/../logger"
 
 USER_NAME="${SUDO_USER:-$USER}"
 
