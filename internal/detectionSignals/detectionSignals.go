@@ -90,10 +90,11 @@ func networkEvidence(connections []network.NetworkConnection) []string {
 	paths := make([]string, 0, len(connections))
 	for _, conn := range connections {
 		paths = append(paths, fmt.Sprintf(
-			"%s %s -> %s %s inode:%d",
+			"%s %s -> %s %s %s inode:%d",
 			fallback(conn.Protocol, "unknown"),
 			fallback(conn.LocalAddr, "no local"),
 			fallback(conn.RemoteAddr, "no remote"),
+			fallback(conn.RemoteDNS, "unknown"),
 			fallback(conn.State, "unknown"),
 			conn.Inode,
 		))

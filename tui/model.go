@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"slices"
 	"strings"
 	"time"
 
@@ -95,7 +96,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.status = msg.status + ": " + msg.err.Error()
 			return m, tea.Tick(refreshEvery, func(time.Time) tea.Msg { return refreshMsg{} })
 		}
-		m.candidates = msg.response.Candidates
+		m.candidates = sortedCandidatesByRisk(msg.response.Candidates)
 		m.connected = msg.connected
 		m.status = msg.status
 		m.keepSelectedVisible()
@@ -230,10 +231,16 @@ func (m *Model) scrollDetail(delta int) {
 }
 
 func (m *Model) keepDetailScrollValid() {
-	contentWidth := clamp(m.width, minWidth, targetWidth) - 4
+	contentWidth := max(0, max(1, m.width)-4)
 	contentHeight := max(0, m.height-8)
 	maxScroll := maxDetailScroll(len(m.detailLines(contentWidth)), contentHeight)
 	m.detailScroll = clamp(m.detailScroll, 0, maxScroll)
+}
+
+func (m Model) detailLines(width int) []string {
+	candidate := m.selectedCandidate()
+	lines := []string{}
+	return appendDetailItems(lines, detailItems(candidate), width)
 }
 
 func (m Model) visibleDataRows() int {
@@ -259,4 +266,15 @@ func (m Model) selectedCandidate() api.ProcessCandidate {
 		return m.candidates[0]
 	}
 	return m.candidates[m.selected]
+}
+
+func sortedCandidatesByRisk(candidates []api.ProcessCandidate) []api.ProcessCandidate {
+	sorted := append([]api.ProcessCandidate(nil), candidates...)
+	slices.SortStableFunc(sorted, func(a, b api.ProcessCandidate) int {
+		if a.Score != b.Score {
+			return b.Score - a.Score
+		}
+		return a.Process.PID - b.Process.PID
+	})
+	return sorted
 }

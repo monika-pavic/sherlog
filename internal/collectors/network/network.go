@@ -22,10 +22,10 @@ type SocketRef struct {
 }
 
 type NetworkConnection struct {
-	PID int
-
+	PID        int
 	LocalAddr  string
 	RemoteAddr string
+	RemoteDNS  string // resolve RemoteAdress (IP) into DNS
 	Protocol   string
 	State      string
 	Inode      uint64
@@ -201,6 +201,7 @@ func resolveConnection(tablePath string, protocol string, inode uint64) (*Networ
 		conn := NetworkConnection{
 			LocalAddr:  localAddr,
 			RemoteAddr: remoteAddr,
+			RemoteDNS:  resolveDNS(remoteAddr),
 			Protocol:   protocol,
 			State:      state,
 			Inode:      inode,
@@ -330,4 +331,21 @@ func decodeTCPState(state string) string {
 	}
 
 	return "UNKNOWN"
+}
+
+func resolveDNS(addr string) string {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return ""
+	}
+
+	host = strings.Trim(host, "[]")
+
+	names, err := net.LookupAddr(host)
+	if err != nil || len(names) == 0 {
+		return ""
+	}
+	fmt.Println(strings.TrimSuffix(names[0], "."))
+	return strings.TrimSuffix(names[0], ".")
+
 }
