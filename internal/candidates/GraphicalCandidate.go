@@ -12,12 +12,13 @@ import (
 )
 
 type GraphicalCandidate struct {
-	mu          sync.Mutex
-	PID         int
-	ProcessInfo psinfo.ProcessInfo
-	NetworkInfo network.NetworkInformation
-	OpenFile    files.FileInformation
-	X11SocketPath string
+	mu              sync.Mutex
+	PID             int
+	ProcessInfo     psinfo.ProcessInfo
+	NetworkInfo     network.NetworkInformation
+	OpenFile        files.FileInformation
+	X11SocketPath   string
+	Notified 		bool
 }
 
 func (gc *GraphicalCandidate) Collect() {
@@ -55,6 +56,10 @@ func (kc *GraphicalCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
 }
 
+func (kc *GraphicalCandidate) HasBeenNotified() bool{
+	return kc.Notified
+}
+
 func (iec *GraphicalCandidate) ToString() string {
 	if iec == nil {
 		return "<nil>"
@@ -84,4 +89,8 @@ func (kc *GraphicalCandidate) SetKernelInformation(moduleName string, timestamp 
 
 func (kc *GraphicalCandidate) SetGraphicalInformation(socketPath string) {
 	kc.X11SocketPath = socketPath
+}
+
+func (kc *GraphicalCandidate) SetNotified() {
+	kc.Notified = true
 }

@@ -10,13 +10,13 @@ import (
 )
 
 type KernelCandidate struct {
-	PID         int
-	ModuleName	string
-	Timestamp	uint64
-	ProcessInfo psinfo.ProcessInfo
-	NetworkInfo network.NetworkInformation
-	OpenFile    files.FileInformation
-
+	PID             int
+	ModuleName      string
+	Timestamp       uint64
+	ProcessInfo     psinfo.ProcessInfo
+	NetworkInfo     network.NetworkInformation
+	OpenFile        files.FileInformation
+	Notified bool
 }
 
 func (kc *KernelCandidate) Collect() {
@@ -41,6 +41,10 @@ func (kc *KernelCandidate) GetNetworkInformation() network.NetworkInformation {
 
 func (kc *KernelCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
+}
+
+func (kc *KernelCandidate) HasBeenNotified() bool{
+	return kc.Notified
 }
 
 func (iec *KernelCandidate) ToString() string {
@@ -74,4 +78,8 @@ func (kc *KernelCandidate) SetKernelInformation(moduleName string, timestamp uin
 
 func (kc *KernelCandidate) SetGraphicalInformation(socketPath string) {
 	// KernelCandidate does not have graphical information, so this method does nothing.
+}
+
+func (kc *KernelCandidate) SetNotified() {
+	kc.Notified = true
 }

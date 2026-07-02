@@ -21,7 +21,6 @@ func main() {
 	for {
 		conn, err := net.Dial("unix", socketPath)
 		if err != nil {
-			fmt.Println("Waiting for Sherlog...")
 			time.Sleep(time.Second)
 			continue
 		}
@@ -38,7 +37,6 @@ func main() {
 				fmt.Println("Invalid notification:", err)
 				continue
 			}
-			fmt.Println("Received notification:", notification.Title, "-", notification.Message)
 
 			cmd := exec.Command(
 				"notify-send",

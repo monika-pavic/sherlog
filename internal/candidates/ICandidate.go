@@ -15,9 +15,11 @@ type ICandidate interface {
 	GetProcessInformation() psinfo.ProcessInfo
 	GetNetworkInformation() network.NetworkInformation
 	GetOpenFileInformation() files.FileInformation
+	HasBeenNotified() bool
 	ToString() string
 	SetKernelInformation(moduleName string, timestamp uint64, comm string)
 	SetGraphicalInformation(socketPath string)
+	SetNotified()
 }
 
 type CandidateType string
@@ -42,4 +44,3 @@ func CreateCandidate(candidateType CandidateType, Pid int) (ICandidate, error) {
 		return nil, fmt.Errorf("unknown candidate type: %s", candidateType)
 	}
 }
-

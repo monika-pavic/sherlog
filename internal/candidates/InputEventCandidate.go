@@ -13,15 +13,16 @@ import (
 )
 
 type InputEventCandidate struct {
-	mu          sync.Mutex
-	PID         int
-	EventFiles  []string
-	OpenedAt    time.Time
-	LastSeenAt  time.Time
-	ClosedAt    *time.Time
-	ProcessInfo psinfo.ProcessInfo
-	NetworkInfo network.NetworkInformation
-	OpenFile    files.FileInformation
+	mu              sync.Mutex
+	PID             int
+	EventFiles      []string
+	OpenedAt        time.Time
+	LastSeenAt      time.Time
+	ClosedAt        *time.Time
+	ProcessInfo     psinfo.ProcessInfo
+	NetworkInfo     network.NetworkInformation
+	OpenFile        files.FileInformation
+	Notified bool
 }
 
 func (dc *InputEventCandidate) Collect() {
@@ -59,6 +60,11 @@ func (kc *InputEventCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
 }
 
+func (kc *InputEventCandidate) HasBeenNotified() bool{
+	return kc.Notified
+}
+
+
 func (iec *InputEventCandidate) ToString() string {
 	if iec == nil {
 		return "<nil>"
@@ -88,4 +94,8 @@ func (kc *InputEventCandidate) SetKernelInformation(moduleName string, timestamp
 
 func (kc *InputEventCandidate) SetGraphicalInformation(socketPath string) {
 	// DO nothing, as this method is not applicable for InputEventCandidate
+}
+
+func (kc *InputEventCandidate) SetNotified() {
+	kc.Notified = true
 }
