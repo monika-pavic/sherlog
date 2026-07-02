@@ -12,7 +12,6 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/store"
 )
 
 const (
@@ -32,23 +31,20 @@ type viewMode int
 const (
 	listView viewMode = iota
 	detailView
-	whitelistView
 )
 
 type Model struct {
-	candidates        []api.ProcessCandidate
-	selected          int
-	scroll            int
-	detailScroll      int
-	width             int
-	height            int
-	mode              viewMode
-	socketPath        string
-	connected         bool
-	status            string
-	lastUpdate        time.Time
-	whitelistEntries  []string
-	whitelistSelected int
+	candidates   []api.ProcessCandidate
+	selected     int
+	scroll       int
+	detailScroll int
+	width        int
+	height       int
+	mode         viewMode
+	socketPath   string
+	connected    bool
+	status       string
+	lastUpdate   time.Time
 }
 
 type refreshMsg struct{}
@@ -94,13 +90,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case refreshMsg:
 		return m, fetchProcessesCmd(m.socketPath)
 	case loadedMsg:
-		filtered := make([]api.ProcessCandidate, 0)
-		for _, c := range msg.response.Candidates {
-			if !store.GlobalWhitelist.Contains(c.Process.Name) {
-				filtered = append(filtered, c)
-			}
+		m.lastUpdate = time.Now()
+		if msg.err != nil {
+			m.connected = false
+			m.status = msg.status + ": " + msg.err.Error()
+			return m, tea.Tick(refreshEvery, func(time.Time) tea.Msg { return refreshMsg{} })
 		}
-		m.candidates = sortedCandidatesByRisk(filtered)
+		m.candidates = sortedCandidatesByRisk(msg.response.Candidates)
 		m.connected = msg.connected
 		m.status = msg.status
 		m.keepSelectedVisible()
@@ -115,34 +111,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "q":
 			return m, tea.Quit
-		case "l":
-			if len(m.candidates) > 0 {
-				name := m.selectedCandidate().Process.Name
-				store.GlobalWhitelist.Add(name)
-				go sendWhitelistRequest(m.socketPath, name)
-			}
-		case "w":
-			if m.mode == listView {
-				m.mode = whitelistView
-				m.whitelistEntries = store.GlobalWhitelist.List()
-				m.whitelistSelected = 0
-			}
-		case "d":
-			if m.mode == whitelistView && len(m.whitelistEntries) > 0 {
-				name := m.whitelistEntries[m.whitelistSelected]
-				store.GlobalWhitelist.Remove(name)
-				m.whitelistEntries = store.GlobalWhitelist.List()
-				if m.whitelistSelected >= len(m.whitelistEntries) {
-					m.whitelistSelected = max(0, len(m.whitelistEntries)-1)
-				}
-			}
 		case "esc":
 			m.mode = listView
 			m.detailScroll = 0
 		case "up":
-			if m.mode == whitelistView && m.whitelistSelected > 0 {
-				m.whitelistSelected--
-			} else if m.mode == detailView {
+			if m.mode == detailView {
 				m.scrollDetail(-1)
 			} else if m.selected > 0 {
 				m.selected--
@@ -150,9 +123,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.keepSelectedVisible()
 			}
 		case "down":
-			if m.mode == whitelistView && m.whitelistSelected < len(m.whitelistEntries)-1 {
-				m.whitelistSelected++
-			} else if m.mode == detailView {
+			if m.mode == detailView {
 				m.scrollDetail(1)
 			} else if m.selected < len(m.candidates)-1 {
 				m.selected++
@@ -179,9 +150,6 @@ func (m Model) View() string {
 	width := max(1, m.width)
 	if m.mode == detailView {
 		return m.renderDetailView(width)
-	}
-	if m.mode == whitelistView {
-		return m.renderWhitelistView(width)
 	}
 	return m.renderDashboard(width)
 }
@@ -309,13 +277,4 @@ func sortedCandidatesByRisk(candidates []api.ProcessCandidate) []api.ProcessCand
 		return a.Process.PID - b.Process.PID
 	})
 	return sorted
-}
-
-func sendWhitelistRequest(socketPath string, processName string) {
-	conn, err := dialAPISocket(socketPath)
-	if err != nil {
-		return
-	}
-	defer conn.Close()
-	fmt.Fprintln(conn, "POST /whitelist "+processName)
 }
