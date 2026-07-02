@@ -22,9 +22,9 @@ type Analyzer struct {
 
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
 	score := 0
-	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %d(%s)\n", candidate.GetPID(), candidate.GetType()))
 	for _, finding := range detectionSignals.ForCandidate(candidate) {
 		logger.AppLogger.Info(fmt.Sprintf("[Analyze] %s -> %s", finding.Name, finding.Target))
+		
 	}
 	if check.NetworkCheck(candidate) {
 		score += 80
@@ -35,8 +35,11 @@ func (this *Analyzer) analyze(candidate candidates.ICandidate) {
 	if check.LongTimeInputEventCheck(candidate) {
 		score += 30
 	}
+	// REMOVE THIS AFTER DEMO
 	if score >= 70 {
 		logger.AppLogger.Info(fmt.Sprintf("[ANALYZE] Found very sus process (%d)", candidate.GetPID()))
+		// Only notify once per candidate
+		this.notificationServer.SendNotification("Potential Keylogger Found", "Please open the Sherlog TUI", "")
 	}
 }
 

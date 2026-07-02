@@ -38,11 +38,12 @@ func main() {
 				fmt.Println("Invalid notification:", err)
 				continue
 			}
+			fmt.Println("Received notification:", notification.Title, "-", notification.Message)
 
 			cmd := exec.Command(
 				"notify-send",
 				"-a", "sherlog",
-				"-i", notification.Icon,
+				//"-i", notification.Icon,
 				notification.Title,
 				notification.Message,
 			)
