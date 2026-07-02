@@ -10,7 +10,7 @@ type PsInfo interface {
 type ProcessInfo struct {
 	pid        int32
 	ppid       int32
-	cmd        string
+	cmdline    string
 	name       string
 	uptime     int64
 	uids       []uint32
@@ -34,7 +34,7 @@ func NewProcessInfo(pid int32, eventFiles []string) ProcessInfo {
 	ps, _ := psutil.NewProcess(pid)
 
 	psPpid, _ := ps.Ppid()
-	psCmd, _ := ps.Cmdline()
+	psCmdLine, _ := ps.Cmdline()
 	psName, _ := ps.Name()
 	psCreateTime, _ := ps.CreateTime()
 	//psUptime := psCreateTime - time.Now().Unix()
@@ -45,7 +45,7 @@ func NewProcessInfo(pid int32, eventFiles []string) ProcessInfo {
 	return ProcessInfo{
 		pid:        pid,
 		ppid:       psPpid,
-		cmd:        psCmd,
+		cmdline:    psCmdLine,
 		name:       psName,
 		uptime:     psCreateTime,
 		uids:       psUids,

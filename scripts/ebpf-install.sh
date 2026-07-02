@@ -18,4 +18,4 @@ ln -sf /usr/include/asm-generic/ /usr/include/asm
 
 
 echo "Dumping vmlinux.h headers..."
-bpftool btf dump file /sys/kernel/btf/vmlinux format c > internal/kernel/ebpf/vmlinux.h
+bpftool btf dump file /sys/kernel/btf/vmlinux format c > internal/ebpf/vmlinux.h

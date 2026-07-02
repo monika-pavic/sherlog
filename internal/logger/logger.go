@@ -42,7 +42,8 @@ func Init(cfg *LoggerConfig) error {
 	case "both":
 		file, err := os.OpenFile(cfg.FilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
 		if err != nil {
-			return err
+			output = os.Stdout
+			break
 		}
 		output = io.MultiWriter(os.Stdout, file)
 	default:

@@ -11,13 +11,16 @@ import (
 
 type KernelCandidate struct {
 	PID         int
+	ModuleName	string
+	Timestamp	uint64
 	ProcessInfo psinfo.ProcessInfo
 	NetworkInfo network.NetworkInformation
 	OpenFile    files.FileInformation
+
 }
 
 func (kc *KernelCandidate) Collect() {
-	fmt.Printf("%s is collecting kernel data", kc.PID)
+	kc.ProcessInfo = psinfo.NewProcessInfo(kc.PID)
 }
 
 func (kc *KernelCandidate) GetPID() int {
@@ -52,13 +55,23 @@ func (iec *KernelCandidate) ToString() string {
 	buf.WriteString("╚════════════════════════════════════════════════════════════════╝\n\n")
 
 	// Process Information
-	buf.WriteString(iec.ProcessInfo.ToString())
+	buf.WriteString(fmt.Sprintf("PID: %d", iec.PID))
 
 	// Network Information
-	buf.WriteString(iec.NetworkInfo.ToString())
+	buf.WriteString(fmt.Sprintf("Module Name: %s", iec.ModuleName))
 
 	// File Information
-	buf.WriteString(iec.OpenFile.ToString())
+	buf.WriteString(fmt.Sprintf("Timestamp: %d", iec.Timestamp))
 
 	return buf.String()
+}
+
+func (kc *KernelCandidate) SetKernelInformation(moduleName string, timestamp uint64, comm string) {
+	kc.ModuleName = moduleName
+	kc.Timestamp = timestamp
+	kc.ProcessInfo.Cmd = comm
+}
+
+func (kc *KernelCandidate) SetGraphicalInformation(socketPath string) {
+	// KernelCandidate does not have graphical information, so this method does nothing.
 }

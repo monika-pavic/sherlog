@@ -19,6 +19,8 @@ var (
 	helpStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
 )
 
+const maxPathsPerItem = 3
+
 func processRow(candidate api.ProcessCandidate, selected bool, width int) string {
 	process := candidate.Process
 	typeText := fallback(candidate.Type, "unknown")
@@ -89,14 +91,37 @@ func appendDetailItems(lines []string, items []detailItem, width int) []string {
 	for _, item := range items {
 		lines = append(lines, accessHeaderLine(item, width))
 		if strings.TrimSpace(item.info) != "" {
-			lines = append(lines, infoStyle.Render(truncate("  "+item.info, width)))
+			for _, line := range wrapWithPrefix("  ", item.info, width) {
+				lines = append(lines, infoStyle.Render(line))
+			}
 		}
-		for _, path := range item.paths {
-			lines = append(lines, truncate("  "+path, width))
+
+		pathLimit := min(maxPathsPerItem, len(item.paths))
+		for i := 0; i < pathLimit; i++ {
+			for _, line := range wrapWithPrefix("  ", item.paths[i], width) {
+				lines = append(lines, line)
+			}
+		}
+		if len(item.paths) > pathLimit {
+			lines = append(lines, infoStyle.Render(fmt.Sprintf("  ... +%d more", len(item.paths)-pathLimit)))
 		}
 		lines = append(lines, "")
 	}
 	return lines
+}
+
+func (m Model) statusLine(width int) string {
+	state := m.status
+	if state == "" {
+		state = "offline"
+	}
+	if !m.lastUpdate.IsZero() {
+		state = fmt.Sprintf("%s  updated: %s", state, m.lastUpdate.Format("15:04:05"))
+	}
+	if m.connected {
+		state = "connected  " + state
+	}
+	return truncate(helpStyle.Render(state), width)
 }
 
 func scoreWarningBanner(score int, width int) string {
@@ -115,15 +140,15 @@ func scoreWarningBanner(score int, width int) string {
 func scoreWarningLabel(score int) string {
 	switch {
 	case score < 10:
-		return "No Warning"
+		return "No Findings"
 	case score < 33:
-		return "Low Warning"
+		return "Low Findings"
 	case score < 67:
-		return "Moderate Warning"
+		return "Moderate Findings"
 	case score < 90:
-		return "Warning"
+		return "High Findings"
 	default:
-		return "Critical Warning"
+		return "Critical Findings"
 	}
 }
 
@@ -140,12 +165,16 @@ func compactEvidenceLines(candidate api.ProcessCandidate, width int) []string {
 
 func compactInputLines(candidate api.ProcessCandidate, width int) []string {
 	lines := []string{"Input:"}
+	if len(candidate.Signals) > 0 {
+		lines = append(lines, "Threats:")
+		lines = appendCompactPaths(lines, signalPaths(candidate.Signals), width, 2, "keylogger threat")
+	}
 	lines = appendCompactPaths(lines, candidateEventFiles(candidate), width, 2, "/dev/input/event*")
 
 	files := openFilePaths(candidateOpenFiles(candidate))
 	if len(files) > 0 {
-		lines = append(lines, "Files:")
-		lines = appendCompactPaths(lines, files, width, 1, "open files")
+		lines = append(lines, "Write Access:")
+		lines = appendCompactPaths(lines, files, width, 1, "write-capable files")
 	}
 	return lines
 }
@@ -157,7 +186,7 @@ func compactKernelLines(candidate api.ProcessCandidate, width int) []string {
 
 func compactGraphicalLines(candidate api.ProcessCandidate, width int) []string {
 	lines := []string{"Graphical:"}
-	return appendCompactPaths(lines, graphicalSignalPaths(candidate.Graphical), width, 2, "graphical input")
+	return appendCompactPaths(lines, graphicalEvidencePaths(candidate.Graphical), width, 2, "graphical network and socket evidence")
 }
 
 func appendCompactPaths(lines []string, paths []string, width int, limit int, fallback string) []string {
@@ -185,68 +214,93 @@ func detailItems(candidate api.ProcessCandidate) []detailItem {
 }
 
 func inputDetailItems(candidate api.ProcessCandidate) []detailItem {
-	_, sockets := candidateNetwork(candidate)
-	return []detailItem{
-		{
+	items := make([]detailItem, 0, 4)
+	if len(candidate.Signals) > 0 {
+		items = append(items, detailItem{
+			label: "Threats",
+			info:  "WARN: findings from live evidence",
+			paths: signalPaths(candidate.Signals),
+		})
+	}
+	items = append(items,
+		detailItem{
 			label: "Input Events",
-			info:  "WARN: direct access to /dev/input/event files",
+			info:  "WARN: live /dev/input/event access",
 			paths: pathsOrNone(candidateEventFiles(candidate), "/dev/input/event*"),
 		},
-		{
-			label: "Open Files",
-			info:  "INFO: files opened by this process",
-			paths: pathsOrNone(openFilePaths(candidateOpenFiles(candidate)), "open files"),
+		detailItem{
+			label: "Write Access",
+			info:  "WARN: write-capable open files",
+			paths: pathsOrNone(openFilePaths(candidateOpenFiles(candidate)), "write-capable files"),
 		},
-		{
+		detailItem{
 			label: "Network",
-			info:  "INFO: network connections from evidence",
+			info:  "INFO: observed network connections",
 			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
 		},
-		{
-			label: "Sockets",
-			info:  "INFO: socket references from evidence",
-			paths: pathsOrNone(socketPaths(sockets), "socket refs"),
-		},
+	)
+	return items
+}
+
+func signalPaths(signals []api.SignalFinding) []string {
+	paths := make([]string, 0, len(signals))
+	for _, finding := range signals {
+		summary := finding.Name
+		if finding.Target != "" {
+			summary += " -> " + finding.Target
+		}
+		if finding.Severity != "" {
+			summary = "[" + finding.Severity + "] " + summary
+		}
+		paths = append(paths, summary)
+		for _, evidence := range finding.Evidence {
+			paths = append(paths, "  "+evidence)
+		}
 	}
+	return paths
 }
 
 func kernelDetailItems(candidate api.ProcessCandidate) []detailItem {
 	return []detailItem{
 		{
 			label: "Kernel Module",
-			info:  "WARN: suspicious kernel module data",
+			info:  "WARN: kernel module evidence is active",
 			paths: pathsOrNone(kernelModulePaths(candidate.Kernel), "kernel module info"),
 		},
 		{
 			label: "Hook",
-			info:  "WARN: kernel hook information",
+			info:  "WARN: kernel hook evidence from the module",
 			paths: pathsOrNone(kernelHookPaths(candidate.Kernel), "kernel hook"),
 		},
 		{
 			label: "Memory",
-			info:  "INFO: module memory address",
+			info:  "INFO: module memory address captured from evidence",
 			paths: pathsOrNone(kernelMemoryPaths(candidate.Kernel), "kernel memory address"),
 		},
 	}
 }
 
 func graphicalDetailItems(candidate api.ProcessCandidate) []detailItem {
-	_, sockets := candidateNetwork(candidate)
 	return []detailItem{
 		{
-			label: "Graphical Input",
-			info:  "WARN: graphical/input scanner signal",
-			paths: pathsOrNone(graphicalSignalPaths(candidate.Graphical), "graphical input signals"),
-		},
-		{
 			label: "Network",
-			info:  "INFO: network connections from evidence",
-			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
+			info:  "INFO: observed graphical network connections",
+			paths: pathsOrNone(graphicalNetworkPaths(candidate.Graphical), "network sockets"),
 		},
 		{
-			label: "Sockets",
-			info:  "INFO: socket references from evidence",
-			paths: pathsOrNone(socketPaths(sockets), "socket refs"),
+			label: "Socket Refs",
+			info:  "INFO: observed graphical socket references",
+			paths: pathsOrNone(graphicalSocketPaths(candidate.Graphical), "socket refs"),
+		},
+		{
+			label: "X11 Socket",
+			info:  "INFO: X11 socket path captured by the scanner",
+			paths: pathsOrNone(graphicalX11Paths(candidate.Graphical), "x11 socket path"),
+		},
+		{
+			label: "Open Files",
+			info:  "INFO: open files observed for the graphical process",
+			paths: pathsOrNone(graphicalOpenFilePaths(candidate.Graphical), "open files"),
 		},
 	}
 }
@@ -304,65 +358,19 @@ func socketPaths(sockets []api.SocketRef) []string {
 }
 
 func kernelModulePaths(candidate *api.KernelEvidence) []string {
-	if candidate == nil {
-		return nil
-	}
-
-	active := "no"
-	if candidate.Active {
-		active = "yes"
-	}
-
-	paths := []string{
-		"name: " + fallback(candidate.ModuleName, "unknown"),
-		"state: " + fallback(candidate.State, "unknown"),
-		"active: " + active,
-	}
-	if candidate.RegisterTime != 0 {
-		paths = append(paths, fmt.Sprintf("registered: %d", candidate.RegisterTime))
-	}
-	return paths
+return nil
 }
 
 func kernelHookPaths(candidate *api.KernelEvidence) []string {
-	if candidate == nil || strings.TrimSpace(candidate.Hook) == "" {
-		return nil
-	}
-	return []string{candidate.Hook}
+return nil
 }
 
 func kernelMemoryPaths(candidate *api.KernelEvidence) []string {
-	if candidate == nil || strings.TrimSpace(candidate.MemoryAddress) == "" {
-		return nil
-	}
-	return []string{candidate.MemoryAddress}
+	return nil
 }
 
 func compactKernelPaths(candidate *api.KernelEvidence) []string {
-	if candidate == nil {
-		return nil
-	}
-	if strings.TrimSpace(candidate.ModuleName) == "" &&
-		strings.TrimSpace(candidate.Hook) == "" &&
-		strings.TrimSpace(candidate.MemoryAddress) == "" {
-		return nil
-	}
-
-	active := "inactive"
-	if candidate.Active {
-		active = "active"
-	}
-
-	paths := []string{
-		fmt.Sprintf("module: %s (%s)", fallback(candidate.ModuleName, "unknown"), active),
-	}
-	if strings.TrimSpace(candidate.Hook) != "" {
-		paths = append(paths, "hook: "+candidate.Hook)
-	}
-	if strings.TrimSpace(candidate.MemoryAddress) != "" {
-		paths = append(paths, "memory: "+candidate.MemoryAddress)
-	}
-	return paths
+	return nil
 }
 
 func openFilePaths(files []api.OpenFile) []string {
@@ -378,22 +386,64 @@ func openFilePaths(files []api.OpenFile) []string {
 	return paths
 }
 
-func graphicalSignalPaths(candidate *api.GraphicalEvidence) []string {
+func graphicalEvidencePaths(candidate *api.GraphicalEvidence) []string {
 	if candidate == nil {
 		return nil
 	}
-	if strings.TrimSpace(candidate.SuspReason) == "" &&
-		strings.TrimSpace(candidate.CmdLine) == "" &&
-		!candidate.HasInputFD {
+	if len(candidate.NetworkConnections) == 0 && len(candidate.SocketRefs) == 0 &&
+		strings.TrimSpace(candidate.X11SocketPath) == "" && len(candidate.OpenFiles) == 0 {
 		return nil
 	}
 
-	reason := fallback(candidate.SuspReason, "graphical scanner signal")
-	cmdLine := fallback(candidate.CmdLine, "no command")
-	if candidate.HasInputFD {
-		return []string{fmt.Sprintf("%s (%s, input fd)", reason, cmdLine)}
+	paths := make([]string, 0)
+	paths = append(paths, graphicalNetworkPaths(candidate)...)
+	paths = append(paths, graphicalSocketPaths(candidate)...)
+	paths = append(paths, graphicalX11Paths(candidate)...)
+	paths = append(paths, graphicalOpenFilePaths(candidate)...)
+	return paths
+}
+
+func graphicalNetworkPaths(candidate *api.GraphicalEvidence) []string {
+	if candidate == nil || len(candidate.NetworkConnections) == 0 {
+		return nil
 	}
-	return []string{fmt.Sprintf("%s (%s)", reason, cmdLine)}
+	paths := make([]string, 0, len(candidate.NetworkConnections))
+	for _, conn := range candidate.NetworkConnections {
+		paths = append(paths, fmt.Sprintf(
+			"%s %s -> %s %s inode:%d",
+			fallback(conn.Protocol, "unknown"),
+			fallback(conn.LocalAddr, "no local"),
+			fallback(conn.RemoteAddr, "no remote"),
+			fallback(conn.State, "unknown"),
+			conn.Inode,
+		))
+	}
+	return paths
+}
+
+func graphicalSocketPaths(candidate *api.GraphicalEvidence) []string {
+	if candidate == nil || len(candidate.SocketRefs) == 0 {
+		return nil
+	}
+	paths := make([]string, 0, len(candidate.SocketRefs))
+	for _, ref := range candidate.SocketRefs {
+		paths = append(paths, fmt.Sprintf("socket:[%d] pid:%d", ref.Inode, ref.PID))
+	}
+	return paths
+}
+
+func graphicalX11Paths(candidate *api.GraphicalEvidence) []string {
+	if candidate == nil || strings.TrimSpace(candidate.X11SocketPath) == "" {
+		return nil
+	}
+	return []string{candidate.X11SocketPath}
+}
+
+func graphicalOpenFilePaths(candidate *api.GraphicalEvidence) []string {
+	if candidate == nil || len(candidate.OpenFiles) == 0 {
+		return nil
+	}
+	return openFilePaths(candidate.OpenFiles)
 }
 
 func processRiskBar(score int, width int, selected bool) string {
@@ -599,6 +649,54 @@ func truncate(value string, width int) string {
 		return "."
 	}
 	return string(runes[:width-1]) + "."
+}
+
+func wrapText(value string, width int) []string {
+	if width <= 0 {
+		return nil
+	}
+	if value == "" {
+		return []string{""}
+	}
+
+	wrapped := make([]string, 0)
+	for _, rawLine := range strings.Split(value, "\n") {
+		runes := []rune(rawLine)
+		if len(runes) == 0 {
+			wrapped = append(wrapped, "")
+			continue
+		}
+		for len(runes) > width {
+			wrapped = append(wrapped, string(runes[:width]))
+			runes = runes[width:]
+		}
+		wrapped = append(wrapped, string(runes))
+	}
+
+	return wrapped
+}
+
+func wrapWithPrefix(prefix string, value string, width int) []string {
+	prefixWidth := len([]rune(prefix))
+	if width <= prefixWidth {
+		return []string{truncate(prefix+value, width)}
+	}
+
+	wrapped := wrapText(value, width-prefixWidth)
+	if len(wrapped) == 0 {
+		return []string{prefix}
+	}
+
+	result := make([]string, 0, len(wrapped))
+	indent := strings.Repeat(" ", prefixWidth)
+	for i, line := range wrapped {
+		if i == 0 {
+			result = append(result, prefix+line)
+			continue
+		}
+		result = append(result, indent+line)
+	}
+	return result
 }
 
 func clamp(value, minValue, maxValue int) int {

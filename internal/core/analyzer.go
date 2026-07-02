@@ -11,6 +11,7 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/notifications"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/detectionSignals"
 )
 
 type Analyzer struct {
@@ -21,40 +22,43 @@ type Analyzer struct {
 
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
 	score := 0
-	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %s(%s)\n", candidate.GetPID(), candidate.GetType()))
+	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %d(%s)\n", candidate.GetPID(), candidate.GetType()))
+	for _, finding := range detectionSignals.ForCandidate(candidate) {
+		logger.AppLogger.Info(fmt.Sprintf("[Analyze] %s -> %s", finding.Name, finding.Target))
+	}
 	if check.NetworkCheck(candidate) {
 		score += 80
 	}
-	if score > 70 {
+	if check.WriteAccessCheck(candidate) {
+		score += 20
+	}
+	if check.LongTimeInputEventCheck(candidate) {
+		score += 30
+	}
+	if score >= 70 {
 		logger.AppLogger.Info(fmt.Sprintf("[ANALYZE] Found very sus process (%d)", candidate.GetPID()))
 	}
 }
 
 func (this *Analyzer) BigAnalyze() {
 
-	for {
-		time.Sleep(1 * time.Second)
-
-		this.notificationServer.SendNotification(
-			"Test",
-			"Process is sus!",
-			"/usr/share/icons/Yaru/32x32/status/dialog-warning.png",
-		)
-		logger.AppLogger.Info("[Analyze] Start Routine")
-
-		for {
-			if this.candidateList != nil && len(*this.candidateList) > 0 {
-				this.candidateMu.Lock()
-				logger.AppLogger.Info(fmt.Sprintf("[Analyze] Calculating scores for %d candidates", len(*this.candidateList)))
-				for _, candidate := range *this.candidateList {
-					this.analyze(candidate)
+	for true {
+		if this.candidateList != nil && len(*this.candidateList) > 0 {
+			this.candidateMu.Lock()
+			
+			logger.AppLogger.Info(fmt.Sprintf("[Analyze] Calculating scores for %d candidates", len(*this.candidateList)))
+			for _, candidate := range *this.candidateList {
+				this.analyze(candidate)
+				if candidate.GetType() == candidates.Kernel {
+					logger.AppLogger.Info(fmt.Sprintf("[Analyze] Kernel Candidate: %s", candidate.ToString()))
 				}
-				this.candidateMu.Unlock()
-			} else {
-				logger.AppLogger.Info("[Analyze] Waiting for candidates")
 			}
-			time.Sleep(5 * time.Second)
+			this.candidateMu.Unlock()
+		} else {
+			logger.AppLogger.Info("[Analyze] Waiting for candidates")
 		}
-
+		time.Sleep(5 * time.Second)
+		
 	}
+
 }

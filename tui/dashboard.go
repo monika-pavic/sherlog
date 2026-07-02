@@ -6,6 +6,10 @@ import (
 )
 
 func (m Model) renderDashboard(width int) string {
+	if len(m.candidates) == 0 {
+		return m.renderEmptyDashboard(width)
+	}
+
 	contentHeight := max(1, m.height-2)
 	helpHeight := 1
 	usableHeight := max(1, contentHeight-helpHeight)
@@ -35,8 +39,9 @@ func (m Model) renderDashboard(width int) string {
 	)
 	right := m.renderAccessPanel(rightWidth, usableHeight)
 	body := joinColumns(left, right, gap)
+	status := m.statusLine(width)
 	help := helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit")
-	return body + "\n" + help
+	return body + "\n" + status + "\n" + help
 }
 
 func (m Model) renderFocusedDashboard(width int, usableHeight int) string {
@@ -59,7 +64,22 @@ func (m Model) renderTitleOnlyDashboard(width int) string {
 		"Details",
 		"Critical Warning",
 	}, " | ")
-	return truncate(titleStyle.Render(titleLine), width)
+	return strings.Join([]string{
+		truncate(titleStyle.Render(titleLine), width),
+		m.statusLine(width),
+		helpStyle.Render("Waiting for live data  q Quit"),
+	}, "\n")
+}
+
+func (m Model) renderEmptyDashboard(width int) string {
+	lines := []string{
+		truncate(titleStyle.Render("Suspicious Processes"), width),
+		truncate(infoStyle.Render("No candidates yet"), width),
+		truncate(infoStyle.Render("Waiting for sherlog-core data over the unix socket"), width),
+		m.statusLine(width),
+		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
+	}
+	return strings.Join(lines, "\n")
 }
 
 func (m Model) renderNarrowDashboard(width int, usableHeight int) string {
@@ -82,6 +102,7 @@ func (m Model) renderDetailView(width int) string {
 
 	return strings.Join([]string{
 		m.renderDetailBox(width, m.height-2, lines),
+		m.statusLine(width),
 		helpStyle.Render("Up/Down Scroll  Delete/Left Back  Esc Home  q Quit"),
 	}, "\n")
 }
@@ -169,8 +190,8 @@ func (m Model) renderProcessDetails(width int, height int) string {
 		fmt.Sprintf("Name:    %s", process.Name),
 		fmt.Sprintf("Risk:    %d%%", candidate.Score),
 		fmt.Sprintf("Binary:  %s", binaryPath(process.Cmdline)),
-		truncate(fmt.Sprintf("Command: %s", fallback(process.Cmdline, "no data")), leftWidth),
 	}
+	leftLines = append(leftLines, wrapWithPrefix("Command: ", fallback(process.Cmdline, "no data"), leftWidth)...)
 	rightLines := []string{
 		fmt.Sprintf("%-7s %s", "Status:", fallback(process.State, "unknown")),
 		fmt.Sprintf("%-7s %s", "Type:", fallback(candidate.Type, "unknown")),

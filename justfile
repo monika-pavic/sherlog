@@ -1,34 +1,39 @@
 default:
   just --list
 
-# Run a specific file
-run:
-  go build -o sherlog cmd/sherlog/main.go
-  #generate go tool bpf2go -tags linux -target amd64 bpf keylogger.bpf.c -- -I. -O2
-  sudo ./sherlog
+# Build and run the application
+# flag --debug-level can be set to debug/info/warn/error
+# Build and run the application
+run log_level="":
+    just build
+    sudo ./sherlog {{ if log_level != "" { "--log-level " + log_level } else { "" } }}
 
+# Build the application
 build: 
+  go tool bpf2go -tags linux -output-dir internal/ebpf -target amd64 -go-package=ebpf xclients internal/ebpf/xclients.bpf.c -- -I. -O2
+  go tool bpf2go -tags linux -output-dir internal/ebpf -target amd64 -go-package=ebpf kernel_keyboard_notifier internal/ebpf/kernel_keyboard_notifier.bpf.c -- -I. -O2
   go build -o sherlog cmd/sherlog/main.go
 
 update:
   go mod tidy
 
-# Run tests
+# Run all tests
 test: 
   echo "Running tests is not implemented yet"
 
 # Setup the environment
 install:
-  echo "Installing dependencies is not implemented yet"
+  go mod tidy
+  # Setup eBPF depdendencies
+  sudo ./scripts/ebpf-install.sh
 
 tui:
-  go build -o sherlog-tui ./cmd/sherlog-tui
+  go build -o sherlog-tui cmd/sherlog-tui/main.go
   ./sherlog-tui
 
 notify:
     go build -o notification-client cmd/notification-client/main.go
     ./notification-client
-
 
 
 logger-demo:
