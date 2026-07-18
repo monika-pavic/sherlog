@@ -16,6 +16,7 @@ type inputEvent struct {
 
 const (
 	keyBackspace  = 14
+	keyTab        = 15
 	keyEnter      = 28
 	keyLeftShift  = 42
 	keyRightShift = 54
@@ -98,18 +99,19 @@ func readKeyboard(path string, events chan<- inputEvent) {
 	}
 }
 
+// for QWERTZ keyboards, see
 func keyToText(code int) string {
 	normal := map[int]string{
-		// Row1: ^ 1 2 3 4 5 6 7 8 9 0 ß ´
+		// Row1 (numbers)
 		41: "^", 2: "1", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8", 10: "9", 11: "0", 12: "ß", 13: "´",
 
-		// Row2: q w e r t z u i o p ü +
+		// Row2
 		16: "q", 17: "w", 18: "e", 19: "r", 20: "t", 21: "z", 22: "u", 23: "i", 24: "o", 25: "p", 26: "ü", 27: "+",
 
-		// Row3: a s d f g h j k l ö ä #
+		// Row3
 		30: "a", 31: "s", 32: "d", 33: "f", 34: "g", 35: "h", 36: "j", 37: "k", 38: "l", 39: "ö", 40: "ä", 43: "#",
 
-		// Row4: < y x c v b n m , . -
+		// Row4
 		86: "<", 44: "y", 45: "x", 46: "c", 47: "v", 48: "b", 49: "n", 50: "m", 51: ",", 52: ".", 53: "-",
 
 		// Space
@@ -206,11 +208,13 @@ func main() {
 
 		switch event.inputCode {
 		case keyBackspace, keyDelete:
-			if len(text) > 0 {
+			if len(text) > 0 && text[len(text)-1] != '\n' {
 				text = text[:len(text)-1]
 			}
-		case keyEnter:
-			text = append(text, '\n')
+		case keyEnter, keyTab:
+			if len(text) == 0 || text[len(text)-1] != '\n' {
+				text = append(text, '\n')
+			}
 		default:
 			if value := keyToText(event.inputCode); value != "" {
 				text = append(text, []rune(value)...)

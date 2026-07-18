@@ -3,9 +3,9 @@ package candidates
 import (
 	"fmt"
 
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/files"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/network"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
 )
 
 type ICandidate interface {
@@ -15,6 +15,11 @@ type ICandidate interface {
 	GetProcessInformation() psinfo.ProcessInfo
 	GetNetworkInformation() network.NetworkInformation
 	GetOpenFileInformation() files.FileInformation
+	HasBeenNotified() bool
+	ToString() string
+	SetKernelInformation(moduleName string, timestamp uint64, comm string)
+	SetGraphicalInformation(socketPath string)
+	SetNotified()
 }
 
 type CandidateType string

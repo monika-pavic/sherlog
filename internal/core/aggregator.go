@@ -6,24 +6,24 @@ import (
 	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helper"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
 	graphicalinput "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/graphical_input"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/kernel"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
 )
 
 type Aggregator struct {
 	scannerList   []scanners.IScanner
 	candidateList *[]candidates.ICandidate
-	candidateMu   *sync.RWMutex
+	candidateMu   *sync.Mutex
 }
 
 type ScannerType string
 
 const (
 	InputEventType ScannerType = "devInput"
-	TestType       ScannerType = "testType"
 	GraphicalType  ScannerType = "graphical"
 	KernelType     ScannerType = "kernel"
 )
@@ -35,7 +35,9 @@ func (this *Aggregator) AddScanner(scannerType ScannerType) error {
 		sc, _ := input_events.NewInputEventScanner("/dev/input/")
 		createdScanner = sc
 	case GraphicalType:
-		createdScanner = &graphicalinput.GraphicalScanner{}
+		createdScanner = graphicalinput.NewGraphicalScanner()
+	case KernelType:
+		createdScanner = kernel.NewKernelScanner()
 	default:
 		return fmt.Errorf("[SCAN] no implementation for scanner type: %s", scannerType)
 	}
@@ -46,24 +48,22 @@ func (this *Aggregator) AddScanner(scannerType ScannerType) error {
 func (this *Aggregator) BigScan() {
 	logger.AppLogger.Info("[SCAN] Start Routine")
 
-	ticker := time.NewTicker(15 * time.Second)
-	defer ticker.Stop()
-
 	for true {
 		logger.AppLogger.Info("[SCAN] Search new candidates...\n")
 		for _, sc := range this.scannerList {
+			logger.AppLogger.Debug(fmt.Sprintf("[SCAN] Scan %s starting", sc.GetType()))
 			res, err := sc.Scan()
 			if err != nil {
 				msg := fmt.Sprintf("[SCAN] Error running scanner: %s", sc.GetType())
-				logger.AppLogger.Error(msg + "(" + err.Error() + ")")
+				logger.AppLogger.Error(msg, err)
 				continue
 			}
 
 			newCandidates := this.checkForNewCandidates(res)
 			if len(newCandidates) > 0 {
-				logger.AppLogger.Info(fmt.Sprintf("[SCAN] %s found %d new candidates(%v)", sc.GetType(), len(newCandidates), helper.Map(newCandidates, func(can candidates.ICandidate) int { return can.GetPID() })))
+				logger.AppLogger.Info(fmt.Sprintf("[SCAN] %s found %d new candidates: %v", sc.GetType(), len(newCandidates), helpers.Map(newCandidates, func(can candidates.ICandidate) int { return can.GetPID() })))
 				for _, newCan := range newCandidates {
-					go newCan.Collect()
+					newCan.Collect()
 				}
 				this.candidateMu.Lock()
 				*this.candidateList = append(*this.candidateList, newCandidates...)
@@ -83,13 +83,13 @@ func (this *Aggregator) checkForNewCandidates(Candidates []candidates.ICandidate
 		if r == nil {
 			continue
 		}
-		this.candidateMu.RLock()
-		if !helper.Contains(*this.candidateList, func(can candidates.ICandidate) bool {
+		this.candidateMu.Lock()
+		if !helpers.Contains(*this.candidateList, func(can candidates.ICandidate) bool {
 			return can.GetPID() == r.GetPID() && can.GetType() == r.GetType()
 		}) {
 			candidatesToReturn = append(candidatesToReturn, r)
 		}
-		this.candidateMu.RUnlock()
+		this.candidateMu.Unlock()
 
 	}
 	return candidatesToReturn

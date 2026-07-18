@@ -9,18 +9,32 @@ import (
 )
 
 const (
-	// evKeyTypeBit matches devices that report key events in /sys/class/input.
 	evKeyTypeBit = uint(1)
 
-	// Common keyboard capabilities used to separate real keyboards from other
-	// EV_KEY devices such as mice, touchpads, and multimedia controls.
-	key1Bit     = uint(2)
-	key0Bit     = uint(11)
-	keyEnterBit = uint(28)
-	keyABit     = uint(30)
-	keyZBit     = uint(44)
-	keySpaceBit = uint(57)
+	keyABit = uint(30)
+	keyZBit = uint(44)
+
+	key1Bit = uint(2)
+	key0Bit = uint(11)
+
+	keyEnterBit     = uint(28)
+	keySpaceBit     = uint(57)
+	keyBackspaceBit = uint(14)
+	keyTabBit       = uint(15)
+	keyEscBit       = uint(1)
 )
+
+var requiredKeyBits = []uint{
+	keyABit,
+	keyZBit,
+	key1Bit,
+	key0Bit,
+	keyEnterBit,
+	keySpaceBit,
+	keyBackspaceBit,
+	keyTabBit,
+	keyEscBit,
+}
 
 // ListEvents returns all /dev/input event nodes found in the given directory.
 func ListEvents(dir string) []string {
@@ -108,10 +122,10 @@ func isRelevantEvent(devPath string) bool {
 	}
 
 	keyCaps := string(keyBytes)
-	return hasEventTypeBit(keyCaps, keyABit) &&
-		hasEventTypeBit(keyCaps, keyZBit) &&
-		hasEventTypeBit(keyCaps, key1Bit) &&
-		hasEventTypeBit(keyCaps, key0Bit) &&
-		hasEventTypeBit(keyCaps, keyEnterBit) &&
-		hasEventTypeBit(keyCaps, keySpaceBit)
+	for _, bit := range requiredKeyBits {
+		if !hasEventTypeBit(keyCaps, bit) {
+			return false
+		}
+	}
+	return true
 }

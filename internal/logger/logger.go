@@ -4,6 +4,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -19,6 +20,15 @@ var AppLogger *Logger
 func Init(cfg *LoggerConfig) error {
 	var output io.Writer
 
+	if cfg.Output == "file" || cfg.Output == "both" {
+		dir := filepath.Dir(cfg.FilePath)
+		if dir != "." && dir != "" {
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return err
+			}
+		}
+	}
+
 	// Determine output destination
 	switch cfg.Output {
 	case "file":
@@ -32,7 +42,8 @@ func Init(cfg *LoggerConfig) error {
 	case "both":
 		file, err := os.OpenFile(cfg.FilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
 		if err != nil {
-			return err
+			output = os.Stdout
+			break
 		}
 		output = io.MultiWriter(os.Stdout, file)
 	default:
@@ -93,6 +104,6 @@ func (l *Logger) Warn(msg string) {
 	}
 }
 
-func (l *Logger) Error(msg string) {
-	l.errorLog.Output(2, msg)
+func (l *Logger) Error(msg string, err error) {
+	l.errorLog.Output(2, msg+"("+err.Error()+")")
 }

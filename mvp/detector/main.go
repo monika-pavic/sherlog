@@ -1,13 +1,22 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
+	"os"
+	"path/filepath"
 	"sherlog/detector/lsof"
-	"sherlog/detector/psinfo"
 	"strings"
 	"time"
 )
+
+const detectorResultsPath = "/tmp/sherlog-detector.json"
+
+type detectorResult struct {
+	PID        int      `json:"pid"`
+	EventFiles []string `json:"event_files"`
+}
 
 func main() {
 
@@ -49,10 +58,32 @@ func main() {
 			continue
 		}
 
-		// Die Prozessdaten werden erst erzeugt, wenn wirklich Treffer vorhanden sind.
-		infos := psinfo.GenerateProcessInfos(results)
-		if len(infos) == 0 {
+		if len(results) == 0 {
 			fmt.Println("keine relevanten Prozesse gefunden")
+			_ = os.WriteFile(detectorResultsPath, []byte("[]\n"), 0o644)
+			continue
+		}
+
+		payload := make([]detectorResult, 0, len(results))
+		for pid, eventFiles := range results {
+			payload = append(payload, detectorResult{
+				PID:        pid,
+				EventFiles: append([]string(nil), eventFiles...),
+			})
+		}
+
+		encoded, err := json.MarshalIndent(payload, "", "  ")
+		if err != nil {
+			log.Printf("konnte detector ergebnisse nicht serialisieren: %v", err)
+			continue
+		}
+		tempPath := filepath.Join(filepath.Dir(detectorResultsPath), "sherlog-detector.json.tmp")
+		if err := os.WriteFile(tempPath, append(encoded, '\n'), 0o644); err != nil {
+			log.Printf("konnte detector ergebnisse nicht schreiben: %v", err)
+			continue
+		}
+		if err := os.Rename(tempPath, detectorResultsPath); err != nil {
+			log.Printf("konnte detector ergebnisse nicht ersetzen: %v", err)
 			continue
 		}
 

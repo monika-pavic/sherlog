@@ -24,10 +24,18 @@ type ProcessCandidate struct {
 	Type    string             `json:"type"`
 	Score   int                `json:"score"`
 	Process GeneralProcessInfo `json:"process"`
+	Signals []SignalFinding    `json:"signals,omitempty"`
 
 	DevInput  *DevInputEvidence  `json:"dev_input,omitempty"`
 	Kernel    *KernelEvidence    `json:"kernel,omitempty"`
 	Graphical *GraphicalEvidence `json:"graphical,omitempty"`
+}
+
+type SignalFinding struct {
+	Name     string   `json:"name"`
+	Severity string   `json:"severity"`
+	Target   string   `json:"target"`
+	Evidence []string `json:"evidence,omitempty"`
 }
 
 type DevInputEvidence struct {
@@ -38,18 +46,13 @@ type DevInputEvidence struct {
 }
 
 type KernelEvidence struct {
-	ModuleName    string `json:"module_name,omitempty"`
-	State         string `json:"state,omitempty"`
-	Active        bool   `json:"active"`
-	RegisterTime  int64  `json:"register_time,omitempty"`
-	Hook          string `json:"hook,omitempty"`           // Point where the module listens/hooks into the system.
-	MemoryAddress string `json:"memory_address,omitempty"` // Memory address where the module is loaded.
+	ModuleName   string `json:"module_name,omitempty"`
+	RegisterTime int64  `json:"register_time,omitempty"`
 }
 
 type GraphicalEvidence struct {
-	CmdLine    string `json:"cmd_line,omitempty"`
-	HasInputFD bool   `json:"has_input_fd"`
-	SuspReason string `json:"susp_reason,omitempty"`
+	X11SocketPath string     `json:"socket_path,omitempty"`
+	OpenFiles     []OpenFile `json:"open_files,omitempty"`
 
 	NetworkConnections []NetworkConnection `json:"network_connections,omitempty"`
 	SocketRefs         []SocketRef         `json:"socket_refs,omitempty"`
@@ -65,6 +68,7 @@ type NetworkConnection struct {
 
 	LocalAddr  string `json:"local_addr"`
 	RemoteAddr string `json:"remote_addr"`
+	RemoteDNS  string `json:"remote_DNS"`
 	Protocol   string `json:"protocol"`
 	State      string `json:"state"`
 	Inode      uint64 `json:"inode"`

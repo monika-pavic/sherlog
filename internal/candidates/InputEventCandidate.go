@@ -2,32 +2,39 @@ package candidates
 
 import (
 	"fmt"
+	"strings"
 	"sync"
+	"time"
 
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/files"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/network"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/modules/psinfo"
 )
 
 type InputEventCandidate struct {
-	mu          sync.RWMutex
-	PID         int
-	ProcessInfo psinfo.ProcessInfo
-	NetworkInfo network.NetworkInformation
-	OpenFile    files.FileInformation
+	mu              sync.Mutex
+	PID             int
+	EventFiles      []string
+	OpenedAt        time.Time
+	LastSeenAt      time.Time
+	ClosedAt        *time.Time
+	ProcessInfo     psinfo.ProcessInfo
+	NetworkInfo     network.NetworkInformation
+	OpenFile        files.FileInformation
+	Notified bool
 }
 
 func (dc *InputEventCandidate) Collect() {
 	logger.AppLogger.Debug(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] %d is collecting", dc.PID))
 	networkInfo, err := network.GetNetworkInformation(dc.PID)
 	if err != nil {
-		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting network information (%d): %s", dc.PID, err.Error()))
+		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting network information (%d)", dc.PID), err)
 	}
 	dc.NetworkInfo = networkInfo
 	openfile, err := files.GetOpenFileInformation(dc.PID)
 	if err != nil {
-		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting file information (%d): %s", dc.PID, err.Error()))
+		logger.AppLogger.Error(fmt.Sprintf("[CANDIDATE(INPUTEVENT)] Error collecting file information (%d)", dc.PID), err)
 	}
 	dc.OpenFile = openfile
 	dc.ProcessInfo = psinfo.NewProcessInfo(dc.PID)
@@ -51,4 +58,44 @@ func (kc *InputEventCandidate) GetNetworkInformation() network.NetworkInformatio
 
 func (kc *InputEventCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
+}
+
+func (kc *InputEventCandidate) HasBeenNotified() bool{
+	return kc.Notified
+}
+
+
+func (iec *InputEventCandidate) ToString() string {
+	if iec == nil {
+		return "<nil>"
+	}
+
+	var buf strings.Builder
+
+	buf.WriteString("╔════════════════════════════════════════════════════════════════╗\n")
+	buf.WriteString("║           INPUT EVENT CANDIDATE                                ║\n")
+	buf.WriteString("╚════════════════════════════════════════════════════════════════╝\n\n")
+
+	// Process Information
+	buf.WriteString(iec.ProcessInfo.ToString())
+
+	// Network Information
+	buf.WriteString(iec.NetworkInfo.ToString())
+
+	// File Information
+	buf.WriteString(iec.OpenFile.ToString())
+
+	return buf.String()
+}
+
+func (kc *InputEventCandidate) SetKernelInformation(moduleName string, timestamp uint64, comm string) {
+	// DO nothing, as this method is not applicable for InputEventCandidate
+}
+
+func (kc *InputEventCandidate) SetGraphicalInformation(socketPath string) {
+	// DO nothing, as this method is not applicable for InputEventCandidate
+}
+
+func (kc *InputEventCandidate) SetNotified() {
+	kc.Notified = true
 }

@@ -3,108 +3,115 @@ package graphicalinput
 import (
 	"fmt"
 	"os"
-	"strconv"
-	"strings"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/ebpf"
+
+	"github.com/BurntSushi/xgbutil"
+	"github.com/BurntSushi/xgbutil/ewmh"
 )
 
-type GraphicalScanner struct{}
-
-var knownSafeProcesses = []string{
-	"firefox", "gnome-shell", "code", "xterm", "kitty",
-	"alacritty", "nautilus", "Xwayland", "plasma", "kwin",
-	"sway", "waybar", "mutter", "gdm", "weston",
+type GraphicalScanner struct {
+	visibleX11Windows map[int]bool
+	x11Pids           map[int]bool
+	x11Listener           *ebpf.X11SocketListener
 }
 
-func (s *GraphicalScanner) GetType() string {
-	return "Graphical"
+func NewGraphicalScanner() *GraphicalScanner {
+	listener, err := ebpf.NewX11SocketListener()
+	if err != nil {
+		return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool)}
+	}
+	go listener.ReadRingBufferItems() // Start reading events from the eBPF ring buffer in a separate goroutine
+	return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool), x11Listener: listener}
 }
 
-// Scan findet alle verdächtigen X11 Prozesse
+func (s *GraphicalScanner) GetType() candidates.CandidateType {
+	return candidates.Graphical
+}
+
 func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
-	pids, err := getX11PIDs()
+	if s.x11Listener == nil {
+		return nil, fmt.Errorf("x11 socket listener is not initialized")
+	}
+
+	// Update the list of currently visible X11 windows
+	currWindowPids, err := getActiveX11Windows()
+	if err != nil {
+		return nil, err
+	}
+	s.visibleX11Windows = make(map[int]bool)
+	for _, pid := range currWindowPids {
+		s.visibleX11Windows[pid] = true
+	}
+
+	var results []candidates.ICandidate
+
+	// Read the eBPF Ringbuffer events from the channel
+	for {
+		select {
+		case client, ok := <-s.x11Listener.Events:
+			if !ok {
+				return nil, fmt.Errorf("x11 event channel closed")
+			}
+
+			if !isValidX11Socket(client.Socket) {
+				continue
+			}
+
+			if s.visibleX11Windows[int(client.PID)] {
+				continue
+			}
+
+			if pidIsSherlog(int(client.PID)) {
+				continue
+			}
+			
+			newCandidate, err := candidates.CreateCandidate(candidates.Graphical, int(client.PID))
+			if err != nil {
+				continue
+			}
+			newCandidate.SetGraphicalInformation(client.Socket)
+
+			results = append(results, newCandidate)
+
+		default:
+			return results, nil
+		}
+	}
+}
+
+func isValidX11Socket(socketPath string) bool {
+	// TODO: Implement if config is set to check for valid X11 socket paths
+	return true
+}
+
+func pidIsSherlog(pid int) bool {
+	return (pid == os.Getpid())
+}
+
+// Get all list of PIDs of visible X11 windows using xgbutil and ewmh
+func getActiveX11Windows() ([]int, error) {
+
+	X, err := xgbutil.NewConn()
 	if err != nil {
 		return nil, err
 	}
 
-	var results []candidates.ICandidate
-	for _, pid := range pids {
-		// Vorfilter: nur verdächtige Prozesse als Candidate erstellen
-		name := getProcessName(pid)
-		if !isSuspicious(name) {
-			continue
-		}
-
-		new, err := candidates.CreateCandidate(candidates.Graphical, pid)
-		if err != nil {
-			continue
-		}
-		results = append(results, new)
-	}
-	return results, nil
-}
-
-// getX11PIDs findet alle PIDs die X11 Socket offen haben UND libXi.so geladen haben
-func getX11PIDs() ([]int, error) {
-	entries, err := os.ReadDir("/proc")
+	windows, err := ewmh.ClientListGet(X)
 	if err != nil {
 		return nil, err
 	}
 
 	var pids []int
-	for _, entry := range entries {
-		pid, err := strconv.Atoi(entry.Name())
-		if err != nil {
-			continue
-		}
-		if hasX11Socket(pid) && hasXInputLib(pid) {
-			pids = append(pids, pid)
+	for _, win := range windows {
+		pid, err := ewmh.WmPidGet(X, win)
+		if err == nil && pid > 0 {
+			pids = append(pids, int(pid))
+		} else if err != nil {
+			fmt.Printf("Error occurred while fetching PID for window %v: %v\n", win, err)
 		}
 	}
+
 	return pids, nil
-}
-
-// hasX11Socket prüft ob Prozess mit Xorg verbunden ist
-func hasX11Socket(pid int) bool {
-	fdDir := fmt.Sprintf("/proc/%d/fd", pid)
-	entries, err := os.ReadDir(fdDir)
-	if err != nil {
-		return false
-	}
-	for _, entry := range entries {
-		link, err := os.Readlink(fdDir + "/" + entry.Name())
-		if err != nil {
-			continue
-		}
-		if strings.Contains(link, ".X11-unix") {
-			return true
-		}
-	}
-	return false
-}
-
-// hasXInputLib prüft ob Prozess libXi.so geladen hat (XInput2)
-func hasXInputLib(pid int) bool {
-	data, _ := os.ReadFile(fmt.Sprintf("/proc/%d/maps", pid))
-	return strings.Contains(string(data), "libXi.so")
-}
-
-// getProcessName liest den Prozessnamen aus /proc/<pid>/comm
-func getProcessName(pid int) string {
-	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/comm", pid))
-	if err != nil {
-		return "Unknown"
-	}
-	return strings.TrimSpace(string(data))
-}
-
-// isSuspicious prüft ob ein Prozess verdächtig ist
-func isSuspicious(name string) bool {
-	for _, safe := range knownSafeProcesses {
-		if strings.EqualFold(name, safe) {
-			return false
-		}
-	}
-	return true
 }

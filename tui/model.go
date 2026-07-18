@@ -1,6 +1,15 @@
 package tui
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"slices"
+	"strings"
+	"time"
+
 	tea "github.com/charmbracelet/bubbletea"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
@@ -14,6 +23,7 @@ const (
 	scoreBarSize = 12
 	typeWidth    = 9
 	riskWidth    = scoreBarSize + 7
+	refreshEvery = 2 * time.Second
 )
 
 type viewMode int
@@ -31,6 +41,19 @@ type Model struct {
 	width        int
 	height       int
 	mode         viewMode
+	socketPath   string
+	connected    bool
+	status       string
+	lastUpdate   time.Time
+}
+
+type refreshMsg struct{}
+
+type loadedMsg struct {
+	response  api.ProcessesResponse
+	err       error
+	connected bool
+	status    string
 }
 
 type detailItem struct {
@@ -40,11 +63,12 @@ type detailItem struct {
 }
 
 func NewModel() Model {
-	response := api.DummyProcessesResponse()
 	return Model{
-		candidates: response.Candidates,
+		candidates: nil,
 		width:      1,
 		height:     1,
+		socketPath: api.DefaultSocketPath(),
+		status:     "offline: waiting for live data",
 	}
 }
 
@@ -58,11 +82,26 @@ func Run() error {
 }
 
 func (m Model) Init() tea.Cmd {
-	return nil
+	return fetchProcessesCmd(m.socketPath)
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case refreshMsg:
+		return m, fetchProcessesCmd(m.socketPath)
+	case loadedMsg:
+		m.lastUpdate = time.Now()
+		if msg.err != nil {
+			m.connected = false
+			m.status = msg.status + ": " + msg.err.Error()
+			return m, tea.Tick(refreshEvery, func(time.Time) tea.Msg { return refreshMsg{} })
+		}
+		m.candidates = sortedCandidatesByRisk(msg.response.Candidates)
+		m.connected = msg.connected
+		m.status = msg.status
+		m.keepSelectedVisible()
+		m.keepDetailScrollValid()
+		return m, tea.Tick(refreshEvery, func(time.Time) tea.Msg { return refreshMsg{} })
 	case tea.WindowSizeMsg:
 		m.width = max(1, msg.Width)
 		m.height = max(1, msg.Height)
@@ -115,6 +154,61 @@ func (m Model) View() string {
 	return m.renderDashboard(width)
 }
 
+func fetchProcessesCmd(socketPath string) tea.Cmd {
+	return func() tea.Msg {
+		conn, err := dialAPISocket(socketPath)
+		if err != nil {
+			return loadedMsg{err: err, status: "offline: api socket unavailable"}
+		}
+		defer conn.Close()
+
+		if _, err := fmt.Fprintln(conn, "GET /processes"); err != nil {
+			return loadedMsg{err: err, status: "offline: request failed"}
+		}
+
+		payload, err := io.ReadAll(conn)
+		if err != nil {
+			return loadedMsg{err: err, status: "offline: response failed"}
+		}
+
+		var response struct {
+			Candidates []api.ProcessCandidate `json:"candidates"`
+			Error      string                 `json:"error"`
+		}
+		if err := json.Unmarshal(payload, &response); err != nil {
+			return loadedMsg{err: err, status: "offline: invalid api response"}
+		}
+		if response.Error != "" {
+			return loadedMsg{err: errors.New(response.Error), status: "offline: api reported error"}
+		}
+
+		return loadedMsg{
+			response:  api.ProcessesResponse{Candidates: response.Candidates},
+			connected: true,
+			status:    fmt.Sprintf("live: %d candidate(s)", len(response.Candidates)),
+		}
+	}
+}
+
+func dialAPISocket(primaryPath string) (net.Conn, error) {
+	paths := []string{primaryPath}
+	const rootSocketPath = "/tmp/sherlog-0.sock"
+	if primaryPath != rootSocketPath {
+		paths = append(paths, rootSocketPath)
+	}
+
+	attempts := make([]string, 0, len(paths))
+	for _, path := range paths {
+		conn, err := net.Dial("unix", path)
+		if err == nil {
+			return conn, nil
+		}
+		attempts = append(attempts, fmt.Sprintf("%s (%v)", path, err))
+	}
+
+	return nil, errors.New(strings.Join(attempts, "; "))
+}
+
 func (m *Model) keepSelectedVisible() {
 	if m.selected < m.scroll {
 		m.scroll = m.selected
@@ -137,10 +231,16 @@ func (m *Model) scrollDetail(delta int) {
 }
 
 func (m *Model) keepDetailScrollValid() {
-	contentWidth := clamp(m.width, minWidth, targetWidth) - 4
+	contentWidth := max(0, max(1, m.width)-4)
 	contentHeight := max(0, m.height-8)
 	maxScroll := maxDetailScroll(len(m.detailLines(contentWidth)), contentHeight)
 	m.detailScroll = clamp(m.detailScroll, 0, maxScroll)
+}
+
+func (m Model) detailLines(width int) []string {
+	candidate := m.selectedCandidate()
+	lines := []string{}
+	return appendDetailItems(lines, detailItems(candidate), width)
 }
 
 func (m Model) visibleDataRows() int {
@@ -166,4 +266,15 @@ func (m Model) selectedCandidate() api.ProcessCandidate {
 		return m.candidates[0]
 	}
 	return m.candidates[m.selected]
+}
+
+func sortedCandidatesByRisk(candidates []api.ProcessCandidate) []api.ProcessCandidate {
+	sorted := append([]api.ProcessCandidate(nil), candidates...)
+	slices.SortStableFunc(sorted, func(a, b api.ProcessCandidate) int {
+		if a.Score != b.Score {
+			return b.Score - a.Score
+		}
+		return a.Process.PID - b.Process.PID
+	})
+	return sorted
 }

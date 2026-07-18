@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warning</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="desktop">
+      <button id="warningButton" class="invisible-button" type="button" aria-label="Warnung anzeigen"></button>
+    </main>
+
+    <div id="warningOverlay" class="overlay is-hidden">
+      <section class="warning-box" role="alertdialog" aria-labelledby="warningTitle" aria-modal="true">
+        <p class="warning-label">Warnung</p>
+        <h1 id="warningTitle">Logger gefunden</h1>
+        <p class="warning-text">
+          Ein Logger wurde im System erkannt. Eingaben können aufgezeichnet werden.
+        </p>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
