@@ -8,10 +8,15 @@ import (
 	_ "embed"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/detectionSignals"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/notifications"
+)
+
+const (
+	keyloggerNotificationTitle   = "Potential Keylogger Found"
+	keyloggerNotificationMessage = "Please open the Sherlog TUI"
+	highScoreThreshold           = 60
 )
 
 type Analyzer struct {
@@ -21,28 +26,13 @@ type Analyzer struct {
 }
 
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
-	score := 0
-	for _, finding := range detectionSignals.ForCandidate(candidate) {
-		logger.AppLogger.Info(fmt.Sprintf("[Analyze] %s -> %s", finding.Name, finding.Target))
+	findings := detectionSignals.ForCandidate(candidate)
+	logFindings(findings)
 
-	}
-	if !candidate.HasBeenNotified(){
-			this.notificationServer.SendNotification("Potential Keylogger Found", "Please open the Sherlog TUI", "")
-			candidate.SetNotified()
-	}
-	if check.NetworkCheck(candidate) {
-		score += 80
-	}
-	if check.WriteAccessCheck(candidate) {
-		score += 20
-	}
-	if check.LongTimeInputEventCheck(candidate) {
-		score += 30
-	}
-	// REMOVE THIS AFTER DEMO
-	if score >= 60 {
+	score := scoreCandidate(findings)
+	if score >= highScoreThreshold {
+		this.notifyCandidate(candidate)
 		logger.AppLogger.Info(fmt.Sprintf("[ANALYZE] Found very sus process (%d)", candidate.GetPID()))
-		// Only notify once per candidate check if nil or false
 	}
 }
 
@@ -67,4 +57,13 @@ func (this *Analyzer) BigAnalyze() {
 
 	}
 
+}
+
+func (this *Analyzer) notifyCandidate(candidate candidates.ICandidate) {
+	if candidate.HasBeenNotified() {
+		return
+	}
+
+	this.notificationServer.SendNotification(keyloggerNotificationTitle, keyloggerNotificationMessage, "")
+	candidate.SetNotified()
 }

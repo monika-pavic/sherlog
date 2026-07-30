@@ -13,16 +13,15 @@ import (
 )
 
 type InputEventCandidate struct {
-	mu              sync.Mutex
-	PID             int
-	EventFiles      []string
-	OpenedAt        time.Time
-	LastSeenAt      time.Time
-	ClosedAt        *time.Time
-	ProcessInfo     psinfo.ProcessInfo
-	NetworkInfo     network.NetworkInformation
-	OpenFile        files.FileInformation
-	Notified bool
+	mu          sync.Mutex
+	PID         int
+	EventFiles  []string
+	OpenedAt    time.Time
+	ClosedAt    *time.Time
+	ProcessInfo psinfo.ProcessInfo
+	NetworkInfo network.NetworkInformation
+	OpenFile    files.FileInformation
+	Notified    bool
 }
 
 func (dc *InputEventCandidate) Collect() {
@@ -60,10 +59,9 @@ func (kc *InputEventCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
 }
 
-func (kc *InputEventCandidate) HasBeenNotified() bool{
+func (kc *InputEventCandidate) HasBeenNotified() bool {
 	return kc.Notified
 }
-
 
 func (iec *InputEventCandidate) ToString() string {
 	if iec == nil {
