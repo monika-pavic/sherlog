@@ -3,4 +3,4 @@ internal/ebpf/vmlinux.h
 internal/ebpf/*bpfel.o
 internal/ebpf/*bpfel.go
 sherlog-tui
-app.log
+logs/app.log
