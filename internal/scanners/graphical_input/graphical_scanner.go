@@ -6,24 +6,23 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/ebpf"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
 
 	"github.com/BurntSushi/xgbutil"
 	"github.com/BurntSushi/xgbutil/ewmh"
 )
 
 type GraphicalScanner struct {
-	visibleX11Windows map[int]bool
-	x11Pids           map[int]bool
-	x11Listener           *ebpf.X11SocketListener
+	x11Listener *ebpf.X11SocketListener
 }
 
 func NewGraphicalScanner() *GraphicalScanner {
 	listener, err := ebpf.NewX11SocketListener()
 	if err != nil {
-		return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool)}
+		return &GraphicalScanner{}
 	}
 	go listener.ReadRingBufferItems() // Start reading events from the eBPF ring buffer in a separate goroutine
-	return &GraphicalScanner{visibleX11Windows: make(map[int]bool), x11Pids: make(map[int]bool), x11Listener: listener}
+	return &GraphicalScanner{x11Listener: listener}
 }
 
 func (s *GraphicalScanner) GetType() candidates.CandidateType {
@@ -40,10 +39,6 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.visibleX11Windows = make(map[int]bool)
-	for _, pid := range currWindowPids {
-		s.visibleX11Windows[pid] = true
-	}
 
 	var results []candidates.ICandidate
 
@@ -59,14 +54,14 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 				continue
 			}
 
-			if s.visibleX11Windows[int(client.PID)] {
+			if helpers.Contains(currWindowPids, func(pid int) bool { return pid == int(client.PID) }) {
 				continue
 			}
 
 			if pidIsSherlog(int(client.PID)) {
 				continue
 			}
-			
+
 			newCandidate, err := candidates.CreateCandidate(candidates.Graphical, int(client.PID))
 			if err != nil {
 				continue

@@ -7,7 +7,7 @@ import (
 
 func logFindings(findings []detectionSignals.Finding) {
 	for _, finding := range findings {
-		logger.AppLogger.Info("[Analyze] " + finding.Name + " -> " + finding.Target)
+		logger.AppLogger.Debug("[Analyze] " + finding.Name + " -> " + finding.Target)
 	}
 }
 
