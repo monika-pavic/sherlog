@@ -7,6 +7,7 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/ebpf"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 
 	"github.com/BurntSushi/xgbutil"
 	"github.com/BurntSushi/xgbutil/ewmh"
@@ -39,13 +40,14 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 	if err != nil {
 		return nil, err
 	}
-
+	logger.AppLogger.Debug(fmt.Sprintf("[SCANNER(GRAPHICAL)] open windows: %v", currWindowPids))
 	var results []candidates.ICandidate
 
 	// Read the eBPF Ringbuffer events from the channel
 	for {
 		select {
 		case client, ok := <-s.x11Listener.Events:
+			logger.AppLogger.Debug(fmt.Sprintf("[SCANNER(GRAPHICAL)] registered x11 client: %d", client.PID))
 			if !ok {
 				return nil, fmt.Errorf("x11 event channel closed")
 			}
