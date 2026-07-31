@@ -2,6 +2,7 @@ package candidates
 
 import (
 	"fmt"
+	"net"
 	"strings"
 	"sync"
 
@@ -93,4 +94,38 @@ func (kc *GraphicalCandidate) SetGraphicalInformation(socketPath string) {
 
 func (kc *GraphicalCandidate) SetNotified() {
 	kc.Notified = true
+}
+
+func resolveDNS(addr string) string {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		if logger.AppLogger != nil {
+			logger.AppLogger.Debug(fmt.Sprintf("resolveDNS skip %q: %v", addr, err))
+		}
+		return ""
+	}
+
+	host = strings.Trim(host, "[]")
+	if logger.AppLogger != nil {
+		logger.AppLogger.Debug(fmt.Sprintf("resolveDNS lookup %s", host))
+	}
+
+	names, err := net.LookupAddr(host)
+	if err != nil {
+		if logger.AppLogger != nil {
+			logger.AppLogger.Debug(fmt.Sprintf("resolveDNS %s failed: %v", host, err))
+		}
+		return ""
+	}
+	if len(names) == 0 {
+		if logger.AppLogger != nil {
+			logger.AppLogger.Debug(fmt.Sprintf("resolveDNS %s returned no results", host))
+		}
+		return ""
+	}
+	if logger.AppLogger != nil {
+		logger.AppLogger.Debug(fmt.Sprintf("resolveDNS %s -> %v", host, names))
+	}
+	return strings.TrimSuffix(names[0], ".")
+
 }
