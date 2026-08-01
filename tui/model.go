@@ -49,6 +49,7 @@ type Model struct {
 	lastUpdate        time.Time
 	whitelistEntries  []string
 	whitelistSelected int
+	allCandidates     []api.ProcessCandidate
 }
 
 type refreshMsg struct{}
@@ -68,11 +69,12 @@ type detailItem struct {
 
 func NewModel() Model {
 	return Model{
-		candidates: nil,
-		width:      1,
-		height:     1,
-		socketPath: api.DefaultSocketPath(),
-		status:     "offline: waiting for live data",
+		candidates:       nil,
+		width:            1,
+		height:           1,
+		socketPath:       api.DefaultSocketPath(),
+		status:           "offline: waiting for live data",
+		whitelistEntries: store.GlobalWhitelist.List(),
 	}
 }
 
@@ -94,12 +96,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case refreshMsg:
 		return m, fetchProcessesCmd(m.socketPath)
 	case loadedMsg:
+		m.allCandidates = msg.response.Candidates
 		filtered := make([]api.ProcessCandidate, 0)
 		for _, c := range msg.response.Candidates {
 			if !store.GlobalWhitelist.Contains(c.Process.Name) {
 				filtered = append(filtered, c)
 			}
 		}
+		m.candidates = filtered
 		m.candidates = sortedCandidatesByRisk(filtered)
 		m.connected = msg.connected
 		m.status = msg.status
@@ -119,6 +123,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if len(m.candidates) > 0 {
 				name := m.selectedCandidate().Process.Name
 				store.GlobalWhitelist.Add(name)
+				m.whitelistEntries = store.GlobalWhitelist.List()
 				go sendWhitelistRequest(m.socketPath, name)
 			}
 		case "w":

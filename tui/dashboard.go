@@ -213,6 +213,14 @@ func (m Model) renderProcessDetails(width int, height int) string {
 	lines = append(lines, "")
 	lines = append(lines, compactEvidenceLines(candidate, contentWidth)...)
 
+	lines = append(lines, fullWidthLines...)
+	lines = append(lines, "")
+	lines = append(lines, compactEvidenceLines(candidate, contentWidth)...)
+	lines = append(lines, "")
+	for _, tipLine := range wrapText(riskTip(candidate.Score, candidate.Type), contentWidth) {
+		lines = append(lines, riskStyle(candidate.Score, false).Render(tipLine))
+	}
+
 	return renderBox("Details", width, height, lines)
 }
 
@@ -236,18 +244,48 @@ func (m Model) processPositionTitle() string {
 }
 
 func (m Model) renderWhitelistView(width int) string {
-	lines := []string{}
+	contentHeight := max(1, m.height-2)
+	helpHeight := 1
+	usableHeight := max(1, contentHeight-helpHeight)
+
+	gap := 1
+	boxWidth := width/2 - gap
+	boxHeight := max(7, usableHeight/2)
+
+	contentWidth := boxWidth - 4
+	lines := []string{headerStyle.Render(whitelistHeader(contentWidth))}
+
 	if len(m.whitelistEntries) == 0 {
-		lines = append(lines, "No entries in whitelist")
+		lines = append(lines, infoStyle.Render("No entries in whitelist"))
 	} else {
 		for i, name := range m.whitelistEntries {
-			if i == m.whitelistSelected {
-				lines = append(lines, "> "+name)
-			} else {
-				lines = append(lines, "  "+name)
-			}
+			score, active := m.whitelistRisk(name)
+			lines = append(lines, whitelistRow(name, score, active, i == m.whitelistSelected, contentWidth))
 		}
 	}
-	help := helpStyle.Render(Navigationtext)
-	return renderBox("Whitelist", width, m.height-2, lines) + "\n" + m.statusLine(width) + "\n" + help
+
+	box := renderBoxWithRightTitle("Whitelist", m.whitelistPositionTitle(), boxWidth, boxHeight, lines)
+
+	boxLines := strings.Count(box, "\n") + 1
+	filler := strings.Repeat("\n", max(0, usableHeight-boxLines))
+
+	help := helpStyle.Render(WhitelistText)
+	return box + filler + "\n" + m.statusLine(width) + "\n" + help
+}
+
+func (m Model) whitelistPositionTitle() string {
+	total := len(m.whitelistEntries)
+	if total == 0 {
+		return "0 of 0"
+	}
+	return fmt.Sprintf("%d of %d", m.whitelistSelected+1, total)
+}
+
+func (m Model) whitelistRisk(name string) (int, bool) {
+	for _, c := range m.allCandidates {
+		if c.Process.Name == name {
+			return c.Score, true
+		}
+	}
+	return 0, false
 }
