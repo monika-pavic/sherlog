@@ -35,7 +35,7 @@ func Test_readFlags(t *testing.T) {
 
 	// content of the file
 	content := `pos:    0
-	flags: 02000001
+	flags: 0200001
 	mnt_id: 27
 	`
 	err := os.WriteFile(path, []byte(content), 0644) //put the content into the file
@@ -62,7 +62,7 @@ func Test_readFlags_noFlags(t *testing.T) {
 	path := filepath.Join(dir, "fdinfo")
 
 	content := `pos:    0
-	flags: 02000001
+	mnt_id: 27
 	`
 	err := os.WriteFile(path, []byte(content), 0644)
 	if err != nil {

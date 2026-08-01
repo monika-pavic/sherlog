@@ -45,7 +45,9 @@ func (ni *NetworkInformation) ToString() string {
 	} else {
 		buf.WriteString(fmt.Sprintf("  %-8s %-20s %-20s %-10s %-15s %-15s\n",
 			"PID", "Local Address", "Remote Address", "Protocol", "State", "Inode"))
-		buf.WriteString("  " + strings.Repeat("-", 98) + "\n")
+		buf.WriteString("  ")
+		buf.WriteString(strings.Repeat("-", 98))
+		buf.WriteString("\n")
 
 		for _, conn := range ni.NetworkConnections {
 			buf.WriteString(fmt.Sprintf("  %-8d %-20s %-20s %-10s %-15s %-15d\n",
@@ -59,7 +61,9 @@ func (ni *NetworkInformation) ToString() string {
 		buf.WriteString("  (none)\n")
 	} else {
 		buf.WriteString(fmt.Sprintf("  %-8s %-15s\n", "PID", "Inode"))
-		buf.WriteString("  " + strings.Repeat("-", 25) + "\n")
+		buf.WriteString("  ")
+		buf.WriteString(strings.Repeat("-", 25))
+		buf.WriteString("\n")
 
 		for _, ref := range ni.SocketRefs {
 			buf.WriteString(fmt.Sprintf("  %-8d %-15d\n", ref.PID, ref.Inode))
@@ -210,6 +214,10 @@ func resolveConnection(tablePath string, protocol string, inode uint64) (*Networ
 		}
 
 		return &conn, nil
+	}
+
+	if err := scanner.Err(); err != nil {
+		return nil, err
 	}
 
 	//if nothing found:

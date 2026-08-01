@@ -21,6 +21,7 @@ type InputEventCandidate struct {
 	ProcessInfo psinfo.ProcessInfo
 	NetworkInfo network.NetworkInformation
 	OpenFile    files.FileInformation
+	AccessCount int
 	Notified    bool
 }
 

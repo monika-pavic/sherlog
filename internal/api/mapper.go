@@ -1,21 +1,15 @@
 package api
 
 import (
+	"strings"
+
 	psutil "github.com/shirou/gopsutil/v4/process"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/detectionSignals"
 )
-
-func calculateScore(pc *ProcessCandidate) int {
-	return scoreSignals(pc.Signals) +
-		scoreDevInput(pc.DevInput) +
-		scoreGraphical(pc.Graphical) +
-		scoreKernel(pc.Kernel)
-}
 
 // MapProcessInfo converts the internal psinfo model into the API DTO.
 // The internal model currently exposes Cmd and Uptime, so we map them to
@@ -88,11 +82,23 @@ func mapChildProcesses(children *[]*psutil.Process) []ChildProcess {
 // This extracts all the evidence (process info, network info, etc.) and maps it to the
 // API response structure.
 func MapCandidate(candidate candidates.ICandidate) ProcessCandidate {
+	return mapCandidate(candidate, nil)
+}
+
+func mapCandidate(candidate candidates.ICandidate, knownBinaryPaths []string) ProcessCandidate {
+	processInfo := candidate.GetProcessInformation()
 	pc := ProcessCandidate{
 		Type:    string(candidate.GetType()),
 		Score:   0, // Score will be calculated separately by calculateScore()
-		Process: MapProcessInfo(candidate.GetProcessInformation()),
-		Signals: mapSignals(candidate),
+		Process: MapProcessInfo(processInfo),
+	}
+
+	if isUnknownBinaryPath(processInfo.BinPath, knownBinaryPaths) {
+		pc.Signals = append(pc.Signals, SignalFinding{
+			Name:     "Unknown binary path",
+			Severity: "warn",
+			Target:   processInfo.BinPath,
+		})
 	}
 
 	// Map network information into the appropriate evidence type
@@ -131,11 +137,12 @@ func BuildProcessesResponseFromCandidates(candidateList []candidates.ICandidate)
 		Candidates: make([]ProcessCandidate, 0, len(candidateList)),
 	}
 
+	knownBinaryPaths := collectKnownBinaryPaths(candidateList)
 	for _, candidate := range candidateList {
 		if candidate == nil {
 			continue
 		}
-		pc := MapCandidate(candidate)
+		pc := mapCandidate(candidate, knownBinaryPaths)
 		resp.Candidates = append(resp.Candidates, pc)
 	}
 
@@ -160,67 +167,96 @@ func mapOpenFiles(fileInfo files.FileInformation) []OpenFile {
 	return result
 }
 
-func hasSignal(signals []SignalFinding, name string) bool {
-	for _, signal := range signals {
-		if signal.Name == name {
-			return true
-		}
-	}
-	return false
-}
-
-func scoreSignals(signals []SignalFinding) int {
-	if hasSignal(signals, "Keylogger threat") {
-		return 40
-	}
-	return 0
-}
-
-func scoreDevInput(devInput *DevInputEvidence) int {
-	if devInput == nil {
+func calculateScore(candidate *ProcessCandidate) int {
+	if candidate == nil {
 		return 0
 	}
 
 	score := 0
-	if len(devInput.NetworkConnections) > 0 {
-		score += 30
-	}
-	for _, openFile := range devInput.OpenFiles {
-		if openFile.Access == "write" || openFile.Access == "" {
-			score += 20
-			break
+
+	for _, signal := range candidate.Signals {
+		if strings.ToLower(strings.TrimSpace(signal.Name)) == "unknown binary path" {
+			score += 10
 		}
 	}
-	if len(devInput.OpenFiles) > 1 {
-		score += 20
+
+	if candidate.DevInput != nil {
+		if len(candidate.DevInput.OpenFiles) > 0 {
+			score += 40
+		}
+		if len(candidate.DevInput.NetworkConnections) > 0 {
+			score += 10
+		}
+		if len(candidate.DevInput.SocketRefs) > 0 {
+			score += 10
+		}
+		if len(candidate.DevInput.EventFiles) > 0 {
+			score += 50
+		}
 	}
+
+	if candidate.Graphical != nil {
+		if candidate.Graphical.X11SocketPath != "" {
+			score += 20
+		}
+		if len(candidate.Graphical.OpenFiles) > 0 {
+			score += 10
+		}
+		if len(candidate.Graphical.NetworkConnections) > 0 {
+			score += 10
+		}
+		if len(candidate.Graphical.SocketRefs) > 0 {
+			score += 10
+		}
+	}
+
+	if candidate.Kernel != nil {
+		if strings.TrimSpace(candidate.Kernel.ModuleName) != "" {
+			score += 60
+		}
+		if candidate.Kernel.RegisterTime != 0 {
+			score += 10
+		}
+	}
+
 	return score
 }
 
-func scoreGraphical(graphical *GraphicalEvidence) int {
-	if graphical != nil && len(graphical.NetworkConnections) > 0 {
-		return 30
+func isUnknownBinaryPath(path string, knownBinaryPaths []string) bool {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return false
 	}
-	return 0
+
+	lowerPath := strings.ToLower(path)
+	for _, knownPath := range knownBinaryPaths {
+		if lowerPath == strings.ToLower(strings.TrimSpace(knownPath)) {
+			return false
+		}
+	}
+
+	return true
 }
 
-func scoreKernel(kernel *KernelEvidence) int {
-	if kernel != nil {
-		return 100
-	}
-	return 0
-}
+func collectKnownBinaryPaths(candidateList []candidates.ICandidate) []string {
+	knownBinaryPaths := make([]string, 0, len(candidateList))
+	seen := make(map[string]struct{}, len(candidateList))
 
-func mapSignals(candidate candidates.ICandidate) []SignalFinding {
-	findings := detectionSignals.ForCandidate(candidate)
-	result := make([]SignalFinding, 0, len(findings))
-	for _, finding := range findings {
-		result = append(result, SignalFinding{
-			Name:     finding.Name,
-			Severity: finding.Severity,
-			Target:   finding.Target,
-			Evidence: append([]string(nil), finding.Evidence...),
-		})
+	for _, candidate := range candidateList {
+		if candidate == nil {
+			continue
+		}
+		path := strings.TrimSpace(candidate.GetProcessInformation().BinPath)
+		if path == "" {
+			continue
+		}
+		normalizedPath := strings.ToLower(path)
+		if _, exists := seen[normalizedPath]; exists {
+			continue
+		}
+		seen[normalizedPath] = struct{}{}
+		knownBinaryPaths = append(knownBinaryPaths, normalizedPath)
 	}
-	return result
+
+	return knownBinaryPaths
 }

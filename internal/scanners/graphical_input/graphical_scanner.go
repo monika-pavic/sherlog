@@ -90,7 +90,7 @@ func pidIsSherlog(pid int) bool {
 	return (pid == os.Getpid())
 }
 
-// Get all list of PIDs of visible X11 windows using xgbutil and ewmh
+// Get all list of PIDs of visible X11 windows using xgbutil and ewmh -> in checks
 func getActiveX11Windows() ([]int, error) {
 
 	X, err := xgbutil.NewConn()

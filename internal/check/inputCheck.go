@@ -1,15 +1,16 @@
 package check
 
 import (
-	"path/filepath"
+	"fmt"
 	"strings"
 	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
-const longInputEventThreshold = 30 * time.Minute
-const shortInputEventThreshold = 15 * time.Second
+const longInputEventThreshold = 20 * time.Minute
+const shortInputEventThreshold = 500 * time.Millisecond
 
 func NetworkCheck(candidate candidates.ICandidate) bool {
 	return len(candidate.GetNetworkInformation().NetworkConnections) != 0
@@ -26,26 +27,34 @@ func WriteAccessCheck(candidate candidates.ICandidate) bool {
 
 func LongTimeInputEventCheck(candidate candidates.ICandidate) bool {
 	duration, hasActiveInputEventDuration := activeInputEventDuration(candidate)
-	return hasActiveInputEventDuration && duration > longInputEventThreshold
+	result := hasActiveInputEventDuration && duration > longInputEventThreshold
+	debugInputEventLifetime("LongTimeInputEventCheck", candidate, duration, hasActiveInputEventDuration, result)
+	return result
 }
 
 func ShortTimeInputEventCheck(candidate candidates.ICandidate) bool {
 	duration, hasActiveInputEventDuration := activeInputEventDuration(candidate)
-	return hasActiveInputEventDuration && duration <= shortInputEventThreshold
+	result := hasActiveInputEventDuration && duration <= shortInputEventThreshold
+	debugInputEventLifetime("ShortTimeInputEventCheck", candidate, duration, hasActiveInputEventDuration, result)
+	return result
 }
 
 func activeInputEventDuration(candidate candidates.ICandidate) (time.Duration, bool) {
 	inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
 	if !isInputEventCandidate || inputCandidate.OpenedAt.IsZero() || inputCandidate.ClosedAt != nil {
+		debugInputEvent("activeInputEventDuration", candidate, "off")
 		return 0, false
 	}
 
 	reference := time.Now()
 	if reference.Before(inputCandidate.OpenedAt) {
+		debugInputEvent("activeInputEventDuration", candidate, "future")
 		return 0, false
 	}
 
-	return reference.Sub(inputCandidate.OpenedAt), true
+	duration := reference.Sub(inputCandidate.OpenedAt)
+	debugInputEvent("activeInputEventDuration", candidate, fmt.Sprintf("d=%s", duration))
+	return duration, true
 }
 
 func BurstWriteAfterInputStartCheck(candidate candidates.ICandidate) bool {
@@ -55,134 +64,62 @@ func BurstWriteAfterInputStartCheck(candidate candidates.ICandidate) bool {
 	}
 
 	for _, openFile := range candidate.GetOpenFileInformation().OpenFiles {
-		if openFile.Access == "write"  && openFile.OpenedAt.After(inputCandidate.OpenedAt) {
+		if openFile.Access == "write" || openFile.Access == "" {
 			return true
 		}
 	}
 	return false
 }
 
-func PersistentConnectionCheck(candidate candidates.ICandidate) bool {
-	inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
-	if !isInputEventCandidate || inputCandidate.OpenedAt.IsZero() || inputCandidate.ClosedAt != nil {
-		return false
-	}
-	for _, conn := range candidate.GetNetworkInformation().NetworkConnections {
-		if conn.EstablishedAt.After(inputCandidate.OpenedAt) {
-			return true
-		}
-	}
-	return false
-}
-
-func EstablishedAt(candidate candidates.ICandidate) (time.Time, bool) {
-	inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
-	if !isInputEventCandidate || inputCandidate.OpenedAt.IsZero() || inputCandidate.ClosedAt != nil {
-		return time.Time{}, false
-	}
-
-	earliestEstablished := time.Time{}
-	found := false // Tracker, ob wir überhaupt eine gültige Verbindung gefunden haben
-
-	for _, conn := range candidate.GetNetworkInformation().NetworkConnections {
-		if conn.EstablishedAt.After(inputCandidate.OpenedAt) {
-			if earliestEstablished.IsZero() || conn.EstablishedAt.Before(earliestEstablished) {
-				earliestEstablished = conn.EstablishedAt
-				found = true
+func UnknownBinaryCheck(candidate candidates.ICandidate, knownBinaryPaths []string) bool {
+	for _, openFile := range candidate.GetOpenFileInformation().OpenFiles {
+		if openFile.Access == "write" || openFile.Access == "" {
+			if isUnknownBinaryPath(openFile.Path, knownBinaryPaths) {
+				return true
 			}
 		}
 	}
-
-
-	return earliestEstablished, found
+	return false
 }
 
-// func SensitivePathWriteCheck(candidate candidates.ICandidate) bool {
-// 	inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
-// 	if !isInputEventCandidate || inputCandidate.OpenedAt.IsZero() || inputCandidate.ClosedAt != nil {
-// 		return false
-// 	}
+func isUnknownBinaryPath(path string, knownBinaryPaths []string) bool {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return false
+	}
 
-// 	for _, openFile := range candidate.GetOpenFileInformation().OpenFiles {
-// 		if (openFile.Access == "write" || openFile.Access == "") && isSensitivePath(openFile.Path) && openFile.OpenedAt.After(inputCandidate.OpenedAt) {
-// 			return true
-// 		}
-// 	}
-// 	return false
-// }
+	lowerPath := strings.ToLower(path)
+	for _, knownPath := range knownBinaryPaths {
+		if lowerPath == strings.ToLower(strings.TrimSpace(knownPath)) {
+			return false
+		}
+	}
 
+	return true
+}
 
+func debugInputEvent(scope string, candidate candidates.ICandidate, message string) {
+	if logger.AppLogger == nil {
+		return
+	}
 
-// // defaultSensitivePaths lists well-known sensitive files and directories.
-// // Files are specified as exact paths, directories end with a trailing '/'.
-// var defaultSensitivePaths = []string{
-// 	"/etc/passwd",
-// 	"/etc/shadow",
-// 	"/etc/hosts",
-// 	"/etc/hostname",
-// 	"/etc/resolv.conf",
-// 	// any file under /etc/ssh/ is sensitive
-// 	"/etc/ssh/",
-// }
+	if candidate == nil {
+		logger.AppLogger.Debug(fmt.Sprintf("[CHECK][%s] candidate=nil %s", scope, message))
+		return
+	}
 
-// // internal lookups derived from defaultSensitivePaths for fast checks.
-// var (
-// 	sensitiveFilesMap map[string]struct{}
-// 	sensitiveDirs      []string // cleaned dir prefixes (with trailing separator)
-// )
+	logger.AppLogger.Debug(fmt.Sprintf("[CHECK][%s] pid=%d type=%s %s", scope, candidate.GetPID(), candidate.GetType(), message))
+}
 
-// // init prepares fast-lookup structures. Keeps file vs directory semantics clear.
-// func init() {
-// 	sensitiveFilesMap = make(map[string]struct{}, len(defaultSensitivePaths))
-// 	for _, p := range defaultSensitivePaths {
-// 		if strings.HasSuffix(p, "/") {
-// 			// Keep directory prefixes normalized and with trailing separator
-// 			dir := filepath.Clean(p) + string(filepath.Separator)
-// 			sensitiveDirs = append(sensitiveDirs, dir)
-// 			continue
-// 		}
-// 		sensitiveFilesMap[filepath.Clean(p)] = struct{}{}
-// 	}
-// }
+func debugInputEventLifetime(scope string, candidate candidates.ICandidate, duration time.Duration, hasDuration bool, result bool) {
+	if logger.AppLogger == nil {
+		return
+	}
 
-// // normalizePath tries to return a stable, absolute path for comparisons.
-// // It prefers absolute + symlink-resolved paths, falling back to cleaned input.
-// func normalizePath(p string) string {
-// 	if p == "" {
-// 		return ""
-// 	}
-// 	// prefer Abs, but if it fails use Clean
-// 	if abs, err := filepath.Abs(p); err == nil {
-// 		p = abs
-// 	} else {
-// 		p = filepath.Clean(p)
-// 	}
-// 	// resolve symlinks when possible to avoid bypass via symlink
-// 	if eval, err := filepath.EvalSymlinks(p); err == nil {
-// 		p = eval
-// 	}
-// 	return p
-// }
+	if inputCandidate, ok := candidate.(*candidates.InputEventCandidate); ok {
+		logger.AppLogger.Debug(fmt.Sprintf("[CHECK][%s] pid=%d cnt=%d d=%s ok=%t", scope, candidate.GetPID(), inputCandidate.AccessCount, duration, result))
+		return
+	}
 
-// // isSensitivePath returns true when the given path refers to a known sensitive
-// // file or resides under a sensitive directory. The check normalizes the path
-// // and then tests for exact file matches and directory prefixes.
-// func isSensitivePath(path string) bool {
-// 	p := normalizePath(path)
-// 	if p == "" {
-// 		return false
-// 	}
-
-// 	// exact file match
-// 	if _, ok := sensitiveFilesMap[p]; ok {
-// 		return true
-// 	}
-
-// 	// directory prefix match
-// 	for _, dir := range sensitiveDirs {
-// 		if strings.HasPrefix(p, dir) {
-// 			return true
-// 		}
-// 	}
-// 	return false
-// }
+	logger.AppLogger.Debug(fmt.Sprintf("[CHECK][%s] pid=%d d=%s ok=%t", scope, candidate.GetPID(), duration, result))
+}
