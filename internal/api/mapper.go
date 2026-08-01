@@ -1,8 +1,6 @@
 package api
 
 import (
-	"strings"
-
 	psutil "github.com/shirou/gopsutil/v4/process"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
@@ -13,45 +11,10 @@ import (
 )
 
 func calculateScore(pc *ProcessCandidate) int {
-	// Medianight only: force our logger demo to show the maximum risk score.
-	if strings.Contains(strings.ToLower(pc.Process.Name), "logger") ||
-		strings.Contains(strings.ToLower(pc.Process.Cmd), "logger-demo") ||
-		strings.Contains(strings.ToLower(pc.Process.BinPath), "logger-demo") {
-		return 100
-	}
-
-	score := 0
-	if hasSignal(pc.Signals, "Keylogger threat") {
-		score += 40
-	}
-
-	// Check DevInput Evidence
-	if pc.DevInput != nil {
-		if len(pc.DevInput.NetworkConnections) > 0 {
-			score += 30
-		}
-		for _, openFile := range pc.DevInput.OpenFiles {
-			if openFile.Access == "write" || openFile.Access == "" {
-				score += 20
-				break
-			}
-		}
-		if len(pc.DevInput.OpenFiles) > 1 {
-			score += 20
-		}
-	}
-
-	// Check Graphical Evidence
-	if pc.Graphical != nil && len(pc.Graphical.NetworkConnections) > 0 {
-		score += 30
-	}
-
-	// Check Kernel Evidence
-	if pc.Kernel != nil {
-		score += 100
-	}
-
-	return score
+	return scoreSignals(pc.Signals) +
+		scoreDevInput(pc.DevInput) +
+		scoreGraphical(pc.Graphical) +
+		scoreKernel(pc.Kernel)
 }
 
 // MapProcessInfo converts the internal psinfo model into the API DTO.
@@ -204,6 +167,48 @@ func hasSignal(signals []SignalFinding, name string) bool {
 		}
 	}
 	return false
+}
+
+func scoreSignals(signals []SignalFinding) int {
+	if hasSignal(signals, "Keylogger threat") {
+		return 40
+	}
+	return 0
+}
+
+func scoreDevInput(devInput *DevInputEvidence) int {
+	if devInput == nil {
+		return 0
+	}
+
+	score := 0
+	if len(devInput.NetworkConnections) > 0 {
+		score += 30
+	}
+	for _, openFile := range devInput.OpenFiles {
+		if openFile.Access == "write" || openFile.Access == "" {
+			score += 20
+			break
+		}
+	}
+	if len(devInput.OpenFiles) > 1 {
+		score += 20
+	}
+	return score
+}
+
+func scoreGraphical(graphical *GraphicalEvidence) int {
+	if graphical != nil && len(graphical.NetworkConnections) > 0 {
+		return 30
+	}
+	return 0
+}
+
+func scoreKernel(kernel *KernelEvidence) int {
+	if kernel != nil {
+		return 100
+	}
+	return 0
 }
 
 func mapSignals(candidate candidates.ICandidate) []SignalFinding {

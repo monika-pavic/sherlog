@@ -7,6 +7,7 @@ import (
 )
 
 const longInputEventThreshold = 30 * time.Minute
+const shortInputEventThreshold = 15 * time.Second
 
 func NetworkCheck(candidate candidates.ICandidate) bool {
 	return len(candidate.GetNetworkInformation().NetworkConnections) != 0
@@ -22,14 +23,25 @@ func WriteAccessCheck(candidate candidates.ICandidate) bool {
 }
 
 func LongTimeInputEventCheck(candidate candidates.ICandidate) bool {
-	inputCandidate, ok := candidate.(*candidates.InputEventCandidate)
-	if !ok {
-		return false
+	duration, hasActiveInputEventDuration := activeInputEventDuration(candidate)
+	return hasActiveInputEventDuration && duration > longInputEventThreshold
+}
+
+func ShortTimeInputEventCheck(candidate candidates.ICandidate) bool {
+	duration, hasActiveInputEventDuration := activeInputEventDuration(candidate)
+	return hasActiveInputEventDuration && duration <= shortInputEventThreshold
+}
+
+func activeInputEventDuration(candidate candidates.ICandidate) (time.Duration, bool) {
+	inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
+	if !isInputEventCandidate || inputCandidate.OpenedAt.IsZero() || inputCandidate.ClosedAt != nil {
+		return 0, false
 	}
 
-	if inputCandidate.OpenedAt.IsZero() {
-		return false
+	reference := time.Now()
+	if reference.Before(inputCandidate.OpenedAt) {
+		return 0, false
 	}
 
-	return time.Since(inputCandidate.OpenedAt) > longInputEventThreshold
+	return reference.Sub(inputCandidate.OpenedAt), true
 }

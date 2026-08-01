@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
 type NetworkInformation struct {
@@ -336,16 +338,33 @@ func decodeTCPState(state string) string {
 func resolveDNS(addr string) string {
 	host, _, err := net.SplitHostPort(addr)
 	if err != nil {
+		if logger.AppLogger != nil {
+			logger.AppLogger.Debug(fmt.Sprintf("resolveDNS skip %q: %v", addr, err))
+		}
 		return ""
 	}
 
 	host = strings.Trim(host, "[]")
+	if logger.AppLogger != nil {
+		logger.AppLogger.Debug(fmt.Sprintf("resolveDNS lookup %s", host))
+	}
 
 	names, err := net.LookupAddr(host)
-	if err != nil || len(names) == 0 {
+	if err != nil {
+		if logger.AppLogger != nil {
+			logger.AppLogger.Debug(fmt.Sprintf("resolveDNS %s failed: %v", host, err))
+		}
 		return ""
 	}
-	fmt.Println(strings.TrimSuffix(names[0], "."))
+	if len(names) == 0 {
+		if logger.AppLogger != nil {
+			logger.AppLogger.Debug(fmt.Sprintf("resolveDNS %s returned no results", host))
+		}
+		return ""
+	}
+	if logger.AppLogger != nil {
+		logger.AppLogger.Debug(fmt.Sprintf("resolveDNS %s -> %v", host, names))
+	}
 	return strings.TrimSuffix(names[0], ".")
 
 }

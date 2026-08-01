@@ -11,6 +11,8 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
 )
 
+var keyloggerDemoNeedles = []string{"logger-demo", "mvp/logger", "mvp/demo/logger"}
+
 type Finding struct {
 	Name     string   `json:"name"`
 	Severity string   `json:"severity"`
@@ -53,6 +55,15 @@ func ForCandidate(candidate candidates.ICandidate) []Finding {
 			Severity: "warn",
 			Target:   "/dev/input/event*",
 			Evidence: []string{openedAtEvidence(candidate)},
+		})
+	}
+
+	if check.ShortTimeInputEventCheck(candidate) {
+		findings = append(findings, Finding{
+			Name:     "Fresh input access",
+			Severity: "info",
+			Target:   "/dev/input/event*",
+			Evidence: []string{activeLifetimeEvidence(candidate)},
 		})
 	}
 
@@ -116,11 +127,19 @@ func writeAccessEvidence(openFiles []files.OpenFile) []string {
 }
 
 func openedAtEvidence(candidate candidates.ICandidate) string {
-	inputCandidate, ok := candidate.(*candidates.InputEventCandidate)
-	if !ok || inputCandidate.OpenedAt.IsZero() {
+	openedAt, reference, hasCandidateLifetime := candidateLifetime(candidate)
+	if !hasCandidateLifetime {
 		return "opened-at not available"
 	}
-	return fmt.Sprintf("opened at %s (age: %s)", inputCandidate.OpenedAt.Format(time.RFC3339), time.Since(inputCandidate.OpenedAt).Round(time.Second))
+	return fmt.Sprintf("opened at %s (age: %s)", openedAt.Format(time.RFC3339), reference.Sub(openedAt).Round(time.Second))
+}
+
+func activeLifetimeEvidence(candidate candidates.ICandidate) string {
+	openedAt, reference, hasCandidateLifetime := candidateLifetime(candidate)
+	if !hasCandidateLifetime {
+		return "active lifetime not available"
+	}
+	return fmt.Sprintf("opened at %s (active for: %s)", openedAt.Format(time.RFC3339), reference.Sub(openedAt).Round(time.Second))
 }
 
 func keyloggerEvidence(name, cmdline, binPath string, writeFiles []string) []string {
@@ -138,27 +157,17 @@ func keyloggerEvidence(name, cmdline, binPath string, writeFiles []string) []str
 		matched = append(matched, value)
 	}
 
-	containsAny := func(value string, needles ...string) bool {
-		value = strings.ToLower(value)
-		for _, needle := range needles {
-			if strings.Contains(value, strings.ToLower(needle)) {
-				return true
-			}
-		}
-		return false
-	}
-
-	if containsAny(name, "logger-demo", "mvp/logger", "mvp/demo/logger") {
+	if containsAnyFold(name, keyloggerDemoNeedles...) {
 		add("process name: " + name)
 	}
-	if containsAny(cmdline, "logger-demo", "mvp/logger", "mvp/demo/logger") {
+	if containsAnyFold(cmdline, keyloggerDemoNeedles...) {
 		add("command line: " + cmdline)
 	}
-	if containsAny(binPath, "logger-demo", "mvp/logger", "mvp/demo/logger") {
+	if containsAnyFold(binPath, keyloggerDemoNeedles...) {
 		add("binary path: " + binPath)
 	}
 	for _, file := range writeFiles {
-		if containsAny(file, "keys.log") {
+		if containsAnyFold(file, "keys.log") {
 			add(file)
 		}
 	}
@@ -166,9 +175,36 @@ func keyloggerEvidence(name, cmdline, binPath string, writeFiles []string) []str
 	return matched
 }
 
+func containsAnyFold(value string, needles ...string) bool {
+	value = strings.ToLower(value)
+	for _, needle := range needles {
+		if strings.Contains(value, strings.ToLower(needle)) {
+			return true
+		}
+	}
+	return false
+}
+
 func fallback(value string, empty string) string {
 	if strings.TrimSpace(value) == "" {
 		return empty
 	}
 	return value
+}
+
+func candidateLifetime(candidate candidates.ICandidate) (time.Time, time.Time, bool) {
+	inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
+	if !isInputEventCandidate || inputCandidate.OpenedAt.IsZero() {
+		return time.Time{}, time.Time{}, false
+	}
+
+	reference := time.Now()
+	if inputCandidate.ClosedAt != nil {
+		reference = *inputCandidate.ClosedAt
+	}
+	if reference.Before(inputCandidate.OpenedAt) {
+		return time.Time{}, time.Time{}, false
+	}
+
+	return inputCandidate.OpenedAt, reference, true
 }

@@ -8,43 +8,40 @@ import (
 	_ "embed"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/detectionSignals"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/notifications"
+)
+
+const (
+	keyloggerNotificationTitle   = "Potential Keylogger Found"
+	keyloggerNotificationMessage = "Please open the Sherlog TUI"
+	highScoreThreshold           = 60
 )
 
 type Analyzer struct {
-	candidateList *[]candidates.ICandidate
-	candidateMu   *sync.Mutex
+	candidateList      *[]candidates.ICandidate
+	candidateMu        *sync.Mutex
+	notificationServer *notifications.NotificationServer
 }
 
 func (this *Analyzer) analyze(candidate candidates.ICandidate) {
-	score := 0
-	logger.AppLogger.Debug(fmt.Sprintf("[Analyze] Calculating Score for: %d(%s)\n", candidate.GetPID(), candidate.GetType()))
-	for _, finding := range detectionSignals.ForCandidate(candidate) {
-		logger.AppLogger.Info(fmt.Sprintf("[Analyze] %s -> %s", finding.Name, finding.Target))
-	}
-	if check.NetworkCheck(candidate) {
-		score += 80
-	}
-	if check.WriteAccessCheck(candidate) {
-		score += 20
-	}
-	if check.LongTimeInputEventCheck(candidate) {
-		score += 30
-	}
-	if score >= 70 {
+	findings := detectionSignals.ForCandidate(candidate)
+	logFindings(findings)
+
+	score := scoreCandidate(findings)
+	if score >= highScoreThreshold {
+		this.notifyCandidate(candidate)
 		logger.AppLogger.Info(fmt.Sprintf("[ANALYZE] Found very sus process (%d)", candidate.GetPID()))
 	}
 }
 
 func (this *Analyzer) BigAnalyze() {
-	logger.AppLogger.Info("[Analyze] Start Routine")
 
 	for true {
 		if this.candidateList != nil && len(*this.candidateList) > 0 {
 			this.candidateMu.Lock()
-			
+
 			logger.AppLogger.Info(fmt.Sprintf("[Analyze] Calculating scores for %d candidates", len(*this.candidateList)))
 			for _, candidate := range *this.candidateList {
 				this.analyze(candidate)
@@ -57,7 +54,16 @@ func (this *Analyzer) BigAnalyze() {
 			logger.AppLogger.Info("[Analyze] Waiting for candidates")
 		}
 		time.Sleep(5 * time.Second)
-		
+
 	}
 
+}
+
+func (this *Analyzer) notifyCandidate(candidate candidates.ICandidate) {
+	if candidate.HasBeenNotified() {
+		return
+	}
+
+	this.notificationServer.SendNotification(keyloggerNotificationTitle, keyloggerNotificationMessage, "")
+	candidate.SetNotified()
 }

@@ -31,6 +31,10 @@ tui:
   go build -o sherlog-tui cmd/sherlog-tui/main.go
   ./sherlog-tui
 
+notify:
+    go build -o notification-client cmd/notification-client/main.go
+    ./notification-client
+
 
 logger-demo:
   go build -o logger mvp/DEMO/logger-demo/main.go mvp/DEMO/logger-demo/mapCodes.go

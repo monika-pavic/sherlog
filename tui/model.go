@@ -12,7 +12,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/store"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/tui/store"
 )
 
 const (
@@ -105,6 +105,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.candidates = filtered
 		m.candidates = sortedCandidatesByRisk(filtered)
+		m.lastUpdate = time.Now()
+		if msg.err != nil {
+			m.connected = false
+			m.status = msg.status + ": " + msg.err.Error()
+			return m, tea.Tick(refreshEvery, func(time.Time) tea.Msg { return refreshMsg{} })
+		}
 		m.connected = msg.connected
 		m.status = msg.status
 		m.keepSelectedVisible()
@@ -145,9 +151,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.mode = listView
 			m.detailScroll = 0
 		case "up":
-			if m.mode == whitelistView && m.whitelistSelected > 0 {
-				m.whitelistSelected--
-			} else if m.mode == detailView {
+			if m.mode == detailView {
 				m.scrollDetail(-1)
 			} else if m.selected > 0 {
 				m.selected--
@@ -155,9 +159,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.keepSelectedVisible()
 			}
 		case "down":
-			if m.mode == whitelistView && m.whitelistSelected < len(m.whitelistEntries)-1 {
-				m.whitelistSelected++
-			} else if m.mode == detailView {
+			if m.mode == detailView {
 				m.scrollDetail(1)
 			} else if m.selected < len(m.candidates)-1 {
 				m.selected++
@@ -184,9 +186,6 @@ func (m Model) View() string {
 	width := max(1, m.width)
 	if m.mode == detailView {
 		return m.renderDetailView(width)
-	}
-	if m.mode == whitelistView {
-		return m.renderWhitelistView(width)
 	}
 	return m.renderDashboard(width)
 }

@@ -6,12 +6,12 @@ import (
 	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners"
 	graphicalinput "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/graphical_input"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/kernel"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/input_events"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/scanners/kernel"
 )
 
 type Aggregator struct {
@@ -45,6 +45,7 @@ func (this *Aggregator) AddScanner(scannerType ScannerType) error {
 	return nil
 }
 
+// Scans for new candidates and keeps already known input-event candidates in sync with the latest observations.
 func (this *Aggregator) BigScan() {
 	logger.AppLogger.Info("[SCAN] Start Routine")
 
@@ -58,6 +59,8 @@ func (this *Aggregator) BigScan() {
 				logger.AppLogger.Error(msg, err)
 				continue
 			}
+
+			this.syncCandidatesWithScanResults(res)
 
 			newCandidates := this.checkForNewCandidates(res)
 			if len(newCandidates) > 0 {
@@ -74,6 +77,39 @@ func (this *Aggregator) BigScan() {
 	}
 
 }
+
+// Updates existing input-event candidates with the latest event files found by the scanner.
+func (this *Aggregator) syncCandidatesWithScanResults(scanResults []candidates.ICandidate) {
+	if this.candidateList == nil {
+		return
+	}
+
+	this.candidateMu.Lock()
+	defer this.candidateMu.Unlock()
+
+	for _, scanCandidate := range scanResults {
+		if scanCandidate == nil {
+			continue
+		}
+
+		for _, existingCandidate := range *this.candidateList {
+			if existingCandidate == nil {
+				continue
+			}
+			if existingCandidate.GetPID() != scanCandidate.GetPID() || existingCandidate.GetType() != scanCandidate.GetType() {
+				continue
+			}
+
+			if inputCandidate, isInputCandidate := existingCandidate.(*candidates.InputEventCandidate); isInputCandidate {
+				if scanInputCandidate, scanIsInputCandidate := scanCandidate.(*candidates.InputEventCandidate); scanIsInputCandidate {
+					inputCandidate.EventFiles = append(inputCandidate.EventFiles[:0], scanInputCandidate.EventFiles...)
+				}
+			}
+			break
+		}
+	}
+}
+
 func (this *Aggregator) checkForNewCandidates(Candidates []candidates.ICandidate) []candidates.ICandidate {
 	if this.candidateList == nil {
 		return Candidates

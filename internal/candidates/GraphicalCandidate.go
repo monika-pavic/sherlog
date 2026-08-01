@@ -2,6 +2,7 @@ package candidates
 
 import (
 	"fmt"
+	"net"
 	"strings"
 	"sync"
 
@@ -12,12 +13,13 @@ import (
 )
 
 type GraphicalCandidate struct {
-	mu          sync.Mutex
-	PID         int
-	ProcessInfo psinfo.ProcessInfo
-	NetworkInfo network.NetworkInformation
-	OpenFile    files.FileInformation
-	X11SocketPath string
+	mu              sync.Mutex
+	PID             int
+	ProcessInfo     psinfo.ProcessInfo
+	NetworkInfo     network.NetworkInformation
+	OpenFile        files.FileInformation
+	X11SocketPath   string
+	Notified 		bool
 }
 
 func (gc *GraphicalCandidate) Collect() {
@@ -55,6 +57,10 @@ func (kc *GraphicalCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
 }
 
+func (kc *GraphicalCandidate) HasBeenNotified() bool{
+	return kc.Notified
+}
+
 func (iec *GraphicalCandidate) ToString() string {
 	if iec == nil {
 		return "<nil>"
@@ -84,4 +90,42 @@ func (kc *GraphicalCandidate) SetKernelInformation(moduleName string, timestamp 
 
 func (kc *GraphicalCandidate) SetGraphicalInformation(socketPath string) {
 	kc.X11SocketPath = socketPath
+}
+
+func (kc *GraphicalCandidate) SetNotified() {
+	kc.Notified = true
+}
+
+func resolveDNS(addr string) string {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		if logger.AppLogger != nil {
+			logger.AppLogger.Debug(fmt.Sprintf("resolveDNS skip %q: %v", addr, err))
+		}
+		return ""
+	}
+
+	host = strings.Trim(host, "[]")
+	if logger.AppLogger != nil {
+		logger.AppLogger.Debug(fmt.Sprintf("resolveDNS lookup %s", host))
+	}
+
+	names, err := net.LookupAddr(host)
+	if err != nil {
+		if logger.AppLogger != nil {
+			logger.AppLogger.Debug(fmt.Sprintf("resolveDNS %s failed: %v", host, err))
+		}
+		return ""
+	}
+	if len(names) == 0 {
+		if logger.AppLogger != nil {
+			logger.AppLogger.Debug(fmt.Sprintf("resolveDNS %s returned no results", host))
+		}
+		return ""
+	}
+	if logger.AppLogger != nil {
+		logger.AppLogger.Debug(fmt.Sprintf("resolveDNS %s -> %v", host, names))
+	}
+	return strings.TrimSuffix(names[0], ".")
+
 }

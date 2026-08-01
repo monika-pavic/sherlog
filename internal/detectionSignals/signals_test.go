@@ -15,8 +15,8 @@ func TestForCandidateBuildsDemoLoggerSignals(t *testing.T) {
 		PID: 42,
 		ProcessInfo: psinfo.ProcessInfo{
 			Name:    "logger-demo",
-			Cmd:     "/home/monika/sherlog/mvp/DEMO/logger-demo/main --watch",
-			BinPath: "/home/monika/sherlog/mvp/DEMO/logger-demo/main",
+			Cmd:     "/home/user/sherlog/mvp/DEMO/logger-demo/main --watch",
+			BinPath: "/home/user/sherlog/mvp/DEMO/logger-demo/main",
 		},
 		NetworkInfo: network.NetworkInformation{},
 		OpenFile: files.FileInformation{
@@ -41,5 +41,26 @@ func TestForCandidateBuildsDemoLoggerSignals(t *testing.T) {
 	}
 	if !demoFound {
 		t.Fatalf("expected keylogger threat finding")
+	}
+}
+
+func TestForCandidateBuildsFreshInputAccessSignal(t *testing.T) {
+	candidate := &candidates.InputEventCandidate{
+		PID:      7,
+		OpenedAt: time.Now().Add(-5 * time.Second),
+	}
+
+	findings := ForCandidate(candidate)
+
+	var freshFound bool
+	for _, finding := range findings {
+		if finding.Name == "Fresh input access" {
+			freshFound = true
+			break
+		}
+	}
+
+	if !freshFound {
+		t.Fatalf("expected fresh input access finding")
 	}
 }

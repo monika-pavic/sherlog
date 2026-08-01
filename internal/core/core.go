@@ -9,12 +9,18 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/config"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/notifications"
 )
 
 func RunSherlog(ctx context.Context) error {
 	cfg := config.Get()
 	if err := logger.Init(cfg.Logger); err != nil {
 		log.Fatal(err)
+	}
+
+	nf := notifications.NewNotificationServer()
+	if err := nf.Start(); err != nil {
+		panic(err)
 	}
 
 	logger.AppLogger.Info("Application started")
@@ -45,7 +51,7 @@ func RunSherlog(ctx context.Context) error {
 	collector := Collector{candidateList: &candidates_list, candidateMu: &candidateMu}
 	go collector.BigCollect()
 
-	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu}
+	analyzer := Analyzer{candidateList: &candidates_list, candidateMu: &candidateMu, notificationServer: nf}
 	go analyzer.BigAnalyze()
 	go func() {
 		if err := api.ListenAndServe(api.DefaultSocketPath()); err != nil {
