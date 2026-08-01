@@ -122,7 +122,34 @@ func (m Model) statusLine(width int) string {
 	if m.connected {
 		state = "connected  " + state
 	}
-	return truncate(helpStyle.Render(state), width)
+
+	plainWhitelist := fmt.Sprintf("Whitelist: %d", len(m.whitelistEntries))
+	whitelistText := plainWhitelist
+	if maxScore, hasRisk := m.maxWhitelistRisk(); hasRisk {
+		whitelistText = riskStyle(maxScore, false).Render(plainWhitelist)
+	}
+
+	leftText := truncate(state, width)
+	spacing := width - len([]rune(leftText)) - len([]rune(plainWhitelist))
+	if spacing < 1 {
+		return helpStyle.Render(leftText)
+	}
+	return helpStyle.Render(leftText) + strings.Repeat(" ", spacing) + whitelistText
+}
+
+func (m Model) maxWhitelistRisk() (int, bool) {
+	highest := -1
+	for _, name := range m.whitelistEntries {
+		for _, c := range m.allCandidates {
+			if c.Process.Name == name && c.Score > highest {
+				highest = c.Score
+			}
+		}
+	}
+	if highest < 0 {
+		return 0, false
+	}
+	return highest, true
 }
 
 func scoreWarningBanner(score int, width int) string {
@@ -738,4 +765,86 @@ func min(a, b int) int {
 		return a
 	}
 	return b
+}
+
+func whitelistHeader(width int) string {
+	nameWidth := max(1, width-2-riskWidth-2)
+	return truncate(fmt.Sprintf("  %-*s Risk", nameWidth, "Name"), width)
+}
+
+func whitelistRow(name string, score int, active bool, selected bool, width int) string {
+	prefix := "  "
+	if selected {
+		prefix = "> "
+	}
+	nameWidth := max(1, width-len(prefix)-riskWidth-2)
+	left := fmt.Sprintf("%s%-*s ", prefix, nameWidth, truncate(name, nameWidth))
+
+	if !active {
+		if selected {
+			return selectedStyle.Render(left)
+		}
+		return left
+	}
+
+	scoreText := fmt.Sprintf("%3d%%", score)
+	riskGap := " "
+	if selected {
+		riskGap = selectedStyle.Render(riskGap)
+	}
+	risk := riskStyle(score, selected).Render(scoreText) + riskGap + processRiskBar(score, scoreBarSize, selected)
+
+	if selected {
+		return selectedStyle.Render(left) + risk
+	}
+	return left + risk
+}
+
+func riskTip(score int, candidateType string) string {
+	switch candidateType {
+	case "input":
+		switch {
+		case score < 10:
+			return "Tip: Low risk. Keep monitoring, no action needed."
+		case score < 33:
+			return "Tip: Moderate risk. Check which /dev/input files are open; whitelist (l) if known-safe."
+		case score < 67:
+			return "Tip: Elevated risk. Verify the binary path and confirm this process should read raw keyboard/mouse input."
+		default:
+			return "Tip: High risk. This process is actively reading input events - investigate immediately before deciding whether to terminate it."
+		}
+	case "graphical":
+		switch {
+		case score < 10:
+			return "Tip: Low risk. Keep monitoring, no action needed."
+		case score < 33:
+			return "Tip: Moderate risk. Check the X11 socket connection; whitelist (l) if known-safe."
+		case score < 67:
+			return "Tip: Elevated risk. Verify the binary path and confirm this process should connect to the X11 display."
+		default:
+			return "Tip: High risk. This process is connected to the X11 socket without an associated window - investigate immediately before deciding whether to terminate it."
+		}
+	case "kernel":
+		switch {
+		case score < 10:
+			return "Tip: Low risk. Keep monitoring, no action needed."
+		case score < 33:
+			return "Tip: Moderate risk. Check which kernel module was loaded; whitelist (l) if known-safe."
+		case score < 67:
+			return "Tip: Elevated risk. Verify the kernel module name and confirm you installed it intentionally."
+		default:
+			return "Tip: High risk. An unrecognized kernel module is hooking keyboard events - investigate immediately before deciding whether to remove it (rmmod)."
+		}
+	default:
+		switch {
+		case score < 10:
+			return "Tip: Low risk. Keep monitoring, no action needed."
+		case score < 33:
+			return "Tip: Moderate risk. Whitelist (l) if this process is known-safe."
+		case score < 67:
+			return "Tip: Elevated risk. Verify the binary path before proceeding."
+		default:
+			return "Tip: High risk. Investigate immediately."
+		}
+	}
 }
