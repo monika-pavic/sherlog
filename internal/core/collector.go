@@ -55,6 +55,7 @@ func (c *Collector) updateInputEventCandidateLifetime(can candidates.ICandidate)
 			state.closedAt = nil
 			state.active = true
 		}
+		inputCandidate.AccessCount++
 	} else if state.active {
 		closedAt := now
 		state.closedAt = &closedAt

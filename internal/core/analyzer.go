@@ -2,13 +2,14 @@ package core
 
 import (
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
 	_ "embed"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/detectionSignals"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/notifications"
 )
@@ -25,11 +26,8 @@ type Analyzer struct {
 	notificationServer *notifications.NotificationServer
 }
 
-func (this *Analyzer) analyze(candidate candidates.ICandidate) {
-	findings := detectionSignals.ForCandidate(candidate)
-	logFindings(findings)
-
-	score := scoreCandidate(findings)
+func (this *Analyzer) analyze(candidate candidates.ICandidate, knownBinaryPaths []string) {
+	score := scoreCandidate(candidate, knownBinaryPaths)
 	if score >= highScoreThreshold {
 		this.notifyCandidate(candidate)
 		logger.AppLogger.Info(fmt.Sprintf("[ANALYZE] Found very sus process (%d)", candidate.GetPID()))
@@ -43,8 +41,9 @@ func (this *Analyzer) BigAnalyze() {
 			this.candidateMu.Lock()
 
 			logger.AppLogger.Info(fmt.Sprintf("[Analyze] Calculating scores for %d candidates", len(*this.candidateList)))
+			knownBinaryPaths := collectKnownBinaryPaths(*this.candidateList)
 			for _, candidate := range *this.candidateList {
-				this.analyze(candidate)
+				this.analyze(candidate, knownBinaryPaths)
 				if candidate.GetType() == candidates.Kernel {
 					logger.AppLogger.Info(fmt.Sprintf("[Analyze] Kernel Candidate: %s", candidate.ToString()))
 				}
@@ -66,4 +65,56 @@ func (this *Analyzer) notifyCandidate(candidate candidates.ICandidate) {
 
 	this.notificationServer.SendNotification(keyloggerNotificationTitle, keyloggerNotificationMessage, "")
 	candidate.SetNotified()
+}
+
+func scoreCandidate(candidate candidates.ICandidate, knownBinaryPaths []string) int {
+	if candidate == nil {
+		return 0
+	}
+
+	score := 0
+
+	if check.NetworkCheck(candidate) {
+		score += 10
+	}
+	if check.WriteAccessCheck(candidate) {
+		score += 40
+	}
+	if check.UnknownBinaryCheck(candidate, knownBinaryPaths) {
+		score += 10
+	}
+	if check.BurstWriteAfterInputStartCheck(candidate) {
+		score += 50
+	}
+	if check.LongTimeInputEventCheck(candidate) {
+		score += 60
+	}
+	if check.ShortTimeInputEventCheck(candidate) {
+		score += 30
+	}
+
+	return score
+}
+
+func collectKnownBinaryPaths(candidateList []candidates.ICandidate) []string {
+	knownBinaryPaths := make([]string, 0, len(candidateList))
+	seen := make(map[string]struct{}, len(candidateList))
+
+	for _, candidate := range candidateList {
+		if candidate == nil {
+			continue
+		}
+		path := strings.TrimSpace(candidate.GetProcessInformation().BinPath)
+		if path == "" {
+			continue
+		}
+		normalizedPath := strings.ToLower(path)
+		if _, exists := seen[normalizedPath]; exists {
+			continue
+		}
+		seen[normalizedPath] = struct{}{}
+		knownBinaryPaths = append(knownBinaryPaths, normalizedPath)
+	}
+
+	return knownBinaryPaths
 }

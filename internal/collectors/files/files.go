@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 )
 
 type FileInformation struct {
@@ -15,12 +16,11 @@ type FileInformation struct {
 }
 
 type OpenFile struct {
-	Path  string
-	Inode uint64
-	Access string
+	Path     string
+	Inode    uint64
+	Access   string
+	OpenedAt time.Time
 }
-
-
 
 func (fi *FileInformation) ToString() string {
 	var buf strings.Builder
@@ -32,7 +32,9 @@ func (fi *FileInformation) ToString() string {
 		buf.WriteString("  (none)\n")
 	} else {
 		buf.WriteString(fmt.Sprintf("  %-15s %s\n", "Inode", "Path"))
-		buf.WriteString("  " + strings.Repeat("-", 100) + "\n")
+		buf.WriteString("  ")
+		buf.WriteString(strings.Repeat("-", 100))
+		buf.WriteByte('\n')
 
 		for _, file := range fi.OpenFiles {
 			buf.WriteString(fmt.Sprintf("  %-15d %s\n", file.Inode, file.Path))
@@ -127,7 +129,7 @@ func readFlags(path string) (int, error) {
 
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
-		line := scanner.Text()
+		line := strings.TrimSpace(scanner.Text())
 
 		if strings.HasPrefix(line, "flags:") {
 			parts := strings.Fields(line)
