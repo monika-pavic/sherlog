@@ -121,7 +121,7 @@ func (this *Aggregator) checkForNewCandidates(Candidates []candidates.ICandidate
 		}
 		this.candidateMu.Lock()
 		if !helpers.Contains(*this.candidateList, func(can candidates.ICandidate) bool {
-			return can.GetPID() == r.GetPID() && can.GetType() == r.GetType()
+			return can.GetIdentifier() == r.GetIdentifier() && can.GetType() == r.GetType()
 		}) {
 			candidatesToReturn = append(candidatesToReturn, r)
 		}

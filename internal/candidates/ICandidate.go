@@ -12,6 +12,8 @@ type ICandidate interface {
 	Collect()
 	GetPID() int
 	GetType() CandidateType
+	IsActive() bool
+	GetIdentifier() string
 	GetProcessInformation() psinfo.ProcessInfo
 	GetNetworkInformation() network.NetworkInformation
 	GetOpenFileInformation() files.FileInformation

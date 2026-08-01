@@ -2,25 +2,34 @@ package candidates
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/kernel"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
 )
 
 type KernelCandidate struct {
-	PID             int
-	ModuleName      string
-	Timestamp       uint64
-	ProcessInfo     psinfo.ProcessInfo
-	NetworkInfo     network.NetworkInformation
-	OpenFile        files.FileInformation
-	Notified bool
+	PID         int
+	ModuleName  string
+	Timestamp   uint64
+	ProcessInfo psinfo.ProcessInfo
+	NetworkInfo network.NetworkInformation
+	OpenFile    files.FileInformation
+	ModuleInfo  kernel.ModuleInfo
+	Notified    bool
 }
 
 func (kc *KernelCandidate) Collect() {
 	kc.ProcessInfo = psinfo.NewProcessInfo(kc.PID)
+	moduleInfo, err := kernel.GetModuleInformation(kc.ModuleName)
+	if err != nil {
+		return
+	}
+	kc.ModuleInfo = *moduleInfo
 }
 
 func (kc *KernelCandidate) GetPID() int {
@@ -29,6 +38,15 @@ func (kc *KernelCandidate) GetPID() int {
 
 func (kc *KernelCandidate) GetType() CandidateType {
 	return Kernel
+}
+
+func (kc *KernelCandidate) GetIdentifier() string {
+	return kc.ModuleName
+}
+
+func (kc *KernelCandidate) IsActive() bool {
+	_, err := os.Stat(filepath.Join("/sys/module", kc.ModuleName))
+	return err == nil
 }
 
 func (kc *KernelCandidate) GetProcessInformation() psinfo.ProcessInfo {
@@ -43,29 +61,35 @@ func (kc *KernelCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
 }
 
-func (kc *KernelCandidate) HasBeenNotified() bool{
+func (kc *KernelCandidate) GetModuleInformation() kernel.ModuleInfo {
+	return kc.ModuleInfo
+}
+
+func (kc *KernelCandidate) HasBeenNotified() bool {
 	return kc.Notified
 }
 
-func (iec *KernelCandidate) ToString() string {
-	if iec == nil {
+func (kc *KernelCandidate) ToString() string {
+	if kc == nil {
 		return "<nil>"
 	}
 
 	var buf strings.Builder
 
 	buf.WriteString("╔════════════════════════════════════════════════════════════════╗\n")
-	buf.WriteString("║           INPUT EVENT CANDIDATE                                ║\n")
+	buf.WriteString("║           KERNEL CANDIDATE                                     ║\n")
 	buf.WriteString("╚════════════════════════════════════════════════════════════════╝\n\n")
 
-	// Process Information
-	buf.WriteString(fmt.Sprintf("PID: %d", iec.PID))
+	buf.WriteString(fmt.Sprintf("PID: %d\n", kc.PID))
+	buf.WriteString(fmt.Sprintf("Module Name: %s\n", kc.ModuleName))
+	buf.WriteString(fmt.Sprintf("Timestamp: %d\n", kc.Timestamp))
+	buf.WriteString(fmt.Sprintf("Notified: %t\n\n", kc.Notified))
 
-	// Network Information
-	buf.WriteString(fmt.Sprintf("Module Name: %s", iec.ModuleName))
-
-	// File Information
-	buf.WriteString(fmt.Sprintf("Timestamp: %d", iec.Timestamp))
+	buf.WriteString(kc.ProcessInfo.ToString())
+	buf.WriteString(kc.NetworkInfo.ToString())
+	buf.WriteString(kc.OpenFile.ToString())
+	buf.WriteString("=== Module Information ===\n")
+	buf.WriteString(kc.ModuleInfo.ToString())
 
 	return buf.String()
 }
