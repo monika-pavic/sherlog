@@ -5,6 +5,9 @@ import (
 	"strings"
 )
 
+var Navigationtext = "Up/Down Select  Enter/Right Access  Esc Home  l Whitelist  w Open Whitelist  q Quit"
+var WhitelistText = "Up/Down Select  l Whitelist  w Whitelist-View  Esc Home  d Remove from Whitelist  q Quit"
+
 func (m Model) renderDashboard(width int) string {
 	if len(m.candidates) == 0 {
 		return m.renderEmptyDashboard(width)
