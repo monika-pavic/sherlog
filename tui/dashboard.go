@@ -217,9 +217,6 @@ func (m Model) renderProcessDetails(width int, height int) string {
 	lines = append(lines, "")
 	lines = append(lines, compactEvidenceLines(candidate, contentWidth)...)
 	lines = append(lines, "")
-	for _, tipLine := range wrapText(riskTip(candidate.Score, candidate.Type), contentWidth) {
-		lines = append(lines, riskStyle(candidate.Score, false).Render(tipLine))
-	}
 
 	return renderBox("Details", width, height, lines)
 }
@@ -231,6 +228,10 @@ func (m Model) renderAccessPanel(width int, height int) string {
 		"",
 	}
 	lines = appendDetailItems(lines, detailItems(candidate), width-4)
+	lines = append(lines, "")
+	for _, tipLine := range wrapText(riskTip(candidate.Score, candidate.Type), width-4) {
+		lines = append(lines, riskStyle(candidate.Score, false).Render(tipLine))
+	}
 
 	return renderBox("Critical Warning", width, height, lines)
 }
