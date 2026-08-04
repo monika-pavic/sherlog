@@ -11,9 +11,6 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
 )
 
-// MapProcessInfo converts the internal psinfo model into the API DTO.
-// The internal model currently exposes Cmd and Uptime, so we map them to
-// Cmdline and CreateTime in the API layer.
 func MapProcessInfo(info psinfo.ProcessInfo) GeneralProcessInfo {
 	return GeneralProcessInfo{
 		PID:        int(info.Pid),
@@ -29,7 +26,7 @@ func MapProcessInfo(info psinfo.ProcessInfo) GeneralProcessInfo {
 	}
 }
 
-// MapNetworkInformation converts internal network collector output into API DTOs.
+
 func MapNetworkInformation(info network.NetworkInformation) ([]NetworkConnection, []SocketRef) {
 	connections := make([]NetworkConnection, 0, len(info.NetworkConnections))
 	for _, conn := range info.NetworkConnections {
@@ -78,9 +75,6 @@ func mapChildProcesses(children *[]*psutil.Process) []ChildProcess {
 	return mapped
 }
 
-// MapCandidate converts a single internal ICandidate into the API DTO ProcessCandidate.
-// This extracts all the evidence (process info, network info, etc.) and maps it to the
-// API response structure.
 func MapCandidate(candidate candidates.ICandidate) ProcessCandidate {
 	return mapCandidate(candidate, nil)
 }
@@ -101,13 +95,10 @@ func mapCandidate(candidate candidates.ICandidate, knownBinaryPaths []string) Pr
 		})
 	}
 
-	// Map network information into the appropriate evidence type
 	netConns, netRefs := MapNetworkInformation(candidate.GetNetworkInformation())
 
-	// Map open files
 	openFiles := mapOpenFiles(candidate.GetOpenFileInformation())
 
-	// Populate evidence based on candidate type
 	switch candidate.GetType() {
 	case candidates.Input:
 		pc.DevInput = &DevInputEvidence{
@@ -130,8 +121,7 @@ func mapCandidate(candidate candidates.ICandidate, knownBinaryPaths []string) Pr
 	return pc
 }
 
-// BuildProcessesResponseFromCandidates converts a list of internal candidates
-// into the API response. This is the main entry point for converting real data.
+
 func BuildProcessesResponseFromCandidates(candidateList []candidates.ICandidate) ProcessesResponse {
 	resp := ProcessesResponse{
 		Candidates: make([]ProcessCandidate, 0, len(candidateList)),
@@ -146,7 +136,7 @@ func BuildProcessesResponseFromCandidates(candidateList []candidates.ICandidate)
 		resp.Candidates = append(resp.Candidates, pc)
 	}
 
-	// Calculate scores based on the evidence
+	
 	for i := range resp.Candidates {
 		resp.Candidates[i].Score = calculateScore(&resp.Candidates[i])
 	}
@@ -154,7 +144,7 @@ func BuildProcessesResponseFromCandidates(candidateList []candidates.ICandidate)
 	return resp
 }
 
-// mapOpenFiles converts internal file information into API OpenFile DTOs.
+
 func mapOpenFiles(fileInfo files.FileInformation) []OpenFile {
 	result := make([]OpenFile, 0, len(fileInfo.OpenFiles))
 	for _, file := range fileInfo.OpenFiles {

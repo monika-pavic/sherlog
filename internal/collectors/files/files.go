@@ -79,9 +79,9 @@ func getOpenFilesWrite(pid int) ([]OpenFile, error) {
 			continue
 		}
 		// ignore /dev/iput/eventx
-		if strings.HasPrefix(target, "/dev/input/event") {
-			continue
-		}
+		//if strings.HasPrefix(target, "/dev/input/event") {
+		//	continue
+		//}
 
 		if !strings.HasPrefix(target, "/") {
 			continue
