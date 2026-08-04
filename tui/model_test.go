@@ -1,10 +1,37 @@
 package tui
 
 import (
+	"strings"
 	"testing"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
+
+func TestDetailViewShowsAllPaths(t *testing.T) {
+	paths := []string{
+		"/tmp/path-1",
+		"/tmp/path-2",
+		"/tmp/path-3",
+		"/tmp/path-4",
+		"/tmp/path-5",
+		"/tmp/path-6",
+		"/tmp/path-7",
+		"/tmp/path-8",
+		"/tmp/path-9",
+	}
+
+	lines := appendAllDetailItems(nil, []detailItem{{label: "Open Files", paths: paths}}, 80)
+	output := strings.Join(lines, "\n")
+
+	for _, path := range paths {
+		if !strings.Contains(output, path) {
+			t.Errorf("detail output does not contain %q", path)
+		}
+	}
+	if strings.Contains(output, "more") {
+		t.Fatalf("detail output contains a truncation marker: %q", output)
+	}
+}
 
 func TestSortedCandidatesByRisk(t *testing.T) {
 	candidates := []api.ProcessCandidate{

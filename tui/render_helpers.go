@@ -89,6 +89,14 @@ func accessHeaderLine(item detailItem, width int) string {
 }
 
 func appendDetailItems(lines []string, items []detailItem, width int) []string {
+	return appendDetailItemsWithLimit(lines, items, width, maxPathsPerItem)
+}
+
+func appendAllDetailItems(lines []string, items []detailItem, width int) []string {
+	return appendDetailItemsWithLimit(lines, items, width, -1)
+}
+
+func appendDetailItemsWithLimit(lines []string, items []detailItem, width int, limit int) []string {
 	for _, item := range items {
 		lines = append(lines, accessHeaderLine(item, width))
 		if strings.TrimSpace(item.info) != "" {
@@ -97,7 +105,10 @@ func appendDetailItems(lines []string, items []detailItem, width int) []string {
 			}
 		}
 
-		pathLimit := min(maxPathsPerItem, len(item.paths))
+		pathLimit := len(item.paths)
+		if limit >= 0 {
+			pathLimit = min(limit, pathLimit)
+		}
 		for i := 0; i < pathLimit; i++ {
 			for _, line := range formatTextWithLabelInFront("  ", item.paths[i], width) {
 				lines = append(lines, line)

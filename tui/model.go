@@ -276,7 +276,7 @@ func (m *Model) keepDetailScrollValid() {
 func (m Model) detailLines(width int) []string {
 	candidate := m.selectedCandidate()
 	lines := []string{}
-	return appendDetailItems(lines, detailItems(candidate), width)
+	return appendAllDetailItems(lines, detailItems(candidate), width)
 }
 
 func (m Model) visibleDataRows() int {
