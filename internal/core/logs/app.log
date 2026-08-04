@@ -1,0 +1,18 @@
+[INFO] 2026/06/26 14:35:59 core.go:19: Application started
+[INFO] 2026/06/26 14:35:59 analyzer.go:33: [Analyze] Start Routine
+[INFO] 2026/06/26 14:35:59 aggregator.go:46: [SCAN] Start Routine
+[INFO] 2026/06/26 14:35:59 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:35:59 collector.go:18: [Collect] Start Routine
+[INFO] 2026/06/26 14:35:59 collector.go:21: [Collect] Update information of 0 candidates
+[INFO] 2026/06/26 14:35:59 aggregator.go:63: [SCAN] input found 3 new candidates: [1280 893 891]
+[INFO] 2026/06/26 14:35:59 analyzer.go:46: [Analyze] Waiting for candidates
+[INFO] 2026/06/26 14:36:04 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:36:05 analyzer.go:40: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:36:06 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:36:10 analyzer.go:40: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:36:10 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:36:12 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:36:15 analyzer.go:40: [Analyze] Calculating scores for 3 candidates
+[INFO] 2026/06/26 14:36:16 collector.go:21: [Collect] Update information of 3 candidates
+[INFO] 2026/06/26 14:36:18 aggregator.go:51: [SCAN] Search new candidates...
+[INFO] 2026/06/26 14:36:20 analyzer.go:40: [Analyze] Calculating scores for 3 candidates

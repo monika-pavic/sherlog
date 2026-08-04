@@ -2,6 +2,9 @@ package candidates
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -46,6 +49,19 @@ func (dc *InputEventCandidate) GetPID() int {
 
 func (dc *InputEventCandidate) GetType() CandidateType {
 	return Input
+}
+
+func (dc *InputEventCandidate) GetIdentifier() string {
+	return strconv.Itoa(dc.PID)
+}
+
+func (dc *InputEventCandidate) IsActive() bool {
+	if dc.PID <= 0 {
+		return false
+	}
+
+	_, err := os.Stat(filepath.Join("/proc", strconv.Itoa(dc.PID)))
+	return err == nil
 }
 
 func (kc *InputEventCandidate) GetProcessInformation() psinfo.ProcessInfo {
