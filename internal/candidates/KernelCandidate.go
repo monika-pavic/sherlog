@@ -10,11 +10,14 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/kernel"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
 type KernelCandidate struct {
 	PID         int
 	ModuleName  string
+	Comm        string
 	Timestamp   uint64
 	ProcessInfo psinfo.ProcessInfo
 	NetworkInfo network.NetworkInformation
@@ -24,11 +27,22 @@ type KernelCandidate struct {
 }
 
 func (kc *KernelCandidate) Collect() {
-	kc.ProcessInfo = psinfo.NewProcessInfo(kc.PID)
+	if helpers.ProcessExists(kc.PID) {
+		kc.ProcessInfo = psinfo.NewProcessInfo(kc.PID)
+		kc.ProcessInfo.Cmd = kc.Comm
+		networkInfo, err := network.GetNetworkInformation(kc.PID)
+		if err != nil {
+			logger.AppLogger.Error("", err)
+		}
+		kc.NetworkInfo = networkInfo
+
+	}
 	moduleInfo, err := kernel.GetModuleInformation(kc.ModuleName)
 	if err != nil {
 		return
 	}
+	moduleInfo.Timestamp = kc.Timestamp
+	moduleInfo.Command = kc.Comm
 	kc.ModuleInfo = *moduleInfo
 }
 
@@ -81,15 +95,12 @@ func (kc *KernelCandidate) ToString() string {
 	buf.WriteString("╚════════════════════════════════════════════════════════════════╝\n\n")
 
 	buf.WriteString(fmt.Sprintf("PID: %d\n", kc.PID))
-	buf.WriteString(fmt.Sprintf("Module Name: %s\n", kc.ModuleName))
-	buf.WriteString(fmt.Sprintf("Timestamp: %d\n", kc.Timestamp))
-	buf.WriteString(fmt.Sprintf("Notified: %t\n\n", kc.Notified))
+	buf.WriteString("=== Module Information ===\n")
+	buf.WriteString(kc.ModuleInfo.ToString())
 
 	buf.WriteString(kc.ProcessInfo.ToString())
 	buf.WriteString(kc.NetworkInfo.ToString())
 	buf.WriteString(kc.OpenFile.ToString())
-	buf.WriteString("=== Module Information ===\n")
-	buf.WriteString(kc.ModuleInfo.ToString())
 
 	return buf.String()
 }
@@ -97,7 +108,7 @@ func (kc *KernelCandidate) ToString() string {
 func (kc *KernelCandidate) SetKernelInformation(moduleName string, timestamp uint64, comm string) {
 	kc.ModuleName = moduleName
 	kc.Timestamp = timestamp
-	kc.ProcessInfo.Cmd = comm
+	kc.Comm = comm
 }
 
 func (kc *KernelCandidate) SetGraphicalInformation(socketPath string) {
