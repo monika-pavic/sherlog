@@ -6,11 +6,7 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/ebpf"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
-
-	"github.com/BurntSushi/xgbutil"
-	"github.com/BurntSushi/xgbutil/ewmh"
 )
 
 type GraphicalScanner struct {
@@ -35,12 +31,6 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 		return nil, fmt.Errorf("x11 socket listener is not initialized")
 	}
 
-	// Update the list of currently visible X11 windows
-	currWindowPids, err := getActiveX11Windows()
-	if err != nil {
-		return nil, err
-	}
-	logger.AppLogger.Debug(fmt.Sprintf("[SCANNER(GRAPHICAL)] open windows: %v", currWindowPids))
 	var results []candidates.ICandidate
 
 	// Read the eBPF Ringbuffer events from the channel
@@ -53,10 +43,6 @@ func (s *GraphicalScanner) Scan() ([]candidates.ICandidate, error) {
 			}
 
 			if !isValidX11Socket(client.Socket) {
-				continue
-			}
-
-			if helpers.Contains(currWindowPids, func(pid int) bool { return pid == int(client.PID) }) {
 				continue
 			}
 
@@ -85,30 +71,4 @@ func isValidX11Socket(socketPath string) bool {
 
 func pidIsSherlog(pid int) bool {
 	return (pid == os.Getpid())
-}
-
-// Get all list of PIDs of visible X11 windows using xgbutil and ewmh -> in checks
-func getActiveX11Windows() ([]int, error) {
-
-	X, err := xgbutil.NewConn()
-	if err != nil {
-		return nil, err
-	}
-
-	windows, err := ewmh.ClientListGet(X)
-	if err != nil {
-		return nil, err
-	}
-
-	var pids []int
-	for _, win := range windows {
-		pid, err := ewmh.WmPidGet(X, win)
-		if err == nil && pid > 0 {
-			pids = append(pids, int(pid))
-		} else if err != nil {
-			fmt.Printf("Error occurred while fetching PID for window %v: %v\n", win, err)
-		}
-	}
-
-	return pids, nil
 }
