@@ -22,6 +22,7 @@ const (
 	minHeight    = 18
 	processRows  = 5
 	scoreBarSize = 12
+	pidWidth     = 7
 	typeWidth    = 9
 	riskWidth    = scoreBarSize + 7
 	refreshEvery = 2 * time.Second

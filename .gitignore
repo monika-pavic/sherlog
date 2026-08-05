@@ -5,4 +5,4 @@ internal/ebpf/*bpfel.go
 sherlog-tui
 /logs/app.log
 app.logsherlog-tui
-sherlog-tui
+/sherlog-tui

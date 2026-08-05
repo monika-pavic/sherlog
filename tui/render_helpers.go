@@ -22,6 +22,8 @@ var (
 
 const maxPathsPerItem = 3
 
+const minProcessNameWidth = 12
+
 func processRow(candidate api.ProcessCandidate, selected bool, width int) string {
 	process := candidate.Process
 	typeText := fallback(candidate.Type, "unknown")
@@ -30,14 +32,31 @@ func processRow(candidate api.ProcessCandidate, selected bool, width int) string
 		prefix = "> "
 	}
 
-	nameWidth := max(1, width-len(prefix)-typeWidth-riskWidth-2)
-	left := fmt.Sprintf("%s%-*s %-*s ", prefix, typeWidth, truncate(typeText, typeWidth), nameWidth, truncate(process.Name, nameWidth))
-	score := fmt.Sprintf("%3d%%", candidate.Score)
-	riskGap := " "
-	if selected {
-		riskGap = selectedStyle.Render(riskGap)
+	showRiskBar := processRiskBarFits(width)
+	currentRiskWidth := 4
+	if showRiskBar {
+		currentRiskWidth = riskWidth
 	}
-	risk := riskStyle(candidate.Score, selected).Render(score) + riskGap + processRiskBar(candidate.Score, scoreBarSize, selected)
+	nameWidth := max(1, width-len(prefix)-pidWidth-typeWidth-currentRiskWidth-3)
+	left := fmt.Sprintf(
+		"%s%-*d %-*s %-*s ",
+		prefix,
+		pidWidth,
+		process.PID,
+		typeWidth,
+		truncate(typeText, typeWidth),
+		nameWidth,
+		truncate(process.Name, nameWidth),
+	)
+	score := fmt.Sprintf("%3d%%", candidate.Score)
+	risk := riskStyle(candidate.Score, selected).Render(score)
+	if showRiskBar {
+		riskGap := " "
+		if selected {
+			riskGap = selectedStyle.Render(riskGap)
+		}
+		risk += riskGap + processRiskBar(candidate.Score, scoreBarSize, selected)
+	}
 
 	if selected {
 		return selectedStyle.Render(left) + risk
@@ -46,8 +65,17 @@ func processRow(candidate api.ProcessCandidate, selected bool, width int) string
 }
 
 func processHeader(width int) string {
-	nameWidth := max(1, width-2-typeWidth-riskWidth-2)
-	return truncate(fmt.Sprintf("  %-*s %-*s Risk", typeWidth, "Type", nameWidth, "Name"), width)
+	currentRiskWidth := 4
+	if processRiskBarFits(width) {
+		currentRiskWidth = riskWidth
+	}
+	nameWidth := max(1, width-2-pidWidth-typeWidth-currentRiskWidth-3)
+	return truncate(fmt.Sprintf("  %-*s %-*s %-*s Risk", pidWidth, "PID", typeWidth, "Type", nameWidth, "Name"), width)
+}
+
+func processRiskBarFits(width int) bool {
+	fixedWidth := 2 + pidWidth + typeWidth + riskWidth + 3
+	return width >= fixedWidth+minProcessNameWidth
 }
 
 func detailHeaderLine(candidate api.ProcessCandidate, width int) string {
@@ -60,20 +88,6 @@ func detailHeaderLine(candidate api.ProcessCandidate, width int) string {
 		headerStyle.Render(" ") +
 		processRiskBar(candidate.Score, scoreBarSize, false)
 	return padANSI(line, width)
-}
-
-func detailTwoColumnLine(left string, right string, width int) string {
-	if width <= 0 {
-		return ""
-	}
-	gap := 2
-	if lipgloss.Width(left)+gap+lipgloss.Width(right) > width {
-		columnWidth := max(1, (width-gap)/2)
-		left = truncate(left, columnWidth)
-		right = truncate(right, max(1, width-columnWidth-gap))
-	}
-	spaces := max(1, width-lipgloss.Width(left)-lipgloss.Width(right))
-	return truncate(left+strings.Repeat(" ", spaces)+right, width)
 }
 
 func accessHeaderLine(item detailItem, width int) string {
