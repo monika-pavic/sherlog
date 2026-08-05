@@ -2,25 +2,48 @@ package candidates
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/files"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/kernel"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/network"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/psinfo"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
 type KernelCandidate struct {
-	PID             int
-	ModuleName      string
-	Timestamp       uint64
-	ProcessInfo     psinfo.ProcessInfo
-	NetworkInfo     network.NetworkInformation
-	OpenFile        files.FileInformation
-	Notified bool
+	PID         int
+	ModuleName  string
+	Comm        string
+	Timestamp   uint64
+	ProcessInfo psinfo.ProcessInfo
+	NetworkInfo network.NetworkInformation
+	OpenFile    files.FileInformation
+	ModuleInfo  kernel.ModuleInfo
+	Notified    bool
 }
 
 func (kc *KernelCandidate) Collect() {
-	kc.ProcessInfo = psinfo.NewProcessInfo(kc.PID)
+	if helpers.ProcessExists(kc.PID) {
+		kc.ProcessInfo = psinfo.NewProcessInfo(kc.PID)
+		kc.ProcessInfo.Cmd = kc.Comm
+		networkInfo, err := network.GetNetworkInformation(kc.PID)
+		if err != nil {
+			logger.AppLogger.Error("", err)
+		}
+		kc.NetworkInfo = networkInfo
+
+	}
+	moduleInfo, err := kernel.GetModuleInformation(kc.ModuleName)
+	if err != nil {
+		return
+	}
+	moduleInfo.Timestamp = kc.Timestamp
+	moduleInfo.Command = kc.Comm
+	kc.ModuleInfo = *moduleInfo
 }
 
 func (kc *KernelCandidate) GetPID() int {
@@ -29,6 +52,15 @@ func (kc *KernelCandidate) GetPID() int {
 
 func (kc *KernelCandidate) GetType() CandidateType {
 	return Kernel
+}
+
+func (kc *KernelCandidate) GetIdentifier() string {
+	return kc.ModuleName
+}
+
+func (kc *KernelCandidate) IsActive() bool {
+	_, err := os.Stat(filepath.Join("/sys/module", kc.ModuleName))
+	return err == nil
 }
 
 func (kc *KernelCandidate) GetProcessInformation() psinfo.ProcessInfo {
@@ -43,29 +75,32 @@ func (kc *KernelCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
 }
 
-func (kc *KernelCandidate) HasBeenNotified() bool{
+func (kc *KernelCandidate) GetModuleInformation() kernel.ModuleInfo {
+	return kc.ModuleInfo
+}
+
+func (kc *KernelCandidate) HasBeenNotified() bool {
 	return kc.Notified
 }
 
-func (iec *KernelCandidate) ToString() string {
-	if iec == nil {
+func (kc *KernelCandidate) ToString() string {
+	if kc == nil {
 		return "<nil>"
 	}
 
 	var buf strings.Builder
 
 	buf.WriteString("╔════════════════════════════════════════════════════════════════╗\n")
-	buf.WriteString("║           INPUT EVENT CANDIDATE                                ║\n")
+	buf.WriteString("║           KERNEL CANDIDATE                                     ║\n")
 	buf.WriteString("╚════════════════════════════════════════════════════════════════╝\n\n")
 
-	// Process Information
-	buf.WriteString(fmt.Sprintf("PID: %d", iec.PID))
+	buf.WriteString(fmt.Sprintf("PID: %d\n", kc.PID))
+	buf.WriteString("=== Module Information ===\n")
+	buf.WriteString(kc.ModuleInfo.ToString())
 
-	// Network Information
-	buf.WriteString(fmt.Sprintf("Module Name: %s", iec.ModuleName))
-
-	// File Information
-	buf.WriteString(fmt.Sprintf("Timestamp: %d", iec.Timestamp))
+	buf.WriteString(kc.ProcessInfo.ToString())
+	buf.WriteString(kc.NetworkInfo.ToString())
+	buf.WriteString(kc.OpenFile.ToString())
 
 	return buf.String()
 }
@@ -73,7 +108,7 @@ func (iec *KernelCandidate) ToString() string {
 func (kc *KernelCandidate) SetKernelInformation(moduleName string, timestamp uint64, comm string) {
 	kc.ModuleName = moduleName
 	kc.Timestamp = timestamp
-	kc.ProcessInfo.Cmd = comm
+	kc.Comm = comm
 }
 
 func (kc *KernelCandidate) SetGraphicalInformation(socketPath string) {

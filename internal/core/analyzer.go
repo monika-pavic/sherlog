@@ -10,6 +10,7 @@ import (
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/xorg"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/notifications"
 )
@@ -23,6 +24,7 @@ const (
 type Analyzer struct {
 	candidateList      *[]candidates.ICandidate
 	candidateMu        *sync.Mutex
+	activeX11Windows   []int
 	notificationServer *notifications.NotificationServer
 }
 
@@ -38,6 +40,11 @@ func (this *Analyzer) BigAnalyze() {
 
 	for true {
 		if this.candidateList != nil && len(*this.candidateList) > 0 {
+			activewindows, err := xorg.GetActiveX11Windows()
+			if err != nil {
+				logger.AppLogger.Error("", err)
+			}
+			this.activeX11Windows = activewindows
 			this.candidateMu.Lock()
 
 			logger.AppLogger.Info(fmt.Sprintf("[Analyze] Calculating scores for %d candidates", len(*this.candidateList)))

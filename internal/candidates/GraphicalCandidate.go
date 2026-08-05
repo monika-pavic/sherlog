@@ -3,6 +3,9 @@ package candidates
 import (
 	"fmt"
 	"net"
+	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -13,13 +16,13 @@ import (
 )
 
 type GraphicalCandidate struct {
-	mu              sync.Mutex
-	PID             int
-	ProcessInfo     psinfo.ProcessInfo
-	NetworkInfo     network.NetworkInformation
-	OpenFile        files.FileInformation
-	X11SocketPath   string
-	Notified 		bool
+	mu            sync.Mutex
+	PID           int
+	ProcessInfo   psinfo.ProcessInfo
+	NetworkInfo   network.NetworkInformation
+	OpenFile      files.FileInformation
+	X11SocketPath string
+	Notified      bool
 }
 
 func (gc *GraphicalCandidate) Collect() {
@@ -45,6 +48,19 @@ func (gc *GraphicalCandidate) GetType() CandidateType {
 	return Graphical
 }
 
+func (gc *GraphicalCandidate) GetIdentifier() string {
+	return strconv.Itoa(gc.PID)
+}
+
+func (gc *GraphicalCandidate) IsActive() bool {
+	if gc.PID <= 0 {
+		return false
+	}
+
+	_, err := os.Stat(filepath.Join("/proc", strconv.Itoa(gc.PID)))
+	return err == nil
+}
+
 func (kc *GraphicalCandidate) GetProcessInformation() psinfo.ProcessInfo {
 	return kc.ProcessInfo
 }
@@ -57,7 +73,7 @@ func (kc *GraphicalCandidate) GetOpenFileInformation() files.FileInformation {
 	return kc.OpenFile
 }
 
-func (kc *GraphicalCandidate) HasBeenNotified() bool{
+func (kc *GraphicalCandidate) HasBeenNotified() bool {
 	return kc.Notified
 }
 
