@@ -6,18 +6,19 @@ import (
 	"github.com/BurntSushi/xgbutil"
 	"github.com/BurntSushi/xgbutil/ewmh"
 )
+var ActiveWindows []int
 
 // Get all list of PIDs of visible X11 windows using xgbutil and ewmh -> in checks
-func GetActiveX11Windows() ([]int, error) {
+func GetActiveX11Windows() (error) {
 
 	X, err := xgbutil.NewConn()
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	windows, err := ewmh.ClientListGet(X)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	var pids []int
@@ -30,5 +31,8 @@ func GetActiveX11Windows() ([]int, error) {
 		}
 	}
 
-	return pids, nil
+	ActiveWindows = pids
+	return nil
 }
+
+
