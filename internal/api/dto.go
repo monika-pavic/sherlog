@@ -1,5 +1,9 @@
 package api
 
+import (
+	kernelcollector "gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/collectors/kernel"
+)
+
 const (
 	CandidateTypeInput     = "dev/input"
 	CandidateTypeKernel    = "kernel"
@@ -46,8 +50,9 @@ type DevInputEvidence struct {
 }
 
 type KernelEvidence struct {
-	ModuleName   string `json:"module_name,omitempty"`
-	RegisterTime int64  `json:"register_time,omitempty"`
+	ModuleName   string                      `json:"module_name,omitempty"`
+	RegisterTime uint64                      `json:"register_time,omitempty"`
+	ModuleInfo   *kernelcollector.ModuleInfo `json:"module_info,omitempty"` //Pointer to know if module info is available or not
 }
 
 type GraphicalEvidence struct {

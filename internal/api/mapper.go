@@ -115,15 +115,25 @@ func mapCandidate(candidate candidates.ICandidate, knownBinaryPaths []string) Pr
 			SocketRefs:         netRefs,
 			OpenFiles:          openFiles,
 		}
+
 	case candidates.Graphical:
 		pc.Graphical = &GraphicalEvidence{
 			NetworkConnections: netConns,
 			SocketRefs:         netRefs,
 		}
+
 	case candidates.Kernel:
+		kernelCandidate, ok := candidate.(*candidates.KernelCandidate)
+		if !ok {
+			break
+		}
+
+		moduleInfo := kernelCandidate.GetModuleInformation()
+
 		pc.Kernel = &KernelEvidence{
-			ModuleName:   "test",
-			RegisterTime: 0,
+			ModuleName:   moduleInfo.Name,
+			RegisterTime: uint64(moduleInfo.Timestamp),
+			ModuleInfo:   &moduleInfo,
 		}
 	}
 
