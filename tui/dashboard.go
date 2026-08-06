@@ -8,23 +8,23 @@ import (
 var Navigationtext = "Up/Down Select  Enter/Right Access  Esc Home  l Whitelist  w Open Whitelist  q Quit"
 var WhitelistText = "Up/Down Select  l Whitelist  w Whitelist-View  Esc Home  d Remove from Whitelist  q Quit"
 
-func (m Model) renderDashboard(width int) string {
+func (m Model) renderMainView(width int) string {
 	if len(m.candidates) == 0 {
-		return m.renderEmptyDashboard(width)
+		return m.renderEmptyMainView(width)
 	}
 
 	contentHeight := max(1, m.height-2)
 	helpHeight := 1
 	usableHeight := max(1, contentHeight-helpHeight)
 	if usableHeight <= 2 {
-		return m.renderTitleOnlyDashboard(width)
+		return m.renderTitleOnlyMainView(width)
 	}
 	if usableHeight < 9 {
-		return m.renderFocusedDashboard(width, usableHeight)
+		return m.renderFocusedMainView(width, usableHeight)
 	}
 
 	if width < 104 {
-		return m.renderNarrowDashboard(width, usableHeight)
+		return m.renderNarrowMainView(width, usableHeight)
 	}
 
 	gap := 1
@@ -47,7 +47,7 @@ func (m Model) renderDashboard(width int) string {
 	return body + "\n" + status + "\n" + help
 }
 
-func (m Model) renderFocusedDashboard(width int, usableHeight int) string {
+func (m Model) renderFocusedMainView(width int, usableHeight int) string {
 	candidate := m.selectedCandidate()
 	detailHeight := max(4, usableHeight-3)
 
@@ -61,7 +61,7 @@ func (m Model) renderFocusedDashboard(width int, usableHeight int) string {
 	return strings.Join(parts, "\n")
 }
 
-func (m Model) renderTitleOnlyDashboard(width int) string {
+func (m Model) renderTitleOnlyMainView(width int) string {
 	titleLine := strings.Join([]string{
 		"Suspicious Processes",
 		"Details",
@@ -74,7 +74,7 @@ func (m Model) renderTitleOnlyDashboard(width int) string {
 	}, "\n")
 }
 
-func (m Model) renderEmptyDashboard(width int) string {
+func (m Model) renderEmptyMainView(width int) string {
 	lines := []string{
 		truncate(titleStyle.Render("Suspicious Processes"), width),
 		truncate(infoStyle.Render("No candidates yet"), width),
@@ -85,7 +85,7 @@ func (m Model) renderEmptyDashboard(width int) string {
 	return strings.Join(lines, "\n")
 }
 
-func (m Model) renderNarrowDashboard(width int, usableHeight int) string {
+func (m Model) renderNarrowMainView(width int, usableHeight int) string {
 	processHeight := max(5, usableHeight/3)
 	detailHeight := max(5, usableHeight/3)
 	accessHeight := max(5, usableHeight-processHeight-detailHeight)
@@ -98,7 +98,7 @@ func (m Model) renderNarrowDashboard(width int, usableHeight int) string {
 	return strings.Join(parts, "\n")
 }
 
-func (m Model) renderDetailView(width int) string {
+func (m Model) renderDetailViewForWarnings(width int) string {
 	contentWidth := width - 4
 	contentHeight := max(0, m.height-8)
 	lines := overflowLines(m.detailLines(contentWidth), m.detailScroll, contentHeight, contentWidth)

@@ -31,8 +31,8 @@ const (
 type viewMode int
 
 const (
-	listView viewMode = iota
-	detailView
+	mainView viewMode = iota
+	detailViewForWarnings
 	whitelistView
 )
 
@@ -134,7 +134,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				go sendWhitelistRequest(m.socketPath, name)
 			}
 		case "w":
-			if m.mode == listView {
+			if m.mode == mainView {
 				m.mode = whitelistView
 				m.whitelistEntries = store.GlobalWhitelist.List()
 				m.whitelistSelected = 0
@@ -149,10 +149,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 		case "esc":
-			m.mode = listView
+			m.mode = mainView
 			m.detailScroll = 0
 		case "up":
-			if m.mode == detailView {
+			if m.mode == detailViewForWarnings {
 				m.scrollDetail(-1)
 			} else if m.selected > 0 {
 				m.selected--
@@ -160,7 +160,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.keepSelectedVisible()
 			}
 		case "down":
-			if m.mode == detailView {
+			if m.mode == detailViewForWarnings {
 				m.scrollDetail(1)
 			} else if m.selected < len(m.candidates)-1 {
 				m.selected++
@@ -168,13 +168,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.keepSelectedVisible()
 			}
 		case "enter", "right":
-			if m.mode == listView && len(m.candidates) > 0 {
-				m.mode = detailView
+			if m.mode == mainView && len(m.candidates) > 0 {
+				m.mode = detailViewForWarnings
 				m.detailScroll = 0
 			}
 		case "left", "delete", "backspace":
-			if m.mode == detailView {
-				m.mode = listView
+			if m.mode == detailViewForWarnings {
+				m.mode = mainView
 				m.detailScroll = 0
 			}
 		}
@@ -185,10 +185,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() string {
 	width := max(1, m.width)
-	if m.mode == detailView {
-		return m.renderDetailView(width)
+	if m.mode == detailViewForWarnings {
+		return m.renderDetailViewForWarnings(width)
 	}
-	return m.renderDashboard(width)
+	return m.renderMainView(width)
 }
 
 func fetchProcessesCmd(socketPath string) tea.Cmd {
