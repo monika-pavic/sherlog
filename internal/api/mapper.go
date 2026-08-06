@@ -26,7 +26,6 @@ func MapProcessInfo(info psinfo.ProcessInfo) GeneralProcessInfo {
 	}
 }
 
-
 func MapNetworkInformation(info network.NetworkInformation) ([]NetworkConnection, []SocketRef) {
 	connections := make([]NetworkConnection, 0, len(info.NetworkConnections))
 	for _, conn := range info.NetworkConnections {
@@ -121,7 +120,6 @@ func mapCandidate(candidate candidates.ICandidate, knownBinaryPaths []string) Pr
 	return pc
 }
 
-
 func BuildProcessesResponseFromCandidates(candidateList []candidates.ICandidate) ProcessesResponse {
 	resp := ProcessesResponse{
 		Candidates: make([]ProcessCandidate, 0, len(candidateList)),
@@ -136,14 +134,12 @@ func BuildProcessesResponseFromCandidates(candidateList []candidates.ICandidate)
 		resp.Candidates = append(resp.Candidates, pc)
 	}
 
-	
 	for i := range resp.Candidates {
 		resp.Candidates[i].Score = calculateScore(&resp.Candidates[i])
 	}
 
 	return resp
 }
-
 
 func mapOpenFiles(fileInfo files.FileInformation) []OpenFile {
 	result := make([]OpenFile, 0, len(fileInfo.OpenFiles))
@@ -209,7 +205,7 @@ func calculateScore(candidate *ProcessCandidate) int {
 		}
 	}
 
-	return score
+	return capScore(score)
 }
 
 func isUnknownBinaryPath(path string, knownBinaryPaths []string) bool {
@@ -249,4 +245,16 @@ func collectKnownBinaryPaths(candidateList []candidates.ICandidate) []string {
 	}
 
 	return knownBinaryPaths
+}
+
+func capScore(score int) int {
+	if score > 100 {
+		return 100
+	}
+
+	if score < 0 {
+		return 0
+	}
+
+	return score
 }

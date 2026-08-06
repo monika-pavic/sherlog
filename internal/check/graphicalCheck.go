@@ -11,3 +11,4 @@ func GraphicalActiveWindowCheck(candidate candidates.ICandidate) bool {
 		return pid == candidate.GetPID()
 	})
 }
+

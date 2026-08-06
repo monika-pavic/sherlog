@@ -12,46 +12,80 @@ func scoreCandidate(candidate candidates.ICandidate, knownBinaryPaths []string) 
 		return 0
 	}
 
+	return capScore(scoreBaseSignals(candidate, knownBinaryPaths) + scoreTypeSpecificSignals(candidate, knownBinaryPaths))
+}
+
+func scoreBaseSignals(candidate candidates.ICandidate, knownBinaryPaths []string) int {
 	score := 0
 
-	// High-priority privilege context: unknown binary + input + write + network
+	if check.UnknownBinaryCheck(candidate, knownBinaryPaths) {
+		score += 10
+	}
+
+	return score
+}
+
+func scoreTypeSpecificSignals(candidate candidates.ICandidate, knownBinaryPaths []string) int {
+	if isGraphicalCandidate(candidate) {
+		return scoreGraphicalSignals(candidate)
+	}
+
+	if isInputCandidate(candidate) {
+		return scoreInputSignals(candidate, knownBinaryPaths)
+	}
+
+	return 0
+}
+
+func scoreGraphicalSignals(candidate candidates.ICandidate) int {
+	score := 0
+
+	score += scoreNetworkAndWriteAccess(candidate)
+
+	if check.GraphicalActiveWindowCheck(candidate) {
+		score += 20
+	}
+
+	return score
+}
+
+func scoreInputSignals(candidate candidates.ICandidate, knownBinaryPaths []string) int {
+	score := 0
+
+	score += scoreNetworkAndWriteAccess(candidate)
+
 	if privilegeContextCheck(candidate, knownBinaryPaths) {
 		score += 80
 	}
 
-	if inputNetworkActivityCheck(candidate) {
-		score += 20
-	}
-
-	if candidate.GetType() == candidates.Graphical {
-		if check.GraphicalNetworkActivityCheck(candidate) {
-			score += 10
-		}
-		if check.GraphicalWriteAccessCheck(candidate) {
-			score += 30
-		}
-		if graphicalCombinationCheck(candidate) {
-			score += 40
-		}
-	} else {
-		if check.NetworkCheck(candidate) {
-			score += 10
-		}
-		if check.WriteAccessCheck(candidate) {
-			score += 30
-		}
-	}
-	if check.UnknownBinaryCheck(candidate, knownBinaryPaths) {
-		score += 10
-	}
-	if check.BurstWriteAfterInputStartCheck(candidate) {
-		score += 40
-	}
 	if check.LongTimeInputEventCheck(candidate) {
 		score += 50
 	}
+
+	if check.BurstWriteAfterInputStartCheck(candidate) {
+		score += 40
+	}
+
+	if check.LongActiveInputAccessCheck(candidate) {
+		score += 50
+	}
+
 	if check.ShortTimeInputEventCheck(candidate) {
 		score += 20
+	}
+
+	return score
+}
+
+func scoreNetworkAndWriteAccess(candidate candidates.ICandidate) int {
+	score := 0
+
+	if check.NetworkCheck(candidate) {
+		score += 10
+	}
+
+	if check.WriteAccessCheck(candidate) {
+		score += 30
 	}
 
 	return score
@@ -65,14 +99,17 @@ func collectKnownBinaryPaths(candidateList []candidates.ICandidate) []string {
 		if candidate == nil {
 			continue
 		}
+
 		path := strings.TrimSpace(candidate.GetProcessInformation().BinPath)
 		if path == "" {
 			continue
 		}
+
 		normalizedPath := strings.ToLower(path)
 		if _, exists := seen[normalizedPath]; exists {
 			continue
 		}
+
 		seen[normalizedPath] = struct{}{}
 		knownBinaryPaths = append(knownBinaryPaths, normalizedPath)
 	}
@@ -80,50 +117,32 @@ func collectKnownBinaryPaths(candidateList []candidates.ICandidate) []string {
 	return knownBinaryPaths
 }
 
-func graphicalCombinationCheck(candidate candidates.ICandidate) bool {
-	graphicalCandidate, ok := candidate.(*candidates.GraphicalCandidate)
-	if !ok || graphicalCandidate.X11SocketPath == "" {
-		return false
-	}
-
-	return check.GraphicalNetworkActivityCheck(candidate) && check.GraphicalWriteAccessCheck(candidate)
-}
-
 func privilegeContextCheck(candidate candidates.ICandidate, knownBinaryPaths []string) bool {
-	if candidate == nil {
+	if !isInputCandidate(candidate) {
 		return false
 	}
 
-	if !check.UnknownBinaryCheck(candidate, knownBinaryPaths) {
-		return false
-	}
-
-	if candidate.GetType() != candidates.Input {
-		return false
-	}
-
-	if !check.WriteAccessCheck(candidate) {
-		return false
-	}
-
-	if !check.NetworkCheck(candidate) {
-		return false
-	}
-
-	return true
+	return check.UnknownBinaryCheck(candidate, knownBinaryPaths) && check.WriteAccessCheck(candidate) && check.NetworkCheck(candidate)
 }
- func inputNetworkActivityCheck(candidate candidates.ICandidate) bool {
-	if candidate == nil || candidate.GetType() != candidates.Input {
-		return false
+
+func isInputCandidate(candidate candidates.ICandidate) bool {
+	_, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
+	return isInputEventCandidate
+}
+
+func isGraphicalCandidate(candidate candidates.ICandidate) bool {
+	_, isGraphicalCandidate := candidate.(*candidates.GraphicalCandidate)
+	return isGraphicalCandidate
+}
+
+func capScore(score int) int {
+	if score > 100 {
+		return 100
 	}
 
-	if !check.NetworkCheck(candidate) {
-		return false
+	if score < 0 {
+		return 0
 	}
 
-	if candidate.GetType() != candidates.Input {	
-		return false
-	}
-	
-	return true
+	return score
 }

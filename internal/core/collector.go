@@ -9,7 +9,6 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
-// Tracks the simple open/closed lifecycle of an input-event handle.
 type inputEventLifetimeState struct {
 	openedAt time.Time
 	closedAt *time.Time
@@ -22,14 +21,12 @@ type Collector struct {
 	inputEventLifetimes map[int]*inputEventLifetimeState
 }
 
-// Initializes the lifetime state map lazily so the collector can keep track of input-event handles without extra setup.
 func (c *Collector) ensureInputEventLifetimeState() {
 	if c.inputEventLifetimes == nil {
 		c.inputEventLifetimes = make(map[int]*inputEventLifetimeState)
 	}
 }
 
-// Updates the lifecycle timestamps for an input-event candidate based on the latest observed files.
 func (c *Collector) updateInputEventCandidateLifetime(can candidates.ICandidate) {
 	if can == nil {
 		return
@@ -66,7 +63,6 @@ func (c *Collector) updateInputEventCandidateLifetime(can candidates.ICandidate)
 	inputCandidate.ClosedAt = state.closedAt
 }
 
-// Periodically refreshes existing candidates and keeps their simple lifetime state up to date.
 func (c *Collector) BigCollect() {
 	logger.AppLogger.Info("[Collect] Start Routine")
 	for {
