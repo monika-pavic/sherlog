@@ -19,3 +19,18 @@ was muss da rein?
 - netzwerk: dev/input, graphical
 - Files: 
 - psinfo: 
+
+
+## Systemd
+systemd ist dafür gedacht, dass sherlog quasi wie systemctl nginx auch gestartet werden kann
+man braucht .service datei, in der sowas wie au sjulians nachricht steht (zB Pfade zur Binary)
+binary builden und nach /otp kopieren
+sherlog binary sitzt dann bei /otp, dieser pfad muss in service datei stehen
+
+- Service datei für sherlog schreiben (und evtl notification-client schreiben)
+-> erstmal textdatei mit sherlog.service ins repo
+
+- systemctl befehle um zu starten/stoppen/restart/status
+- builden und die binaries auf gitlap bei releases hochladen 
+
+
