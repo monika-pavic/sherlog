@@ -127,7 +127,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "q":
 			return m, tea.Quit
 		case "l":
-			if len(m.candidates) > 0 {
+			if m.mode == mainView && len(m.candidates) > 0 {
 				name := candidateName(m.selectedCandidate())
 				store.GlobalWhitelist.Add(name)
 				m.whitelistEntries = store.GlobalWhitelist.List()
@@ -154,6 +154,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "up":
 			if m.mode == detailViewForWarnings {
 				m.scrollDetail(-1)
+			} else if m.mode == whitelistView {
+				if m.whitelistSelected > 0 {
+					m.whitelistSelected--
+				}
 			} else if m.selected > 0 {
 				m.selected--
 				m.detailScroll = 0
@@ -162,6 +166,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "down":
 			if m.mode == detailViewForWarnings {
 				m.scrollDetail(1)
+			} else if m.mode == whitelistView {
+				if m.whitelistSelected < len(m.whitelistEntries)-1 {
+					m.whitelistSelected++
+				}
 			} else if m.selected < len(m.candidates)-1 {
 				m.selected++
 				m.detailScroll = 0
@@ -185,10 +193,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() string {
 	width := max(1, m.width)
-	if m.mode == detailViewForWarnings {
+	switch m.mode {
+	case detailViewForWarnings:
 		return m.renderDetailViewForWarnings(width)
+	case whitelistView:
+		return m.renderWhitelistView(width)
+	default:
+		return m.renderMainView(width)
 	}
-	return m.renderMainView(width)
 }
 
 func fetchProcessesCmd(socketPath string) tea.Cmd {
