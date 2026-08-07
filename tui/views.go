@@ -197,6 +197,7 @@ func (m Model) renderProcessDetails(width int, height int) string {
 	fullWidthLines = append(fullWidthLines, formatTextWithLabelInFront("Binary:  ", binaryPath(process.Cmdline), contentWidth)...)
 	fullWidthLines = append(fullWidthLines, formatTextWithLabelInFront("Command: ", fallback(process.Cmdline, "no data"), contentWidth)...)
 	statusAndTypeLines := []string{
+		truncate(fmt.Sprintf("%-7s %d", "PPID:", process.PPID), rightWidth),
 		truncate(fmt.Sprintf("%-7s %s", "Status:", fallback(process.State, "unknown")), rightWidth),
 		truncate(fmt.Sprintf("%-7s %s", "Type:", fallback(candidate.Type, "unknown")), rightWidth),
 	}
@@ -208,6 +209,8 @@ func (m Model) renderProcessDetails(width int, height int) string {
 		}
 		combined := joinColumns(strings.Join(shortInfoLines, "\n"), strings.Join(statusAndTypeLines, "\n"), gap)
 		lines = strings.Split(combined, "\n")
+	} else {
+		lines = append(lines, statusAndTypeLines...)
 	}
 	lines = append(lines, fullWidthLines...)
 	lines = append(lines, "")
