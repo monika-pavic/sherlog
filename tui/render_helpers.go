@@ -26,6 +26,7 @@ const minProcessNameWidth = 12
 
 func processRow(candidate api.ProcessCandidate, selected bool, width int) string {
 	process := candidate.Process
+	name := candidateName(candidate)
 	typeText := fallback(candidate.Type, "unknown")
 	prefix := "  "
 	if selected {
@@ -46,7 +47,7 @@ func processRow(candidate api.ProcessCandidate, selected bool, width int) string
 		typeWidth,
 		truncate(typeText, typeWidth),
 		nameWidth,
-		truncate(process.Name, nameWidth),
+		truncate(name, nameWidth),
 	)
 	score := fmt.Sprintf("%3d%%", candidate.Score)
 	risk := riskStyle(candidate.Score, selected).Render(score)
@@ -81,13 +82,22 @@ func processRiskBarFits(width int) bool {
 func detailHeaderLine(candidate api.ProcessCandidate, width int) string {
 	process := candidate.Process
 	nameWidth := max(12, width-scoreBarSize-25)
-	left := fmt.Sprintf("  %-7d %-*s ", process.PID, nameWidth, truncate(process.Name, nameWidth))
+	left := fmt.Sprintf("  %-7d %-*s ", process.PID, nameWidth, truncate(candidateName(candidate), nameWidth))
 	score := fmt.Sprintf("%3d%%", candidate.Score)
 	line := headerStyle.Render(left) +
 		riskStyle(candidate.Score, false).Bold(true).Render(score) +
 		headerStyle.Render(" ") +
 		processRiskBar(candidate.Score, scoreBarSize, false)
 	return padANSI(line, width)
+}
+
+func candidateName(candidate api.ProcessCandidate) string {
+	if candidate.Type == api.CandidateTypeKernel && candidate.Kernel != nil {
+		if moduleName := strings.TrimSpace(candidate.Kernel.ModuleName); moduleName != "" {
+			return moduleName
+		}
+	}
+	return candidate.Process.Name
 }
 
 func accessHeaderLine(item detailItem, width int) string {
@@ -166,7 +176,7 @@ func (m Model) maxWhitelistRisk() (int, bool) {
 	highest := -1
 	for _, name := range m.whitelistEntries {
 		for _, c := range m.allCandidates {
-			if c.Process.Name == name && c.Score > highest {
+			if candidateName(c) == name && c.Score > highest {
 				highest = c.Score
 			}
 		}

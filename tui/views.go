@@ -190,7 +190,7 @@ func (m Model) renderProcessDetails(width int, height int) string {
 
 	shortInfoLines := []string{
 		fmt.Sprintf("PID:     %d", process.PID),
-		fmt.Sprintf("Name:    %s", process.Name),
+		fmt.Sprintf("Name:    %s", candidateName(candidate)),
 		fmt.Sprintf("Risk:    %d%%", candidate.Score),
 	}
 	fullWidthLines := []string{}
@@ -287,7 +287,7 @@ func (m Model) whitelistPositionTitle() string {
 
 func (m Model) whitelistRisk(name string) (int, bool) {
 	for _, c := range m.allCandidates {
-		if c.Process.Name == name {
+		if candidateName(c) == name {
 			return c.Score, true
 		}
 	}

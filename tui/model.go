@@ -100,7 +100,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.allCandidates = msg.response.Candidates
 		filtered := make([]api.ProcessCandidate, 0)
 		for _, c := range msg.response.Candidates {
-			if !store.GlobalWhitelist.Contains(c.Process.Name) {
+			if !store.GlobalWhitelist.Contains(candidateName(c)) {
 				filtered = append(filtered, c)
 			}
 		}
@@ -128,7 +128,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		case "l":
 			if len(m.candidates) > 0 {
-				name := m.selectedCandidate().Process.Name
+				name := candidateName(m.selectedCandidate())
 				store.GlobalWhitelist.Add(name)
 				m.whitelistEntries = store.GlobalWhitelist.List()
 				go sendWhitelistRequest(m.socketPath, name)
