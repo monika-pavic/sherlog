@@ -110,8 +110,8 @@ func (m Model) renderDetailViewForWarnings(width int) string {
 }
 
 func (m Model) renderFullProcessDetailsView(width int) string {
-	panel := m.renderProcessDetails(width, m.height-2)
-	return m.renderFullScreenPanel(width, panel, "d Close  Delete/Left Back  Esc Home  q Quit")
+	panel := m.renderProcessDetailsWithScroll(width, m.height-2, m.detailScroll)
+	return m.renderFullScreenPanel(width, panel, "Up/Down Scroll  d Close  Delete/Left Back  Esc Home  q Quit")
 }
 
 func (m Model) renderFullScreenPanel(width int, panel string, helpText string) string {
@@ -204,9 +204,18 @@ func visibleCandidateRows(height int, scroll int, total int) int {
 }
 
 func (m Model) renderProcessDetails(width int, height int) string {
+	return m.renderProcessDetailsWithScroll(width, height, 0)
+}
+
+func (m Model) renderProcessDetailsWithScroll(width int, height int, scroll int) string {
 	candidate := m.selectedCandidate()
-	process := candidate.Process
 	contentWidth := width - 4
+	lines := processDetailLines(candidate, contentWidth)
+	return renderBoxWithScroll("Details", width, height, lines, scroll)
+}
+
+func processDetailLines(candidate api.ProcessCandidate, contentWidth int) []string {
+	process := candidate.Process
 
 	gap := 3
 	rightWidth := 24
@@ -244,7 +253,7 @@ func (m Model) renderProcessDetails(width int, height int) string {
 	lines = append(lines, compactEvidenceLines(candidate, contentWidth)...)
 	lines = append(lines, "")
 
-	return renderBox("Details", width, height, lines)
+	return lines
 }
 
 func (m Model) renderAccessPanel(width int, height int) string {

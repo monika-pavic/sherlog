@@ -586,13 +586,21 @@ func maxDetailScroll(lineCount int, height int) int {
 }
 
 func renderBox(title string, width int, height int, lines []string) string {
-	return renderBoxWithRightTitle(title, "", width, height, lines)
+	return renderBoxWithScroll(title, width, height, lines, 0)
+}
+
+func renderBoxWithScroll(title string, width int, height int, lines []string, scroll int) string {
+	return renderBoxWithRightTitleAndScroll(title, "", width, height, lines, scroll)
 }
 
 func renderBoxWithRightTitle(title string, rightTitle string, width int, height int, lines []string) string {
+	return renderBoxWithRightTitleAndScroll(title, rightTitle, width, height, lines, 0)
+}
+
+func renderBoxWithRightTitleAndScroll(title string, rightTitle string, width int, height int, lines []string, scroll int) string {
 	contentWidth := width - 4
 	contentHeight := max(0, height-2)
-	lines = overflowLines(lines, 0, contentHeight, contentWidth)
+	lines = overflowLines(lines, scroll, contentHeight, contentWidth)
 	rendered := make([]string, 0, height)
 	rendered = append(rendered, borderStyle.Render(boxTopWithRightTitle(title, rightTitle, width)))
 	for i := 0; i < contentHeight; i++ {
