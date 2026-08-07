@@ -32,6 +32,7 @@ type viewMode int
 
 const (
 	mainView viewMode = iota
+	processDetailsView
 	detailViewForWarnings
 	whitelistView
 )
@@ -145,6 +146,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			} else if m.mode == whitelistView {
 				m.mode = mainView
 			}
+		case "d":
+			if m.mode == mainView && len(m.candidates) > 0 {
+				m.mode = processDetailsView
+				m.detailScroll = 0
+			} else if m.mode == processDetailsView {
+				m.mode = mainView
+				m.detailScroll = 0
+			}
 		case "r":
 			whitelisted := m.whitelistedCandidates()
 			if m.mode == whitelistView && len(whitelisted) > 0 {
@@ -154,7 +163,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.keepWhitelistSelectedVisible()
 			}
 		case "esc":
-			if m.mode == detailViewForWarnings {
+			if m.mode == detailViewForWarnings || m.mode == processDetailsView {
 				m.mode = mainView
 				m.detailScroll = 0
 			}
@@ -190,7 +199,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.detailScroll = 0
 			}
 		case "left", "delete", "backspace":
-			if m.mode == detailViewForWarnings {
+			if m.mode == detailViewForWarnings || m.mode == processDetailsView {
 				m.mode = mainView
 				m.detailScroll = 0
 			}
@@ -203,6 +212,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m Model) View() string {
 	width := max(1, m.width)
 	switch m.mode {
+	case processDetailsView:
+		return m.renderFullProcessDetailsView(width)
 	case detailViewForWarnings:
 		return m.renderDetailViewForWarnings(width)
 	case whitelistView:

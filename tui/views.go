@@ -7,7 +7,7 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
 
-var Navigationtext = "Up/Down Select  Enter/Right Access  Esc Home  l Add  w Whitelist  q Quit"
+var Navigationtext = "Up/Down Select  Enter/Right Access  d Details  l Add  w Whitelist  q Quit"
 var WhitelistText = "Up/Down Select  r Remove from Whitelist  w Close  q Quit"
 
 func (m Model) renderMainView(width int) string {
@@ -105,10 +105,20 @@ func (m Model) renderDetailViewForWarnings(width int) string {
 	contentHeight := max(0, m.height-8)
 	lines := overflowLines(m.detailLines(contentWidth), m.detailScroll, contentHeight, contentWidth)
 
+	panel := m.renderDetailBox(width, m.height-2, lines)
+	return m.renderFullScreenPanel(width, panel, "Up/Down Scroll  Delete/Left Back  Esc Home  q Quit")
+}
+
+func (m Model) renderFullProcessDetailsView(width int) string {
+	panel := m.renderProcessDetails(width, m.height-2)
+	return m.renderFullScreenPanel(width, panel, "d Close  Delete/Left Back  Esc Home  q Quit")
+}
+
+func (m Model) renderFullScreenPanel(width int, panel string, helpText string) string {
 	return strings.Join([]string{
-		m.renderDetailBox(width, m.height-2, lines),
+		panel,
 		m.statusLine(width),
-		helpStyle.Render("Up/Down Scroll  Delete/Left Back  Esc Home  q Quit"),
+		helpStyle.Render(helpText),
 	}, "\n")
 }
 
@@ -122,7 +132,7 @@ func (m Model) renderDetailBox(width int, height int, lines []string) string {
 	lines = overflowLines(lines, 0, contentHeight, contentWidth)
 
 	rendered := make([]string, 0, height)
-	rendered = append(rendered, borderStyle.Render(boxTop("", width)))
+	rendered = append(rendered, borderStyle.Render(boxTop("Critical Warning", width)))
 	rendered = append(rendered, boxLine(warning, contentWidth))
 	rendered = append(rendered, boxLine("", contentWidth))
 	rendered = append(rendered, boxLine(header, contentWidth))
@@ -229,10 +239,6 @@ func (m Model) renderProcessDetails(width int, height int) string {
 	} else {
 		lines = append(lines, statusAndTypeLines...)
 	}
-	lines = append(lines, fullWidthLines...)
-	lines = append(lines, "")
-	lines = append(lines, compactEvidenceLines(candidate, contentWidth)...)
-
 	lines = append(lines, fullWidthLines...)
 	lines = append(lines, "")
 	lines = append(lines, compactEvidenceLines(candidate, contentWidth)...)
