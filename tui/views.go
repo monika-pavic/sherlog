@@ -8,7 +8,7 @@ import (
 )
 
 var Navigationtext = "Up/Down Select  Enter/Right Access  Esc Home  l Add  w Whitelist  q Quit"
-var WhitelistText = "Up/Down Select  Esc Home  d Remove from Whitelist  q Quit"
+var WhitelistText = "Up/Down Select  r Remove from Whitelist  w Close  q Quit"
 
 func (m Model) renderMainView(width int) string {
 	if len(m.candidates) == 0 {

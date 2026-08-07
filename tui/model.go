@@ -142,8 +142,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.whitelistEntries = store.GlobalWhitelist.List()
 				m.whitelistSelected = 0
 				m.whitelistScroll = 0
+			} else if m.mode == whitelistView {
+				m.mode = mainView
 			}
-		case "d":
+		case "r":
 			whitelisted := m.whitelistedCandidates()
 			if m.mode == whitelistView && len(whitelisted) > 0 {
 				name := candidateName(whitelisted[m.whitelistSelected])
@@ -152,8 +154,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.keepWhitelistSelectedVisible()
 			}
 		case "esc":
-			m.mode = mainView
-			m.detailScroll = 0
+			if m.mode == detailViewForWarnings {
+				m.mode = mainView
+				m.detailScroll = 0
+			}
 		case "up":
 			if m.mode == detailViewForWarnings {
 				m.scrollDetail(-1)
