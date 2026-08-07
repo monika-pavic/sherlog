@@ -50,6 +50,7 @@ type Model struct {
 	lastUpdate        time.Time
 	whitelistEntries  []string
 	whitelistSelected int
+	whitelistScroll   int
 	allCandidates     []api.ProcessCandidate
 }
 
@@ -115,12 +116,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.connected = msg.connected
 		m.status = msg.status
 		m.keepSelectedVisible()
+		m.keepWhitelistSelectedVisible()
 		m.keepDetailScrollValid()
 		return m, tea.Tick(refreshEvery, func(time.Time) tea.Msg { return refreshMsg{} })
 	case tea.WindowSizeMsg:
 		m.width = max(1, msg.Width)
 		m.height = max(1, msg.Height)
 		m.keepSelectedVisible()
+		m.keepWhitelistSelectedVisible()
 		m.keepDetailScrollValid()
 	case tea.KeyMsg:
 		switch msg.String() {
@@ -138,15 +141,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.mode = whitelistView
 				m.whitelistEntries = store.GlobalWhitelist.List()
 				m.whitelistSelected = 0
+				m.whitelistScroll = 0
 			}
 		case "d":
-			if m.mode == whitelistView && len(m.whitelistEntries) > 0 {
-				name := m.whitelistEntries[m.whitelistSelected]
+			whitelisted := m.whitelistedCandidates()
+			if m.mode == whitelistView && len(whitelisted) > 0 {
+				name := candidateName(whitelisted[m.whitelistSelected])
 				store.GlobalWhitelist.Remove(name)
 				m.whitelistEntries = store.GlobalWhitelist.List()
-				if m.whitelistSelected >= len(m.whitelistEntries) {
-					m.whitelistSelected = max(0, len(m.whitelistEntries)-1)
-				}
+				m.keepWhitelistSelectedVisible()
 			}
 		case "esc":
 			m.mode = mainView
@@ -157,6 +160,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			} else if m.mode == whitelistView {
 				if m.whitelistSelected > 0 {
 					m.whitelistSelected--
+					m.keepWhitelistSelectedVisible()
 				}
 			} else if m.selected > 0 {
 				m.selected--
@@ -167,8 +171,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.mode == detailViewForWarnings {
 				m.scrollDetail(1)
 			} else if m.mode == whitelistView {
-				if m.whitelistSelected < len(m.whitelistEntries)-1 {
+				if m.whitelistSelected < len(m.whitelistedCandidates())-1 {
 					m.whitelistSelected++
+					m.keepWhitelistSelectedVisible()
 				}
 			} else if m.selected < len(m.candidates)-1 {
 				m.selected++
@@ -272,6 +277,43 @@ func (m *Model) keepSelectedVisible() {
 	if m.scroll > maxScroll {
 		m.scroll = maxScroll
 	}
+}
+
+func (m *Model) keepWhitelistSelectedVisible() {
+	candidates := m.whitelistedCandidates()
+	if len(candidates) == 0 {
+		m.whitelistSelected = 0
+		m.whitelistScroll = 0
+		return
+	}
+
+	m.whitelistSelected = clamp(m.whitelistSelected, 0, len(candidates)-1)
+	if m.whitelistSelected < m.whitelistScroll {
+		m.whitelistScroll = m.whitelistSelected
+	}
+	for m.whitelistSelected >= m.whitelistScroll+visibleCandidateRows(m.height-2, m.whitelistScroll, len(candidates)) {
+		m.whitelistScroll++
+	}
+	m.whitelistScroll = clamp(m.whitelistScroll, 0, len(candidates)-1)
+}
+
+func (m Model) whitelistedCandidates() []api.ProcessCandidate {
+	if len(m.whitelistEntries) == 0 || len(m.allCandidates) == 0 {
+		return nil
+	}
+
+	entries := make(map[string]struct{}, len(m.whitelistEntries))
+	for _, name := range m.whitelistEntries {
+		entries[name] = struct{}{}
+	}
+
+	candidates := make([]api.ProcessCandidate, 0, len(entries))
+	for _, candidate := range m.allCandidates {
+		if _, ok := entries[candidateName(candidate)]; ok {
+			candidates = append(candidates, candidate)
+		}
+	}
+	return sortedCandidatesByRisk(candidates)
 }
 
 func (m *Model) scrollDetail(delta int) {

@@ -3,6 +3,8 @@ package tui
 import (
 	"fmt"
 	"strings"
+
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
 
 var Navigationtext = "Up/Down Select  Enter/Right Access  Esc Home  l Add  w Whitelist  q Quit"
@@ -137,43 +139,58 @@ func (m Model) renderDetailBox(width int, height int, lines []string) string {
 }
 
 func (m Model) renderProcessList(width int, height int) string {
-	contentHeight := max(0, height-2)
+	return renderCandidateList(
+		"Suspicious Processes",
+		m.candidates,
+		m.selected,
+		m.scroll,
+		width,
+		height,
+	)
+}
+
+func renderCandidateList(title string, candidates []api.ProcessCandidate, selected int, scroll int, width int, height int) string {
 	contentWidth := width - 4
 	lines := []string{headerStyle.Render(processHeader(contentWidth))}
 
-	dataRows := max(0, contentHeight-1)
-	topDots := m.scroll > 0
-	if topDots {
-		dataRows--
-	}
-	bottomDots := m.scroll+dataRows < len(m.candidates)
-	if bottomDots {
-		dataRows--
-	}
-	if dataRows < 1 && len(m.candidates) > 0 {
-		dataRows = 1
-	}
+	dataRows := visibleCandidateRows(height, scroll, len(candidates))
+	topDots := scroll > 0
+	bottomDots := scroll+dataRows < len(candidates)
 
-	start := m.scroll
+	start := scroll
 	if start < 0 {
 		start = 0
 	}
-	if start > len(m.candidates) {
-		start = len(m.candidates)
+	if start > len(candidates) {
+		start = len(candidates)
 	}
-	end := min(len(m.candidates), start+dataRows)
+	end := min(len(candidates), start+dataRows)
 
 	if topDots {
 		lines = append(lines, padRight("  ...", contentWidth))
 	}
 	for index := start; index < end; index++ {
-		lines = append(lines, processRow(m.candidates[index], index == m.selected, contentWidth))
+		lines = append(lines, processRow(candidates[index], index == selected, contentWidth))
 	}
 	if bottomDots {
 		lines = append(lines, padRight("  ...", contentWidth))
 	}
 
-	return renderBoxWithRightTitle("Suspicious Processes", m.processPositionTitle(), width, height, lines)
+	return renderBoxWithRightTitle(title, candidatePositionTitle(selected, len(candidates)), width, height, lines)
+}
+
+func visibleCandidateRows(height int, scroll int, total int) int {
+	dataRows := max(0, height-3)
+	if scroll > 0 {
+		dataRows--
+	}
+	if scroll+dataRows < total {
+		dataRows--
+	}
+	if dataRows < 1 && total > 0 {
+		return 1
+	}
+	return max(0, dataRows)
 }
 
 func (m Model) renderProcessDetails(width int, height int) string {
@@ -239,50 +256,24 @@ func (m Model) renderAccessPanel(width int, height int) string {
 	return renderBox("Critical Warning", width, height, lines)
 }
 
-func (m Model) processPositionTitle() string {
-	total := len(m.candidates)
+func candidatePositionTitle(selected int, total int) string {
 	if total == 0 {
 		return "0 of 0"
 	}
-	return fmt.Sprintf("%d of %d", m.selected+1, total)
+	return fmt.Sprintf("%d of %d", selected+1, total)
 }
 
 func (m Model) renderWhitelistView(width int) string {
 	usableHeight := max(1, m.height-2)
-
-	boxWidth := width
-	boxHeight := usableHeight
-
-	contentWidth := boxWidth - 4
-	lines := []string{headerStyle.Render(whitelistHeader(contentWidth))}
-
-	if len(m.whitelistEntries) == 0 {
-		lines = append(lines, infoStyle.Render("No entries in whitelist"))
-	} else {
-		for i, name := range m.whitelistEntries {
-			score, active := m.whitelistRisk(name)
-			lines = append(lines, whitelistRow(name, score, active, i == m.whitelistSelected, contentWidth))
-		}
-	}
-
-	box := renderBoxWithRightTitle("Whitelist", m.whitelistPositionTitle(), boxWidth, boxHeight, lines)
+	candidates := m.whitelistedCandidates()
+	box := renderCandidateList(
+		"Whitelist",
+		candidates,
+		m.whitelistSelected,
+		m.whitelistScroll,
+		width,
+		usableHeight,
+	)
 	help := helpStyle.Render(WhitelistText)
 	return box + "\n" + m.statusLine(width) + "\n" + help
-}
-
-func (m Model) whitelistPositionTitle() string {
-	total := len(m.whitelistEntries)
-	if total == 0 {
-		return "0 of 0"
-	}
-	return fmt.Sprintf("%d of %d", m.whitelistSelected+1, total)
-}
-
-func (m Model) whitelistRisk(name string) (int, bool) {
-	for _, c := range m.allCandidates {
-		if candidateName(c) == name {
-			return c.Score, true
-		}
-	}
-	return 0, false
 }

@@ -802,39 +802,6 @@ func min(a, b int) int {
 	return b
 }
 
-func whitelistHeader(width int) string {
-	nameWidth := max(1, width-2-riskWidth-2)
-	return truncate(fmt.Sprintf("  %-*s Risk", nameWidth, "Name"), width)
-}
-
-func whitelistRow(name string, score int, active bool, selected bool, width int) string {
-	prefix := "  "
-	if selected {
-		prefix = "> "
-	}
-	nameWidth := max(1, width-len(prefix)-riskWidth-2)
-	left := fmt.Sprintf("%s%-*s ", prefix, nameWidth, truncate(name, nameWidth))
-
-	if !active {
-		if selected {
-			return selectedStyle.Render(left)
-		}
-		return left
-	}
-
-	scoreText := fmt.Sprintf("%3d%%", score)
-	riskGap := " "
-	if selected {
-		riskGap = selectedStyle.Render(riskGap)
-	}
-	risk := riskStyle(score, selected).Render(scoreText) + riskGap + processRiskBar(score, scoreBarSize, selected)
-
-	if selected {
-		return selectedStyle.Render(left) + risk
-	}
-	return left + risk
-}
-
 func riskTip(score int, candidateType string) string {
 	switch candidateType {
 	case "input":
