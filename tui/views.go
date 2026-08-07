@@ -13,9 +13,7 @@ func (m Model) renderMainView(width int) string {
 		return m.renderEmptyMainView(width)
 	}
 
-	contentHeight := max(1, m.height-2)
-	helpHeight := 1
-	usableHeight := max(1, contentHeight-helpHeight)
+	usableHeight := max(1, m.height-2)
 	if usableHeight <= 2 {
 		return m.renderTitleOnlyMainView(width)
 	}
@@ -56,6 +54,7 @@ func (m Model) renderFocusedMainView(width int, usableHeight int) string {
 		truncate(processRow(candidate, true, width), width),
 		m.renderProcessDetails(width, detailHeight),
 		truncate(scoreWarningBanner(candidate.Score, width), width),
+		m.statusLine(width),
 		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
 	}
 	return strings.Join(parts, "\n")
@@ -93,6 +92,7 @@ func (m Model) renderNarrowMainView(width int, usableHeight int) string {
 		m.renderProcessList(width, processHeight),
 		m.renderProcessDetails(width, detailHeight),
 		m.renderAccessPanel(width, accessHeight),
+		m.statusLine(width),
 		helpStyle.Render("Up/Down Select  Enter/Right Access  Esc Home  q Quit"),
 	}
 	return strings.Join(parts, "\n")
@@ -248,9 +248,7 @@ func (m Model) processPositionTitle() string {
 }
 
 func (m Model) renderWhitelistView(width int) string {
-	contentHeight := max(1, m.height-2)
-	helpHeight := 1
-	usableHeight := max(1, contentHeight-helpHeight)
+	usableHeight := max(1, m.height-2)
 
 	gap := 1
 	boxWidth := width/2 - gap
