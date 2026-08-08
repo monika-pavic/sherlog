@@ -168,7 +168,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.detailScroll = 0
 			}
 		case "up":
-			if m.mode == detailViewForWarnings {
+			if m.mode == detailViewForWarnings || m.mode == processDetailsView {
 				m.scrollDetail(-1)
 			} else if m.mode == whitelistView {
 				if m.whitelistSelected > 0 {
@@ -181,7 +181,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.keepSelectedVisible()
 			}
 		case "down":
-			if m.mode == detailViewForWarnings {
+			if m.mode == detailViewForWarnings || m.mode == processDetailsView {
 				m.scrollDetail(1)
 			} else if m.mode == whitelistView {
 				if m.whitelistSelected < len(m.whitelistedCandidates())-1 {
@@ -338,8 +338,13 @@ func (m *Model) scrollDetail(delta int) {
 
 func (m *Model) keepDetailScrollValid() {
 	contentWidth := max(0, max(1, m.width)-4)
+	lineCount := len(m.detailLines(contentWidth))
 	contentHeight := max(0, m.height-8)
-	maxScroll := maxDetailScroll(len(m.detailLines(contentWidth)), contentHeight)
+	if m.mode == processDetailsView {
+		lineCount = len(processDetailLines(m.selectedCandidate(), contentWidth))
+		contentHeight = max(0, m.height-4)
+	}
+	maxScroll := maxDetailScroll(lineCount, contentHeight)
 	m.detailScroll = clamp(m.detailScroll, 0, maxScroll)
 }
 
