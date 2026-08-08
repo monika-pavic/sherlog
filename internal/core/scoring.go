@@ -1,10 +1,12 @@
 package core
 
 import (
+	"fmt"
 	"strings"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/check"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
 func scoreCandidate(candidate candidates.ICandidate, knownBinaryPaths []string) int {
@@ -34,6 +36,10 @@ func scoreTypeSpecificSignals(candidate candidates.ICandidate, knownBinaryPaths 
 		return scoreInputSignals(candidate, knownBinaryPaths)
 	}
 
+	if isKernelCandidate(candidate) {
+		return scoreKernelSignals(candidate)
+	}
+
 	return 0
 }
 
@@ -54,7 +60,7 @@ func scoreInputSignals(candidate candidates.ICandidate, knownBinaryPaths []strin
 
 	score += scoreNetworkAndWriteAccess(candidate)
 
-	if privilegeContextCheck(candidate, knownBinaryPaths) {
+	if check.UnknownBinaryCheck(candidate, knownBinaryPaths) {
 		score += 80
 	}
 
@@ -71,6 +77,16 @@ func scoreInputSignals(candidate candidates.ICandidate, knownBinaryPaths []strin
 	}
 
 	if check.ShortTimeInputEventCheck(candidate) {
+		score += 20
+	}
+
+	return score
+}
+
+func scoreKernelSignals(candidate candidates.ICandidate) int {
+	score := 0
+
+	if check.OutsideLibModuleCheck(candidate) {
 		score += 20
 	}
 
@@ -117,14 +133,6 @@ func collectKnownBinaryPaths(candidateList []candidates.ICandidate) []string {
 	return knownBinaryPaths
 }
 
-func privilegeContextCheck(candidate candidates.ICandidate, knownBinaryPaths []string) bool {
-	if !isInputCandidate(candidate) {
-		return false
-	}
-
-	return check.UnknownBinaryCheck(candidate, knownBinaryPaths) && check.WriteAccessCheck(candidate) && check.NetworkCheck(candidate)
-}
-
 func isInputCandidate(candidate candidates.ICandidate) bool {
 	_, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
 	return isInputEventCandidate
@@ -135,8 +143,14 @@ func isGraphicalCandidate(candidate candidates.ICandidate) bool {
 	return isGraphicalCandidate
 }
 
+func isKernelCandidate(candidate candidates.ICandidate) bool {
+	_, isKernelCandidate := candidate.(*candidates.KernelCandidate)
+	return isKernelCandidate
+}
+
 func capScore(score int) int {
 	if score > 100 {
+		logger.AppLogger.Warn(fmt.Sprintf("Score of %d was capped to 100!", score))
 		return 100
 	}
 
