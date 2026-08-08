@@ -82,6 +82,8 @@ func NewModel() Model {
 }
 
 func Run() error {
+	store.Init()
+
 	program := tea.NewProgram(
 		NewModel(),
 		tea.WithAltScreen(),
