@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"sync"
 	"strings"
+	"sync"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
 )
 
-type CandidateProvider func() []candidates.ICandidate
+type CandidateProvider func() ([]candidates.ICandidate, []int)
 
 var (
 	providerMu        sync.RWMutex
@@ -87,7 +87,8 @@ func handleRequest(request string) (any, error) { //Hier werden Anfragen verarbe
 			return ProcessesResponse{}, nil
 		}
 
-		return BuildProcessesResponseFromCandidates(provider()), nil
+		candidates, scores := provider()
+		return BuildProcessesResponseFromCandidatesWithScores(candidates, scores), nil
 	default:
 		return nil, errors.New("unknown request")
 	}

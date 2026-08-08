@@ -75,14 +75,14 @@ func mapChildProcesses(children *[]*psutil.Process) []ChildProcess {
 }
 
 func MapCandidate(candidate candidates.ICandidate) ProcessCandidate {
-	return mapCandidate(candidate, nil)
+	return mapCandidateWithScore(candidate, nil, 0)
 }
 
-func mapCandidate(candidate candidates.ICandidate, knownBinaryPaths []string) ProcessCandidate {
+func mapCandidateWithScore(candidate candidates.ICandidate, knownBinaryPaths []string, score int) ProcessCandidate {
 	processInfo := candidate.GetProcessInformation()
 	pc := ProcessCandidate{
 		Type:    string(candidate.GetType()),
-		Score:   0, // Score will be calculated separately by calculateScore()
+		Score:   score,
 		Process: MapProcessInfo(processInfo),
 	}
 
@@ -140,12 +140,30 @@ func BuildProcessesResponseFromCandidates(candidateList []candidates.ICandidate)
 		if candidate == nil {
 			continue
 		}
-		pc := mapCandidate(candidate, knownBinaryPaths)
+		pc := mapCandidateWithScore(candidate, knownBinaryPaths, 0)
 		resp.Candidates = append(resp.Candidates, pc)
 	}
 
-	for i := range resp.Candidates {
-		resp.Candidates[i].Score = calculateScore(&resp.Candidates[i])
+	return resp
+}
+
+// BuildProcessesResponseFromCandidatesWithScores builds the response with pre-calculated scores from scoring.go
+func BuildProcessesResponseFromCandidatesWithScores(candidateList []candidates.ICandidate, scores []int) ProcessesResponse {
+	resp := ProcessesResponse{
+		Candidates: make([]ProcessCandidate, 0, len(candidateList)),
+	}
+
+	knownBinaryPaths := collectKnownBinaryPaths(candidateList)
+	for i, candidate := range candidateList {
+		if candidate == nil {
+			continue
+		}
+		score := 0
+		if i < len(scores) {
+			score = scores[i]
+		}
+		pc := mapCandidateWithScore(candidate, knownBinaryPaths, score)
+		resp.Candidates = append(resp.Candidates, pc)
 	}
 
 	return resp
@@ -161,61 +179,6 @@ func mapOpenFiles(fileInfo files.FileInformation) []OpenFile {
 		})
 	}
 	return result
-}
-
-func calculateScore(candidate *ProcessCandidate) int {
-	if candidate == nil {
-		return 0
-	}
-
-	score := 0
-
-	for _, signal := range candidate.Signals {
-		if strings.ToLower(strings.TrimSpace(signal.Name)) == "unknown binary path" {
-			score += 10
-		}
-	}
-
-	if candidate.DevInput != nil {
-		if len(candidate.DevInput.OpenFiles) > 0 {
-			score += 40
-		}
-		if len(candidate.DevInput.NetworkConnections) > 0 {
-			score += 10
-		}
-		if len(candidate.DevInput.SocketRefs) > 0 {
-			score += 10
-		}
-		if len(candidate.DevInput.EventFiles) > 0 {
-			score += 50
-		}
-	}
-
-	if candidate.Graphical != nil {
-		if candidate.Graphical.X11SocketPath != "" {
-			score += 20
-		}
-		if len(candidate.Graphical.OpenFiles) > 0 {
-			score += 10
-		}
-		if len(candidate.Graphical.NetworkConnections) > 0 {
-			score += 10
-		}
-		if len(candidate.Graphical.SocketRefs) > 0 {
-			score += 10
-		}
-	}
-
-	if candidate.Kernel != nil {
-		if strings.TrimSpace(candidate.Kernel.ModuleName) != "" {
-			score += 60
-		}
-		if candidate.Kernel.RegisterTime != 0 {
-			score += 10
-		}
-	}
-
-	return capScore(score)
 }
 
 func isUnknownBinaryPath(path string, knownBinaryPaths []string) bool {
@@ -255,16 +218,4 @@ func collectKnownBinaryPaths(candidateList []candidates.ICandidate) []string {
 	}
 
 	return knownBinaryPaths
-}
-
-func capScore(score int) int {
-	if score > 100 {
-		return 100
-	}
-
-	if score < 0 {
-		return 0
-	}
-
-	return score
 }

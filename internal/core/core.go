@@ -1,9 +1,9 @@
 package core
 
 import (
+	"context"
 	"log"
 	"sync"
-	"context"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
@@ -28,13 +28,21 @@ func RunSherlog(ctx context.Context) error {
 	candidates_list := make([]candidates.ICandidate, 0)
 	var candidateMu sync.Mutex
 
-	apiProvider := func() []candidates.ICandidate {
+	apiProvider := func() ([]candidates.ICandidate, []int) {
 		candidateMu.Lock()
 		defer candidateMu.Unlock()
 
 		snapshot := make([]candidates.ICandidate, len(candidates_list))
 		copy(snapshot, candidates_list)
-		return snapshot
+
+		// compute scores for snapshot
+		knownPaths := collectKnownBinaryPaths(snapshot)
+		scores := make([]int, len(snapshot))
+		for i, c := range snapshot {
+			scores[i] = scoreCandidate(c, knownPaths)
+		}
+
+		return snapshot, scores
 	}
 	api.RegisterCandidateProvider(apiProvider)
 
