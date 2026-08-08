@@ -61,23 +61,23 @@ func scoreInputSignals(candidate candidates.ICandidate, knownBinaryPaths []strin
 	score += scoreNetworkAndWriteAccess(candidate)
 
 	if check.UnknownBinaryCheck(candidate, knownBinaryPaths) {
-		score += 80
-	}
-
-	if check.LongTimeInputEventCheck(candidate) {
-		score += 50
-	}
-
-	if check.BurstWriteAfterInputStartCheck(candidate) {
 		score += 40
 	}
 
+	if check.LongTimeInputEventCheck(candidate) {
+		score += 10
+	}
+
+	if check.BurstWriteAfterInputStartCheck(candidate) {
+		score += 20
+	}
+
 	if check.LongActiveInputAccessCheck(candidate) {
-		score += 50
+		score += 25
 	}
 
 	if check.ShortTimeInputEventCheck(candidate) {
-		score += 20
+		score += 10
 	}
 
 	return score
@@ -87,7 +87,7 @@ func scoreKernelSignals(candidate candidates.ICandidate) int {
 	score := 0
 
 	if check.OutsideLibModuleCheck(candidate) {
-		score += 20
+		score += 80
 	}
 
 	return score
