@@ -39,7 +39,7 @@ func (kc *KernelCandidate) Collect() {
 
 	} else {
 		kc.ProcessInfo = psinfo.ProcessInfo{
-			Pid:  kc.ProcessInfo.Pid,
+			Pid:  int32(kc.PID),
 			Ppid: -1,
 			Cmd:  kc.Comm,
 		}

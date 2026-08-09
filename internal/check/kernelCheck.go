@@ -8,7 +8,7 @@ func OutsideLibModuleCheck(kernelCandidate *candidates.KernelCandidate) bool {
 	return kernelCandidate.GetModuleInformation().Path == "outside /lib/modules"
 }
 
-func NoRefrencesCheck(kernelCandidate *candidates.KernelCandidate) bool {
+func NoReferencesCheck(kernelCandidate *candidates.KernelCandidate) bool {
 	return kernelCandidate.GetModuleInformation().RefCount == 0
 }
 
