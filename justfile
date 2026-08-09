@@ -21,11 +21,19 @@ update:
 test: 
   echo "Running tests is not implemented yet"
 
+
 # Setup the environment
-install:
+setup:
   go mod tidy
   # Setup eBPF depdendencies
-  sudo ./scripts/ebpf-install.sh
+  sudo ./scripts/install-dependencies.sh
+  sudo ./scripts/install-ebpf.sh
+  sudo ./scripts/install-sherlog.sh
+
+install:
+  just setup
+  just build
+
 
 tui:
   go build -o sherlog-tui cmd/sherlog-tui/main.go
