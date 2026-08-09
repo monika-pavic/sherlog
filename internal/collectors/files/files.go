@@ -78,11 +78,7 @@ func getOpenFilesWrite(pid int) ([]OpenFile, error) {
 		if err != nil {
 			continue
 		}
-		// ignore /dev/iput/eventx
-		//if strings.HasPrefix(target, "/dev/input/event") {
-		//	continue
-		//}
-
+		
 		if !strings.HasPrefix(target, "/") {
 			continue
 		}
@@ -147,6 +143,10 @@ func readFlags(path string) (int, error) {
 		}
 	}
 
+	if err := scanner.Err(); err != nil {
+		return 0, err
+	}
+
 	return 0, fmt.Errorf("no flags found")
 
 }
@@ -158,7 +158,3 @@ func isWrite(flags int) bool {
 	)
 	return flags&O_WRONLY != 0 || flags&O_RDWR != 0
 }
-
-// getOpenFilesWrite:
-// enweder Fehler wirs geliefert und weitergegeben -> Unit test
-// oder Daten werden gelifert -> Struct wird gebaut
