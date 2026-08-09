@@ -6,9 +6,8 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
 )
 
-func GraphicalActiveWindowCheck(candidate candidates.ICandidate) bool {
+func GraphicalActiveWindowCheck(graphicalCandidate candidates.GraphicalCandidate) bool {
 	return !helpers.Contains(xorg.ActiveWindows, func(pid int) bool {
-		return pid == candidate.GetPID()
+		return pid == graphicalCandidate.GetPID()
 	})
 }
-
