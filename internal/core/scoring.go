@@ -117,7 +117,7 @@ func scoreKernelSignals(kernelCandidate *candidates.KernelCandidate) int {
 		return score
 	}
 
-	if check.NoLicenceCheck(kernelCandidate) {
+	if check.NoLicenseCheck(kernelCandidate) {
 		score += 10
 	}
 

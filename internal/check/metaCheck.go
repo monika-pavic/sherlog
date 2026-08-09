@@ -12,6 +12,6 @@ func WriteAccessWithNetworkCheck(candidate candidates.ICandidate) bool {
 	return WriteAccessCheck(candidate) && NetworkCheck(candidate)
 }
 
-func NoLicenceAndReferencesCheck(candidate *candidates.KernelCandidate) bool {
-	return NoLicenceCheck(candidate) && NoReferencesCheck(candidate)
+func NoLicenseAndReferencesCheck(candidate *candidates.KernelCandidate) bool {
+	return NoLicenseCheck(candidate) && NoReferencesCheck(candidate)
 }
