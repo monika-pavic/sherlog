@@ -28,43 +28,49 @@ sudo apt-get install just golang-go -y
 
 
 # 4. ebpf installation
-    echo "Running eBPF install script..."
-    sudo ./scripts/install-ebpf.sh
+echo "Running eBPF install script..."
+sudo ./scripts/install-ebpf.sh
 
 # 5. Build bpf-generated Go sources and binaries — skip if binaries already exist
-  echo "Building bpf and backend..."
-  go tool bpf2go -tags linux -output-dir internal/ebpf -target amd64 -go-package=ebpf xclients internal/ebpf/xclients.bpf.c -- -I. -O2 || true
-  go tool bpf2go -tags linux -output-dir internal/ebpf -target amd64 -go-package=ebpf kernel_keyboard_notifier internal/ebpf/kernel_keyboard_notifier.bpf.c -- -I. -O2 || true
-  go build -o sherlog cmd/sherlog/main.go
+echo "Building bpf and backend..."
+go tool bpf2go -tags linux -output-dir internal/ebpf -target amd64 -go-package=ebpf xclients internal/ebpf/xclients.bpf.c -- -I. -O2 || true
+go tool bpf2go -tags linux -output-dir internal/ebpf -target amd64 -go-package=ebpf kernel_keyboard_notifier internal/ebpf/kernel_keyboard_notifier.bpf.c -- -I. -O2 || true
+go build -o sherlog cmd/sherlog/main.go
 
 # Notification client
-  echo "Building notification-client..."
-  go build -o notification-client cmd/notification-client/main.go
+echo "Building notification-client..."
+go build -o notification-client cmd/notification-client/main.go
 
 # TUI
-  echo "Building TUI..."
-  go build -o sherlog-tui cmd/sherlog-tui/main.go
+echo "Building TUI..."
+go build -o sherlog-tui cmd/sherlog-tui/main.go
 
 # 6. Move binaries to /opt/sherlog if not already moved
-  echo "Moving binaries to /opt/sherlog (requires sudo)..."
-  sudo mkdir -p /opt/sherlog/tui/
-  sudo mkdir -p /opt/sherlog/internal/ebpf
+echo "Moving binaries to /opt/sherlog (requires sudo)..."
+sudo mkdir -p /opt/sherlog/tui/
+sudo mkdir -p /opt/sherlog/internal/ebpf
 
-  sudo cp -f sherlog /opt/sherlog/sherlog-backend 
-  sudo cp -f notification-client /opt/sherlog/
-  sudo cp -f sherlog-tui /opt/sherlog/tui/sherlog 
+sudo cp -f sherlog /opt/sherlog/sherlog
+sudo cp -f notification-client /opt/sherlog/
+sudo cp -f sherlog-tui /opt/sherlog/tui/sherlog 
 
-  sudo cp -f internal/ebpf/xclients_x86_bpfel.o /opt/sherlog/internal/ebpf/
-  sudo cp -f internal/ebpf/kernel_keyboard_notifier_x86_bpfel.o /opt/sherlog/internal/ebpf/
+sudo cp -f internal/ebpf/xclients_x86_bpfel.o /opt/sherlog/internal/ebpf/
+sudo cp -f internal/ebpf/kernel_keyboard_notifier_x86_bpfel.o /opt/sherlog/internal/ebpf/
 
 # 7. Enable services if not already enabled
 sudo cp -f ./services/sherlog.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable sherlog
+sudo systemctl enable --now sherlog
 sudo cp -f ./services/notification-client.service /etc/systemd/user/
-systemctl --user enable notification-client 
+systemctl --user enable --now notification-client 
+sudo systemctl daemon-reload
 
 # 8. Add tui to PATH in ~/.bashrc if missing
-echo 'export PATH=$PATH:/opt/sherlog/tui/' >> ~/.bashrc
-# shellcheck disable=SC1090
-source ~/.bashrc
+if grep -qxF 'export PATH=$PATH:/opt/sherlog/tui/' ~/.bashrc 2>/dev/null && [ "$FORCE" -ne 1 ]; then
+  echo "Skipping PATH update — already in ~/.bashrc"
+else
+  echo "Adding /opt/sherlog/tui/ to PATH in ~/.bashrc"
+  echo 'export PATH=$PATH:/opt/sherlog/tui/' >> ~/.bashrc
+  # shellcheck disable=SC1090
+  source ~/.bashrc || true
+fi
