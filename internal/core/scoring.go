@@ -33,11 +33,21 @@ func scoreTypeSpecificSignals(candidate candidates.ICandidate, knownBinaryPaths 
 	}
 
 	if isInputCandidate(candidate) {
-		return scoreInputSignals(candidate, knownBinaryPaths)
+		inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
+		if !isInputEventCandidate {
+			logger.AppLogger.Warn("[ANALYZER]Casting of kernel candidate failed somehow?!")
+			return 0
+		}
+		return scoreInputSignals(inputCandidate, knownBinaryPaths)
 	}
 
 	if isKernelCandidate(candidate) {
-		return scoreKernelSignals(candidate)
+		kernelCandidate, isKernelEventCandidate := candidate.(*candidates.KernelCandidate)
+		if !isKernelEventCandidate {
+			logger.AppLogger.Warn("[ANALYZER]Casting of kernel candidate failed somehow?!")
+			return 0
+		}
+		return scoreKernelSignals(kernelCandidate)
 	}
 
 	return 0
@@ -94,14 +104,30 @@ func scoreInputSignals(candidate candidates.ICandidate, knownBinaryPaths []strin
 		score += 10
 	}
 
+	if check.LongActiveInputAccessCheck(candidate) {
+		score += 25
+	}
+
+	if check.ShortTimeInputEventCheck(candidate) {
+		score += 10
+	}
+
 	return score
 }
 
-func scoreKernelSignals(candidate candidates.ICandidate) int {
+func scoreKernelSignals(kernelCandidate *candidates.KernelCandidate) int {
 	score := 0
 
-	if check.OutsideLibModuleCheck(candidate) {
-		score += 30
+	if check.OutsideLibModuleCheck(kernelCandidate) {
+		return 90
+	}
+
+	if check.NoLicenceCheck(kernelCandidate) {
+		score += 40
+	}
+
+	if check.NoRefrencesCheck(kernelCandidate) {
+		score += 40
 	}
 
 	return score

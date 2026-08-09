@@ -243,8 +243,23 @@ func compactInputLines(candidate api.ProcessCandidate, width int) []string {
 }
 
 func compactKernelLines(candidate api.ProcessCandidate, width int) []string {
-	lines := []string{"Kernel:"}
-	return appendCompactPaths(lines, compactKernelPaths(candidate.Kernel), width, 2, "kernel evidence")
+	lines := []string{"Kernel Module Info:"}
+	return appendKernelModuleInfo(lines, candidate.Kernel, width)
+}
+
+func appendKernelModuleInfo(lines []string, candidate *api.KernelEvidence, width int) []string {
+	if candidate == nil || candidate.ModuleInfo == nil {
+		return append(lines, truncate("  no module info", width))
+	}
+
+	info := candidate.ModuleInfo
+	lines = append(lines, formatTextWithLabelInFront("  Path: ", fallback(info.Path, "unknown"), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  RefCount: ", fmt.Sprintf("%d", info.RefCount), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  Licence: ", fallback(info.License, "unknown"), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  Author: ", fallback(info.Author, "unknown"), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  Description: ", fallback(info.Description, "unknown"), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  Version: ", fallback(info.Version, "unknown"), width)...)
+	return lines
 }
 
 func compactGraphicalLines(candidate api.ProcessCandidate, width int) []string {
@@ -254,7 +269,7 @@ func compactGraphicalLines(candidate api.ProcessCandidate, width int) []string {
 
 func appendCompactPaths(lines []string, paths []string, width int, limit int, fallback string) []string {
 	if len(paths) == 0 {
-		return append(lines, truncate("  none: "+fallback, width))
+		return append(lines, truncate("  no "+fallback, width))
 	}
 	for i, path := range paths {
 		if i >= limit {
@@ -433,10 +448,6 @@ func kernelMemoryPaths(candidate *api.KernelEvidence) []string {
 	return nil
 }
 
-func compactKernelPaths(candidate *api.KernelEvidence) []string {
-	return nil
-}
-
 func openFilePaths(files []api.OpenFile) []string {
 	paths := make([]string, 0, len(files))
 	for _, file := range files {
@@ -586,13 +597,21 @@ func maxDetailScroll(lineCount int, height int) int {
 }
 
 func renderBox(title string, width int, height int, lines []string) string {
-	return renderBoxWithRightTitle(title, "", width, height, lines)
+	return renderBoxWithScroll(title, width, height, lines, 0)
+}
+
+func renderBoxWithScroll(title string, width int, height int, lines []string, scroll int) string {
+	return renderBoxWithRightTitleAndScroll(title, "", width, height, lines, scroll)
 }
 
 func renderBoxWithRightTitle(title string, rightTitle string, width int, height int, lines []string) string {
+	return renderBoxWithRightTitleAndScroll(title, rightTitle, width, height, lines, 0)
+}
+
+func renderBoxWithRightTitleAndScroll(title string, rightTitle string, width int, height int, lines []string, scroll int) string {
 	contentWidth := width - 4
 	contentHeight := max(0, height-2)
-	lines = overflowLines(lines, 0, contentHeight, contentWidth)
+	lines = overflowLines(lines, scroll, contentHeight, contentWidth)
 	rendered := make([]string, 0, height)
 	rendered = append(rendered, borderStyle.Render(boxTopWithRightTitle(title, rightTitle, width)))
 	for i := 0; i < contentHeight; i++ {
