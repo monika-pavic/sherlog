@@ -29,7 +29,12 @@ func scoreBaseSignals(candidate candidates.ICandidate, knownBinaryPaths []string
 
 func scoreTypeSpecificSignals(candidate candidates.ICandidate, knownBinaryPaths []string) int {
 	if isGraphicalCandidate(candidate) {
-		return scoreGraphicalSignals(candidate)
+		graphicalCandidate, isGraphicalEventCandidate := candidate.(*candidates.GraphicalCandidate)
+		if !isGraphicalEventCandidate {
+			logger.AppLogger.Warn("[ANALYZER]Casting of graphical candidate failed somehow?!")
+			return 0
+		}
+		return scoreGraphicalSignals(graphicalCandidate)
 	}
 
 	if isInputCandidate(candidate) {
@@ -56,7 +61,7 @@ func scoreTypeSpecificSignals(candidate candidates.ICandidate, knownBinaryPaths 
 func scoreGraphicalSignals(candidate candidates.ICandidate) int {
 	score := scoreNetworkAndWriteAccess(candidate)
 
-	if graphicalCandidate, ok := candidate.(*candidates.GraphicalCandidate); ok {
+	if graphicalCandidate, isGraphicalCandidate := candidate.(*candidates.GraphicalCandidate); isGraphicalCandidate {
 		if strings.TrimSpace(graphicalCandidate.X11SocketPath) != "" {
 			score += 15
 		}
@@ -75,7 +80,7 @@ func scoreGraphicalSignals(candidate candidates.ICandidate) int {
 func scoreInputSignals(candidate candidates.ICandidate, knownBinaryPaths []string) int {
 	score := scoreNetworkAndWriteAccess(candidate)
 
-	if inputCandidate, ok := candidate.(*candidates.InputEventCandidate); ok {
+	if inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate); isInputEventCandidate {
 		if len(inputCandidate.EventFiles) > 0 {
 			score += 10
 			if len(inputCandidate.EventFiles) > 1 {
