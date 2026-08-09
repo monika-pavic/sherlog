@@ -15,18 +15,18 @@ func TestGraphicalActiveWindowCheck(t *testing.T) {
 
 	t.Run("returns true when candidate pid is not in active windows", func(t *testing.T) {
 		xorg.ActiveWindows = []int{101, 202, 303}
-		candidate := &candidates.GraphicalCandidate{PID: 404}
+		graphicalCandidate := &candidates.GraphicalCandidate{PID: 404}
 
-		if !GraphicalActiveWindowCheck(candidate) {
+		if !GraphicalActiveWindowCheck(graphicalCandidate) {
 			t.Fatal("expected graphical check to return true for a pid that is not in the active window list")
 		}
 	})
 
 	t.Run("returns false when candidate pid is in active windows", func(t *testing.T) {
 		xorg.ActiveWindows = []int{101, 202, 303}
-		candidate := &candidates.GraphicalCandidate{PID: 202}
+		graphicalCandidate := &candidates.GraphicalCandidate{PID: 202}
 
-		if GraphicalActiveWindowCheck(candidate) {
+		if GraphicalActiveWindowCheck(graphicalCandidate) {
 			t.Fatal("expected graphical check to return false for a pid that is in the active window list")
 		}
 	})

@@ -13,6 +13,7 @@ type warningSection struct {
 	label string
 	info  string
 	paths []string
+	warn  bool
 }
 
 func candidateName(candidate api.ProcessCandidate) string {
@@ -94,8 +95,30 @@ func compactInputLines(candidate api.ProcessCandidate, width int) []string {
 }
 
 func compactKernelLines(candidate api.ProcessCandidate, width int) []string {
-	lines := []string{"Kernel:"}
-	return appendCompactPaths(lines, compactKernelPaths(candidate.Kernel), width, 2, "kernel evidence")
+	lines := []string{"Kernel Module Info:"}
+	return appendKernelModuleInfo(lines, candidate.Kernel, width)
+}
+
+func appendKernelModuleInfo(lines []string, candidate *api.KernelEvidence, width int) []string {
+	if candidate == nil || candidate.ModuleInfo == nil {
+		return append(lines, truncate("  no module info", width))
+	}
+
+	info := candidate.ModuleInfo
+	lines = append(lines, formatTextWithLabelInFront("  Path: ", textOrDefault(info.Path, "unknown"), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  RefCount: ", fmt.Sprintf("%d", info.RefCount), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  Size: ", fmt.Sprintf("%d", info.Size), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  InitSize: ", fmt.Sprintf("%d", info.InitSize), width)...)
+
+	if info.Path == "outside /lib/modules" {
+		return lines
+	}
+
+	lines = append(lines, formatTextWithLabelInFront("  License: ", textOrDefault(info.License, "unknown"), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  Author: ", textOrDefault(info.Author, "unknown"), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  Description: ", textOrDefault(info.Description, "unknown"), width)...)
+	lines = append(lines, formatTextWithLabelInFront("  Version: ", textOrDefault(info.Version, "unknown"), width)...)
+	return lines
 }
 
 func compactGraphicalLines(candidate api.ProcessCandidate, width int) []string {
@@ -105,7 +128,7 @@ func compactGraphicalLines(candidate api.ProcessCandidate, width int) []string {
 
 func appendCompactPaths(lines []string, paths []string, width int, limit int, defaultText string) []string {
 	if len(paths) == 0 {
-		return append(lines, truncate("  none: "+defaultText, width))
+		return append(lines, truncate("  no "+defaultText, width))
 	}
 	for i, path := range paths {
 		if i >= limit {
@@ -134,23 +157,30 @@ func inputWarningSections(candidate api.ProcessCandidate) []warningSection {
 			label: "Threats",
 			info:  "WARN: findings from live evidence",
 			paths: signalPaths(candidate.Signals),
+			warn:  true,
 		})
 	}
+	eventFiles := candidateEventFiles(candidate)
+	openFiles := openFilePaths(candidateOpenFiles(candidate))
+	network := networkPaths(candidate)
 	sections = append(sections,
 		warningSection{
 			label: "Input Events",
 			info:  "WARN: live /dev/input/event access",
-			paths: pathsOrNone(candidateEventFiles(candidate), "/dev/input/event*"),
+			paths: pathsOrNone(eventFiles, "/dev/input/event*"),
+			warn:  len(eventFiles) > 0,
 		},
 		warningSection{
 			label: "Write Access",
 			info:  "WARN: write-capable open files",
-			paths: pathsOrNone(openFilePaths(candidateOpenFiles(candidate)), "write-capable files"),
+			paths: pathsOrNone(openFiles, "write-capable files"),
+			warn:  len(openFiles) > 0,
 		},
 		warningSection{
 			label: "Network",
 			info:  "INFO: observed network connections",
-			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
+			paths: pathsOrNone(network, "network sockets"),
+			warn:  len(network) > 0,
 		},
 	)
 	return sections
@@ -175,46 +205,90 @@ func signalPaths(signals []api.SignalFinding) []string {
 }
 
 func kernelWarningSections(candidate api.ProcessCandidate) []warningSection {
+	moduleInfo := candidate.Kernel
+
 	return []warningSection{
 		{
-			label: "Kernel Module",
-			info:  "WARN: kernel module evidence is active",
-			paths: pathsOrNone(kernelModulePaths(candidate.Kernel), "kernel module info"),
+			label: "Inside /lib/modules",
+			info:  "INFO: kernel module path should be inside /lib/modules",
+			paths: pathsOrNone(kernelModuleInfoDetailLines(moduleInfo), "module path"),
+			warn:  candidate.Kernel.ModuleInfo.Path == "outside /lib/modules",
 		},
 		{
-			label: "Hook",
-			info:  "WARN: kernel hook evidence from the module",
-			paths: pathsOrNone(kernelHookPaths(candidate.Kernel), "kernel hook"),
+			label: "No References",
+			info:  "INFO: module reference count should not be zero",
+			paths: pathsOrNone(kernelRefCountDetailLines(moduleInfo), "reference count"),
+			warn:  moduleInfo.ModuleInfo.RefCount == 0,
 		},
 		{
-			label: "Memory",
-			info:  "INFO: module memory address captured from evidence",
-			paths: pathsOrNone(kernelMemoryPaths(candidate.Kernel), "kernel memory address"),
+			label: "No License",
+			info:  "WARN: module license information should be present",
+			paths: pathsOrNone(kernelLicenseDetailLines(moduleInfo), "license information"),
+			warn:  candidate.Kernel.ModuleInfo.License == "",
 		},
 	}
 }
 
+func kernelModuleInfoDetailLines(candidate *api.KernelEvidence) []string {
+	if candidate == nil || candidate.ModuleInfo == nil {
+		return nil
+	}
+
+	info := candidate.ModuleInfo
+	return []string{
+		fmt.Sprintf("Path: %s", textOrDefault(info.Path, "unknown")),
+	}
+}
+
+func kernelRefCountDetailLines(candidate *api.KernelEvidence) []string {
+	if candidate == nil || candidate.ModuleInfo == nil {
+		return nil
+	}
+
+	return []string{
+		fmt.Sprintf("RefCount: %d", candidate.ModuleInfo.RefCount),
+	}
+}
+
+func kernelLicenseDetailLines(candidate *api.KernelEvidence) []string {
+	if candidate == nil || candidate.ModuleInfo == nil {
+		return nil
+	}
+
+	return []string{
+		fmt.Sprintf("License: %s", textOrDefault(candidate.ModuleInfo.License, "unknown")),
+	}
+}
+
 func graphicalWarningSections(candidate api.ProcessCandidate) []warningSection {
+	network := graphicalNetworkPaths(candidate.Graphical)
+	socketRefs := graphicalSocketPaths(candidate.Graphical)
+	x11Paths := graphicalX11Paths(candidate.Graphical)
+	openFiles := graphicalOpenFilePaths(candidate.Graphical)
 	return []warningSection{
 		{
 			label: "Network",
 			info:  "INFO: observed graphical network connections",
-			paths: pathsOrNone(graphicalNetworkPaths(candidate.Graphical), "network sockets"),
+			paths: pathsOrNone(network, "network sockets"),
+			warn:  len(network) > 0,
 		},
 		{
 			label: "Socket Refs",
 			info:  "INFO: observed graphical socket references",
-			paths: pathsOrNone(graphicalSocketPaths(candidate.Graphical), "socket refs"),
+			paths: pathsOrNone(socketRefs, "socket refs"),
+			warn:  len(socketRefs) > 0,
 		},
 		{
 			label: "X11 Socket",
 			info:  "INFO: X11 socket path captured by the scanner",
-			paths: pathsOrNone(graphicalX11Paths(candidate.Graphical), "x11 socket path"),
+			paths: pathsOrNone(x11Paths, "x11 socket path"),
+			warn:  len(x11Paths) > 0,
 		},
 		{
 			label: "Open Files",
 			info:  "INFO: open files observed for the graphical process",
-			paths: pathsOrNone(graphicalOpenFilePaths(candidate.Graphical), "open files"),
+			paths: pathsOrNone(openFiles, "open files"),
+			warn:  len(openFiles) > 0,
 		},
 	}
 }
@@ -262,22 +336,6 @@ func candidateNetwork(candidate api.ProcessCandidate) []api.NetworkConnection {
 		connections = append(connections, candidate.Graphical.NetworkConnections...)
 	}
 	return connections
-}
-
-func kernelModulePaths(candidate *api.KernelEvidence) []string {
-	return nil
-}
-
-func kernelHookPaths(candidate *api.KernelEvidence) []string {
-	return nil
-}
-
-func kernelMemoryPaths(candidate *api.KernelEvidence) []string {
-	return nil
-}
-
-func compactKernelPaths(candidate *api.KernelEvidence) []string {
-	return nil
 }
 
 func openFilePaths(files []api.OpenFile) []string {

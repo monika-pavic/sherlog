@@ -79,8 +79,8 @@ func scoreInputSignals(inputCandidate *candidates.InputEventCandidate, knownBina
 	}
 
 	if check.InputEventAdditionalFilesCheck(inputCandidate) {
-			score += 8
-		}
+		score += 8
+	}
 
 	if check.LongTimeInputEventCheck(inputCandidate) {
 		score += 12
@@ -121,7 +121,7 @@ func scoreKernelSignals(kernelCandidate *candidates.KernelCandidate) int {
 		score += 10
 	}
 
-	if check.NoLicenceAndReferencesCheck(kernelCandidate) {
+	if check.NoLicenseAndReferencesCheck(kernelCandidate) {
 		score = int(float32(score) * 1.1)
 	}
 

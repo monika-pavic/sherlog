@@ -35,7 +35,7 @@ func TestNoRefrencesCheck(t *testing.T) {
 			ModuleInfo: kernel.ModuleInfo{RefCount: 0},
 		}
 
-		if !NoRefrencesCheck(candidate) {
+		if !NoReferencesCheck(candidate) {
 			t.Fatal("expected NoRefrencesCheck to return true for a module with no references")
 		}
 	})
@@ -45,7 +45,7 @@ func TestNoRefrencesCheck(t *testing.T) {
 			ModuleInfo: kernel.ModuleInfo{RefCount: 5},
 		}
 
-		if NoRefrencesCheck(candidate) {
+		if NoReferencesCheck(candidate) {
 			t.Fatal("expected NoRefrencesCheck to return false for a module with references")
 		}
 	})
@@ -57,7 +57,7 @@ func TestNoLicenceCheck(t *testing.T) {
 			ModuleInfo: kernel.ModuleInfo{License: ""},
 		}
 
-		if !NoLicenceCheck(candidate) {
+		if !NoLicenseCheck(candidate) {
 			t.Fatal("expected NoLicenceCheck to return true for a module with no license")
 		}
 	})
@@ -67,7 +67,7 @@ func TestNoLicenceCheck(t *testing.T) {
 			ModuleInfo: kernel.ModuleInfo{License: "GPL"},
 		}
 
-		if NoLicenceCheck(candidate) {
+		if NoLicenseCheck(candidate) {
 			t.Fatal("expected NoLicenceCheck to return false for a module with a license")
 		}
 	})
