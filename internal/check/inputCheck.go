@@ -13,10 +13,12 @@ import (
 const longInputEventThreshold = 20 * time.Minute
 const shortInputEventThreshold = 500 * time.Millisecond
 
+// Checks whether the candidate has any active network connections.
 func NetworkCheck(candidate candidates.ICandidate) bool {
 	return len(candidate.GetNetworkInformation().NetworkConnections) != 0
 }
 
+// Checks whether the candidate has any writable open files.
 func WriteAccessCheck(candidate candidates.ICandidate) bool {
 	for _, openFile := range candidate.GetOpenFileInformation().OpenFiles {
 		if openFile.Access == "write" || openFile.Access == "" {
@@ -26,21 +28,27 @@ func WriteAccessCheck(candidate candidates.ICandidate) bool {
 	return false
 }
 
+// Checks whether the input candidate has any event files attached.
 func InputEventFilesCheck(inputCandidate *candidates.InputEventCandidate) bool {
 	return len(inputCandidate.EventFiles) > 0
 }
 
+// Checks whether the input candidate has more than one event file.
 func InputEventAdditionalFilesCheck(inputCandidate *candidates.InputEventCandidate) bool {
 	return len(inputCandidate.EventFiles) > 1
 }
+
+// Checks whether the input event has been active for a long time.
 func LongTimeInputEventCheck(inputCandidate *candidates.InputEventCandidate) bool {
 	return durationBasedInputEventCheck(inputCandidate, func(d time.Duration) bool { return d > longInputEventThreshold }, "LongTimeInputEventCheck")
 }
 
+// Checks whether the input event is active only for a short time.
 func ShortTimeInputEventCheck(inputCandidate *candidates.InputEventCandidate) bool {
 	return durationBasedInputEventCheck(inputCandidate, func(d time.Duration) bool { return d <= shortInputEventThreshold }, "ShortTimeInputEventCheck")
 }
 
+// Checks whether the candidate has long-lived access to input event files.
 func LongActiveInputAccessCheck(inputCandidate *candidates.InputEventCandidate) bool {
 	if inputCandidate == nil {
 		if logger.AppLogger != nil {
@@ -89,6 +97,7 @@ func activeInputEventDuration(inputCandidate *candidates.InputEventCandidate) (t
 	return duration, true, fmt.Sprintf("state=active age=%s", duration.Truncate(time.Minute))
 }
 
+// Checks whether the candidate accesses files from an unknown binary path.
 func UnknownBinaryCheck(candidate candidates.ICandidate, knownBinaryPaths []string) bool {
 	normalizedKnown := helpers.Map(knownBinaryPaths, func(s string) string { return strings.ToLower(strings.TrimSpace(s)) })
 

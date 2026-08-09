@@ -104,11 +104,9 @@ func (iec *InputEventCandidate) ToString() string {
 }
 
 func (kc *InputEventCandidate) SetKernelInformation(moduleName string, timestamp uint64, comm string) {
-	// DO nothing, as this method is not applicable for InputEventCandidate
 }
 
 func (kc *InputEventCandidate) SetGraphicalInformation(socketPath string) {
-	// DO nothing, as this method is not applicable for InputEventCandidate
 }
 
 func (kc *InputEventCandidate) SetNotified() {
