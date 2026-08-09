@@ -33,11 +33,21 @@ func scoreTypeSpecificSignals(candidate candidates.ICandidate, knownBinaryPaths 
 	}
 
 	if isInputCandidate(candidate) {
-		return scoreInputSignals(candidate, knownBinaryPaths)
+		inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
+		if !isInputEventCandidate {
+			logger.AppLogger.Warn("[ANALYZER]Casting of kernel candidate failed somehow?!")
+			return 0
+		}
+		return scoreInputSignals(inputCandidate, knownBinaryPaths)
 	}
 
 	if isKernelCandidate(candidate) {
-		return scoreKernelSignals(candidate)
+		kernelCandidate, isKernelEventCandidate := candidate.(*candidates.KernelCandidate)
+		if !isKernelEventCandidate {
+			logger.AppLogger.Warn("[ANALYZER]Casting of kernel candidate failed somehow?!")
+			return 0
+		}
+		return scoreKernelSignals(kernelCandidate)
 	}
 
 	return 0
@@ -55,39 +65,47 @@ func scoreGraphicalSignals(candidate candidates.ICandidate) int {
 	return score
 }
 
-func scoreInputSignals(candidate candidates.ICandidate, knownBinaryPaths []string) int {
+func scoreInputSignals(inputCandidate *candidates.InputEventCandidate, knownBinaryPaths []string) int {
 	score := 0
 
-	score += scoreNetworkAndWriteAccess(candidate)
+	score += scoreNetworkAndWriteAccess(inputCandidate)
 
-	if check.UnknownBinaryCheck(candidate, knownBinaryPaths) {
+	if check.UnknownBinaryCheck(inputCandidate, knownBinaryPaths) {
 		score += 40
 	}
 
-	if check.LongTimeInputEventCheck(candidate) {
+	if check.LongTimeInputEventCheck(inputCandidate) {
 		score += 10
 	}
 
-	if check.BurstWriteAfterInputStartCheck(candidate) {
+	if check.BurstWriteAfterInputStartCheck(inputCandidate) {
 		score += 20
 	}
 
-	if check.LongActiveInputAccessCheck(candidate) {
+	if check.LongActiveInputAccessCheck(inputCandidate) {
 		score += 25
 	}
 
-	if check.ShortTimeInputEventCheck(candidate) {
+	if check.ShortTimeInputEventCheck(inputCandidate) {
 		score += 10
 	}
 
 	return score
 }
 
-func scoreKernelSignals(candidate candidates.ICandidate) int {
+func scoreKernelSignals(kernelCandidate *candidates.KernelCandidate) int {
 	score := 0
 
-	if check.OutsideLibModuleCheck(candidate) {
-		score += 80
+	if check.OutsideLibModuleCheck(kernelCandidate) {
+		return 90
+	}
+
+	if check.NoLicenceCheck(kernelCandidate) {
+		score += 40
+	}
+
+	if check.NoRefrencesCheck(kernelCandidate) {
+		score += 40
 	}
 
 	return score

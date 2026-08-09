@@ -29,6 +29,7 @@ type KernelCandidate struct {
 func (kc *KernelCandidate) Collect() {
 	if helpers.ProcessExists(kc.PID) {
 		kc.ProcessInfo = psinfo.NewProcessInfo(kc.PID)
+
 		kc.ProcessInfo.Cmd = kc.Comm
 		networkInfo, err := network.GetNetworkInformation(kc.PID)
 		if err != nil {
@@ -36,6 +37,12 @@ func (kc *KernelCandidate) Collect() {
 		}
 		kc.NetworkInfo = networkInfo
 
+	} else {
+		kc.ProcessInfo = psinfo.ProcessInfo{
+			Pid:  kc.ProcessInfo.Pid,
+			Ppid: -1,
+			Cmd:  kc.Comm,
+		}
 	}
 	moduleInfo, err := kernel.GetModuleInformation(kc.ModuleName)
 	if err != nil {
