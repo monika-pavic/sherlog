@@ -1,5 +1,7 @@
 package tui
 
+// Lädt Prozessdaten und sendet Whitelist-Anfragen über den lokalen Unix-Socket.
+
 import (
 	"encoding/json"
 	"errors"

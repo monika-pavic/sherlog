@@ -1,5 +1,7 @@
 package tui
 
+// Prüft die vollständige Fundanzeige und die Sortierung nach Risiko.
+
 import (
 	"strings"
 	"testing"

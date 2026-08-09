@@ -1,5 +1,7 @@
 package tui
 
+// Erzeugt Risikostufen, Warnanzeigen und passende Hinweise.
+
 import (
 	"strings"
 
@@ -60,11 +62,13 @@ func riskStyle(score int, selected bool) lipgloss.Style {
 }
 
 func riskTip(score int, candidateType string) string {
+	if score < 10 {
+		return "Tip: Low risk. Keep monitoring, no action needed."
+	}
+
 	switch candidateType {
 	case "input":
 		switch {
-		case score < 10:
-			return "Tip: Low risk. Keep monitoring, no action needed."
 		case score < 33:
 			return "Tip: Moderate risk. Check which /dev/input files are open; whitelist (l) if known-safe."
 		case score < 67:
@@ -74,8 +78,6 @@ func riskTip(score int, candidateType string) string {
 		}
 	case "graphical":
 		switch {
-		case score < 10:
-			return "Tip: Low risk. Keep monitoring, no action needed."
 		case score < 33:
 			return "Tip: Moderate risk. Check the X11 socket connection; whitelist (l) if known-safe."
 		case score < 67:
@@ -85,8 +87,6 @@ func riskTip(score int, candidateType string) string {
 		}
 	case "kernel":
 		switch {
-		case score < 10:
-			return "Tip: Low risk. Keep monitoring, no action needed."
 		case score < 33:
 			return "Tip: Moderate risk. Check which kernel module was loaded; whitelist (l) if known-safe."
 		case score < 67:
@@ -96,8 +96,6 @@ func riskTip(score int, candidateType string) string {
 		}
 	default:
 		switch {
-		case score < 10:
-			return "Tip: Low risk. Keep monitoring, no action needed."
 		case score < 33:
 			return "Tip: Moderate risk. Whitelist (l) if this process is known-safe."
 		case score < 67:

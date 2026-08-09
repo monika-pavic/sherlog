@@ -1,5 +1,7 @@
 package tui
 
+// Verwaltet den Zustand, die Navigation und die regelmäßigen Aktualisierungen der TUI.
+
 import (
 	"slices"
 	"time"
@@ -10,10 +12,6 @@ import (
 )
 
 const (
-	targetWidth  = 128
-	targetHeight = 38
-	minWidth     = 80
-	minHeight    = 18
 	processRows  = 5
 	refreshEvery = 2 * time.Second
 )
@@ -49,7 +47,6 @@ type refreshMsg struct{}
 
 func NewModel() Model {
 	return Model{
-		candidates:       nil,
 		width:            1,
 		height:           1,
 		socketPath:       api.DefaultSocketPath(),
@@ -85,7 +82,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				filtered = append(filtered, c)
 			}
 		}
-		m.candidates = filtered
 		m.candidates = sortedCandidatesByRisk(filtered)
 		m.lastUpdate = time.Now()
 		if msg.err != nil {

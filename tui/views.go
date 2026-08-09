@@ -1,5 +1,7 @@
 package tui
 
+// Setzt die vollständigen TUI-Ansichten aus einzelnen Panels zusammen.
+
 import (
 	"strings"
 )

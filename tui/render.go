@@ -1,5 +1,7 @@
 package tui
 
+// Enthält allgemeine Hilfen für Layout, Textbreite und Scrollen.
+
 import (
 	"strings"
 
@@ -27,7 +29,7 @@ func overflowLines(lines []string, scroll int, height int, width int) []string {
 		return lines
 	}
 	if height == 1 {
-		return []string{padRight("  ...", width)}
+		return []string{padANSI("  ...", width)}
 	}
 
 	scroll = clamp(scroll, 0, maxDetailScroll(len(lines), height))
@@ -35,7 +37,7 @@ func overflowLines(lines []string, scroll int, height int, width int) []string {
 
 	remaining := height
 	if scroll > 0 {
-		visible = append(visible, padRight("  ...", width))
+		visible = append(visible, padANSI("  ...", width))
 		remaining--
 	}
 
@@ -52,7 +54,7 @@ func overflowLines(lines []string, scroll int, height int, width int) []string {
 		visible = append(visible, lines[index])
 	}
 	if hasBelow {
-		visible = append(visible, padRight("  ...", width))
+		visible = append(visible, padANSI("  ...", width))
 	}
 	return visible
 }
@@ -64,7 +66,7 @@ func maxDetailScroll(lineCount int, height int) int {
 	if height == 1 {
 		return lineCount - 1
 	}
-	return max(0, lineCount-(height-1))
+	return lineCount - (height - 1)
 }
 
 func renderBox(title string, width int, height int, lines []string) string {
@@ -122,7 +124,7 @@ func boxBottom(width int) string {
 }
 
 func boxLine(line string, width int) string {
-	return borderStyle.Render("| ") + padANSI(fitLine(line, width), width) + borderStyle.Render(" |")
+	return borderStyle.Render("| ") + padANSI(line, width) + borderStyle.Render(" |")
 }
 
 func joinColumns(left string, right string, gap int) string {
@@ -158,13 +160,8 @@ func maxRenderedWidth(lines []string) int {
 	return width
 }
 
-func padRight(value string, width int) string {
-	value = truncate(value, width)
-	return value + strings.Repeat(" ", max(0, width-lipgloss.Width(value)))
-}
-
 func padANSI(value string, width int) string {
-	value = fitLine(value, width)
+	value = truncate(value, width)
 	return value + strings.Repeat(" ", max(0, width-lipgloss.Width(value)))
 }
 
@@ -189,16 +186,9 @@ func truncate(value string, width int) string {
 func fitLines(lines []string, width int) []string {
 	fit := make([]string, len(lines))
 	for i, line := range lines {
-		fit[i] = fitLine(line, width)
+		fit[i] = truncate(line, width)
 	}
 	return fit
-}
-
-func fitLine(line string, width int) string {
-	if width <= 0 {
-		return ""
-	}
-	return truncate(line, width)
 }
 
 func wrapText(value string, width int) []string {
@@ -233,10 +223,6 @@ func formatTextWithLabelInFront(prefix string, value string, width int) []string
 	}
 
 	wrapped := wrapText(value, width-prefixWidth)
-	if len(wrapped) == 0 {
-		return []string{prefix}
-	}
-
 	result := make([]string, 0, len(wrapped))
 	indent := strings.Repeat(" ", prefixWidth)
 	for i, line := range wrapped {
@@ -257,18 +243,4 @@ func clamp(value, minValue, maxValue int) int {
 		return maxValue
 	}
 	return value
-}
-
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }

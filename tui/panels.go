@@ -1,5 +1,7 @@
 package tui
 
+// Baut die einzelnen Boxen, Tabellen und Statusbereiche der TUI.
+
 import (
 	"fmt"
 	"strings"
@@ -227,13 +229,13 @@ func renderCandidateList(title string, candidates []api.ProcessCandidate, select
 	end := min(len(candidates), start+dataRows)
 
 	if topDots {
-		lines = append(lines, padRight("  ...", contentWidth))
+		lines = append(lines, padANSI("  ...", contentWidth))
 	}
 	for index := start; index < end; index++ {
 		lines = append(lines, processRow(candidates[index], index == selected, contentWidth))
 	}
 	if bottomDots {
-		lines = append(lines, padRight("  ...", contentWidth))
+		lines = append(lines, padANSI("  ...", contentWidth))
 	}
 
 	return renderBoxWithRightTitle(title, candidatePositionTitle(selected, len(candidates)), width, height, lines)

@@ -1,5 +1,7 @@
 package store
 
+// Lädt, speichert und verwaltet die lokale Prozess-Whitelist.
+
 import (
 	"os"
 	"path/filepath"

@@ -1,5 +1,7 @@
 package tui
 
+// Wandelt Prozess- und Funddaten in lesbare Anzeigezeilen um.
+
 import (
 	"fmt"
 	"strings"
@@ -232,7 +234,10 @@ func candidateOpenFiles(candidate api.ProcessCandidate) []api.OpenFile {
 }
 
 func networkPaths(candidate api.ProcessCandidate) []string {
-	connections, _ := candidateNetwork(candidate)
+	return connectionPaths(candidateNetwork(candidate))
+}
+
+func connectionPaths(connections []api.NetworkConnection) []string {
 	paths := make([]string, 0, len(connections))
 	for _, conn := range connections {
 		paths = append(paths, fmt.Sprintf(
@@ -248,26 +253,15 @@ func networkPaths(candidate api.ProcessCandidate) []string {
 	return paths
 }
 
-func candidateNetwork(candidate api.ProcessCandidate) ([]api.NetworkConnection, []api.SocketRef) {
+func candidateNetwork(candidate api.ProcessCandidate) []api.NetworkConnection {
 	var connections []api.NetworkConnection
-	var sockets []api.SocketRef
 	if candidate.DevInput != nil {
 		connections = append(connections, candidate.DevInput.NetworkConnections...)
-		sockets = append(sockets, candidate.DevInput.SocketRefs...)
 	}
 	if candidate.Graphical != nil {
 		connections = append(connections, candidate.Graphical.NetworkConnections...)
-		sockets = append(sockets, candidate.Graphical.SocketRefs...)
 	}
-	return connections, sockets
-}
-
-func socketPaths(sockets []api.SocketRef) []string {
-	paths := make([]string, 0, len(sockets))
-	for _, ref := range sockets {
-		paths = append(paths, fmt.Sprintf("socket:[%d] pid:%d", ref.Inode, ref.PID))
-	}
-	return paths
+	return connections
 }
 
 func kernelModulePaths(candidate *api.KernelEvidence) []string {
@@ -320,19 +314,7 @@ func graphicalNetworkPaths(candidate *api.GraphicalEvidence) []string {
 	if candidate == nil || len(candidate.NetworkConnections) == 0 {
 		return nil
 	}
-	paths := make([]string, 0, len(candidate.NetworkConnections))
-	for _, conn := range candidate.NetworkConnections {
-		paths = append(paths, fmt.Sprintf(
-			"%s %s -> %s %s %s inode:%d",
-			fallback(conn.Protocol, "unknown"),
-			fallback(conn.LocalAddr, "no local"),
-			fallback(conn.RemoteAddr, "no remote"),
-			fallback(conn.RemoteDNS, "unknown"),
-			fallback(conn.State, "unknown"),
-			conn.Inode,
-		))
-	}
-	return paths
+	return connectionPaths(candidate.NetworkConnections)
 }
 
 func graphicalSocketPaths(candidate *api.GraphicalEvidence) []string {
