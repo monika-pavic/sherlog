@@ -21,44 +21,50 @@ func scoreBaseSignals(candidate candidates.ICandidate, knownBinaryPaths []string
 	score := 0
 
 	if check.UnknownBinaryCheck(candidate, knownBinaryPaths) {
-		score += 10
+		score += 20
+	}
+
+	if check.WriteAccessWithNetworkCheck(candidate) {
+		score += 15
+	}
+
+	if check.PrivilegeContextCheck(candidate, knownBinaryPaths) {
+		score += 24
 	}
 
 	return score
 }
 
 func scoreTypeSpecificSignals(candidate candidates.ICandidate, knownBinaryPaths []string) int {
-	if isGraphicalCandidate(candidate) {
-		return scoreGraphicalSignals(candidate)
+	graphicalCandidate := tryCastGraphicalCandidate(candidate)
+	if graphicalCandidate != nil {
+		return scoreGraphicalSignals(graphicalCandidate)
 	}
 
-	if isInputCandidate(candidate) {
-		inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
-		if !isInputEventCandidate {
-			logger.AppLogger.Warn("[ANALYZER]Casting of kernel candidate failed somehow?!")
-			return 0
-		}
+	inputCandidate := tryCastInputCandidate(candidate)
+	if inputCandidate != nil {
 		return scoreInputSignals(inputCandidate, knownBinaryPaths)
 	}
 
-	if isKernelCandidate(candidate) {
-		kernelCandidate, isKernelEventCandidate := candidate.(*candidates.KernelCandidate)
-		if !isKernelEventCandidate {
-			logger.AppLogger.Warn("[ANALYZER]Casting of kernel candidate failed somehow?!")
-			return 0
-		}
+	kernelCandidate := tryCastKernelCandidate(candidate)
+	if kernelCandidate != nil {
 		return scoreKernelSignals(kernelCandidate)
 	}
-
+	logger.AppLogger.Warn("[ANALYZER] no ICandidate casting successful")
 	return 0
 }
 
-func scoreGraphicalSignals(candidate candidates.ICandidate) int {
+func scoreGraphicalSignals(graphicalCandidate *candidates.GraphicalCandidate) int {
 	score := 0
 
-	score += scoreNetworkAndWriteAccess(candidate)
+	if strings.TrimSpace(graphicalCandidate.X11SocketPath) != "" {
+		score += 15
+	}
+	if len(graphicalCandidate.OpenFile.OpenFiles) > 0 {
+		score += 10
+	}
 
-	if check.GraphicalActiveWindowCheck(candidate) {
+	if check.GraphicalActiveWindowCheck(graphicalCandidate) {
 		score += 20
 	}
 
@@ -68,18 +74,23 @@ func scoreGraphicalSignals(candidate candidates.ICandidate) int {
 func scoreInputSignals(inputCandidate *candidates.InputEventCandidate, knownBinaryPaths []string) int {
 	score := 0
 
-	score += scoreNetworkAndWriteAccess(inputCandidate)
-
-	if check.UnknownBinaryCheck(inputCandidate, knownBinaryPaths) {
-		score += 40
+	if len(inputCandidate.EventFiles) > 0 {
+		score += 10
+		if len(inputCandidate.EventFiles) > 1 {
+			score += 8
+		}
 	}
 
 	if check.LongTimeInputEventCheck(inputCandidate) {
-		score += 10
+		score += 12
 	}
 
-	if check.BurstWriteAfterInputStartCheck(inputCandidate) {
-		score += 20
+	if check.LongActiveInputAccessCheck(inputCandidate) {
+		score += 30
+	}
+
+	if check.ShortTimeInputEventCheck(inputCandidate) {
+		score += 10
 	}
 
 	if check.LongActiveInputAccessCheck(inputCandidate) {
@@ -94,32 +105,23 @@ func scoreInputSignals(inputCandidate *candidates.InputEventCandidate, knownBina
 }
 
 func scoreKernelSignals(kernelCandidate *candidates.KernelCandidate) int {
-	score := 0
+	score := 60
 
-	if check.OutsideLibModuleCheck(kernelCandidate) {
-		return 90
-	}
-
-	if check.NoLicenceCheck(kernelCandidate) {
-		score += 40
-	}
-
-	if check.NoRefrencesCheck(kernelCandidate) {
-		score += 40
-	}
-
-	return score
-}
-
-func scoreNetworkAndWriteAccess(candidate candidates.ICandidate) int {
-	score := 0
-
-	if check.NetworkCheck(candidate) {
+	if check.NoReferencesCheck(kernelCandidate) {
 		score += 10
 	}
 
-	if check.WriteAccessCheck(candidate) {
-		score += 30
+	if check.OutsideLibModuleCheck(kernelCandidate) {
+		score += 20
+		return score
+	}
+
+	if check.NoLicenceCheck(kernelCandidate) {
+		score += 10
+	}
+
+	if check.NoLicenceAndReferencesCheck(kernelCandidate) {
+		score = int(float32(score) * 1.1)
 	}
 
 	return score
@@ -151,19 +153,28 @@ func collectKnownBinaryPaths(candidateList []candidates.ICandidate) []string {
 	return knownBinaryPaths
 }
 
-func isInputCandidate(candidate candidates.ICandidate) bool {
-	_, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
-	return isInputEventCandidate
+func tryCastInputCandidate(candidate candidates.ICandidate) *candidates.InputEventCandidate {
+	inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
+	if isInputEventCandidate {
+		return inputCandidate
+	}
+	return nil
 }
 
-func isGraphicalCandidate(candidate candidates.ICandidate) bool {
-	_, isGraphicalCandidate := candidate.(*candidates.GraphicalCandidate)
-	return isGraphicalCandidate
+func tryCastGraphicalCandidate(candidate candidates.ICandidate) *candidates.GraphicalCandidate {
+	graphicalCandidate, isGraphicalCandidate := candidate.(*candidates.GraphicalCandidate)
+	if isGraphicalCandidate {
+		return graphicalCandidate
+	}
+	return nil
 }
 
-func isKernelCandidate(candidate candidates.ICandidate) bool {
-	_, isKernelCandidate := candidate.(*candidates.KernelCandidate)
-	return isKernelCandidate
+func tryCastKernelCandidate(candidate candidates.ICandidate) *candidates.KernelCandidate {
+	kernelCandidate, isKernalCandidate := candidate.(*candidates.KernelCandidate)
+	if isKernalCandidate {
+		return kernelCandidate
+	}
+	return nil
 }
 
 func capScore(score int) int {
