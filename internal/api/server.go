@@ -94,12 +94,13 @@ func handleRequest(request string) (any, error) { //Hier werden Anfragen verarbe
 	}
 }
 
-func writeJSON(conn net.Conn, response any) { //Hier wird die Antwort als JSON zurückgegeben
+func writeJSON(conn net.Conn, response any) { 
 	encoder := json.NewEncoder(conn)
 	_ = encoder.Encode(response)
 }
 
-func removeStaleSocket(socketPath string) error { //Überprüft, ob der Socket-Pfad bereits existiert und entfernt ihn, wenn er eine veraltete Socket-Datei ist
+//Checking if the socket is already there, if they are old delete them
+func removeStaleSocket(socketPath string) error { 
 	info, err := os.Lstat(socketPath)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
@@ -107,7 +108,7 @@ func removeStaleSocket(socketPath string) error { //Überprüft, ob der Socket-P
 	if err != nil {
 		return fmt.Errorf("check socket path: %w", err)
 	}
-	if info.Mode()&os.ModeSocket == 0 { //so wird im Notfall keine normale Datei gelöscht
+	if info.Mode()&os.ModeSocket == 0 { 
 		return fmt.Errorf("%s exists and is not a unix socket", socketPath)
 	}
 	if err := os.Remove(socketPath); err != nil {

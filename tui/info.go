@@ -210,7 +210,7 @@ func kernelWarningSections(candidate api.ProcessCandidate) []warningSection {
 	return []warningSection{
 		{
 			label: "Inside /lib/modules",
-			info:  "INFO: kernel module path should be inside /lib/modules",
+			info:  "WARN: kernel module path should be inside /lib/modules",
 			paths: pathsOrNone(kernelModuleInfoDetailLines(moduleInfo), "module path"),
 			warn:  candidate.Kernel.ModuleInfo.Path == "outside /lib/modules",
 		},
@@ -413,8 +413,4 @@ func pathsOrNone(paths []string, defaultText string) []string {
 		return []string{"no access detected: " + defaultText}
 	}
 	return paths
-}
-
-func isOnlyNoAccessPath(paths []string) bool {
-	return len(paths) == 1 && strings.HasPrefix(paths[0], "no access detected:")
 }

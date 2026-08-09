@@ -75,31 +75,19 @@ func scoreInputSignals(inputCandidate *candidates.InputEventCandidate, knownBina
 	score := 0
 
 	if check.InputEventFilesCheck(inputCandidate) {
-		score += 10
+		score += 20
 	}
 
 	if check.InputEventAdditionalFilesCheck(inputCandidate) {
-		score += 8
+		score += 20
 	}
 
 	if check.LongTimeInputEventCheck(inputCandidate) {
-		score += 12
+		score += 20
 	}
 
 	if check.LongActiveInputAccessCheck(inputCandidate) {
 		score += 30
-	}
-
-	if check.ShortTimeInputEventCheck(inputCandidate) {
-		score += 10
-	}
-
-	if check.LongActiveInputAccessCheck(inputCandidate) {
-		score += 25
-	}
-
-	if check.ShortTimeInputEventCheck(inputCandidate) {
-		score += 10
 	}
 
 	return score
