@@ -21,7 +21,7 @@ func scoreBaseSignals(candidate candidates.ICandidate, knownBinaryPaths []string
 	score := 0
 
 	if check.UnknownBinaryCheck(candidate, knownBinaryPaths) {
-		score += 10
+		score += 20
 	}
 
 	return score
@@ -54,9 +54,16 @@ func scoreTypeSpecificSignals(candidate candidates.ICandidate, knownBinaryPaths 
 }
 
 func scoreGraphicalSignals(candidate candidates.ICandidate) int {
-	score := 0
+	score := scoreNetworkAndWriteAccess(candidate)
 
-	score += scoreNetworkAndWriteAccess(candidate)
+	if graphicalCandidate, ok := candidate.(*candidates.GraphicalCandidate); ok {
+		if strings.TrimSpace(graphicalCandidate.X11SocketPath) != "" {
+			score += 15
+		}
+		if len(graphicalCandidate.OpenFile.OpenFiles) > 0 {
+			score += 10
+		}
+	}
 
 	if check.GraphicalActiveWindowCheck(candidate) {
 		score += 20
@@ -65,28 +72,43 @@ func scoreGraphicalSignals(candidate candidates.ICandidate) int {
 	return score
 }
 
-func scoreInputSignals(inputCandidate *candidates.InputEventCandidate, knownBinaryPaths []string) int {
-	score := 0
+func scoreInputSignals(candidate candidates.ICandidate, knownBinaryPaths []string) int {
+	score := scoreNetworkAndWriteAccess(candidate)
 
-	score += scoreNetworkAndWriteAccess(inputCandidate)
-
-	if check.UnknownBinaryCheck(inputCandidate, knownBinaryPaths) {
-		score += 40
+	if inputCandidate, ok := candidate.(*candidates.InputEventCandidate); ok {
+		if len(inputCandidate.EventFiles) > 0 {
+			score += 10
+			if len(inputCandidate.EventFiles) > 1 {
+				score += 8
+			}
+		}
 	}
 
-	if check.LongTimeInputEventCheck(inputCandidate) {
+	if check.WriteAccessWithNetworkCheck(candidate) {
+		score += 15
+	}
+
+	if check.PrivilegeContextCheck(candidate, knownBinaryPaths) {
+		score += 24
+	}
+
+	if check.LongTimeInputEventCheck(candidate) {
+		score += 12
+	}
+
+	if check.LongActiveInputAccessCheck(candidate) {
+		score += 30
+	}
+
+	if check.ShortTimeInputEventCheck(candidate) {
 		score += 10
 	}
 
-	if check.BurstWriteAfterInputStartCheck(inputCandidate) {
-		score += 20
-	}
-
-	if check.LongActiveInputAccessCheck(inputCandidate) {
+	if check.LongActiveInputAccessCheck(candidate) {
 		score += 25
 	}
 
-	if check.ShortTimeInputEventCheck(inputCandidate) {
+	if check.ShortTimeInputEventCheck(candidate) {
 		score += 10
 	}
 
@@ -115,11 +137,11 @@ func scoreNetworkAndWriteAccess(candidate candidates.ICandidate) int {
 	score := 0
 
 	if check.NetworkCheck(candidate) {
-		score += 10
+		score += 8
 	}
 
 	if check.WriteAccessCheck(candidate) {
-		score += 30
+		score += 12
 	}
 
 	return score
@@ -164,6 +186,10 @@ func isGraphicalCandidate(candidate candidates.ICandidate) bool {
 func isKernelCandidate(candidate candidates.ICandidate) bool {
 	_, isKernelCandidate := candidate.(*candidates.KernelCandidate)
 	return isKernelCandidate
+}
+
+func WriteAccessWithNetworkCheck(candidate candidates.ICandidate) bool {
+	return check.WriteAccessCheck(candidate) && check.NetworkCheck(candidate)
 }
 
 func capScore(score int) int {

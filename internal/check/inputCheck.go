@@ -72,24 +72,10 @@ func activeInputEventDuration(candidate candidates.ICandidate) (time.Duration, b
 	if now.Before(inputCandidate.OpenedAt) {
 		return 0, false, "state=future"
 	}
-
 	duration := now.Sub(inputCandidate.OpenedAt)
 	return duration, true, fmt.Sprintf("state=active age=%s", duration.Truncate(time.Minute))
 }
 
-func BurstWriteAfterInputStartCheck(candidate candidates.ICandidate) bool {
-	inputCandidate, isInputEventCandidate := candidate.(*candidates.InputEventCandidate)
-	if !isInputEventCandidate || inputCandidate.OpenedAt.IsZero() || inputCandidate.ClosedAt != nil {
-		return false
-	}
-
-	for _, openFile := range candidate.GetOpenFileInformation().OpenFiles {
-		if openFile.Access == "write" || openFile.Access == "" {
-			return true
-		}
-	}
-	return false
-}
 
 func UnknownBinaryCheck(candidate candidates.ICandidate, knownBinaryPaths []string) bool {
 	normalizedKnown := helpers.Map(knownBinaryPaths, func(s string) string { return strings.ToLower(strings.TrimSpace(s)) })

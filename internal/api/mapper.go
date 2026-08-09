@@ -101,15 +101,19 @@ func mapCandidateWithScore(candidate candidates.ICandidate, knownBinaryPaths []s
 	switch candidate.GetType() {
 	case candidates.Input:
 		pc.DevInput = &DevInputEvidence{
+			EventFiles:         inputEventFiles(candidate),
 			NetworkConnections: netConns,
 			SocketRefs:         netRefs,
 			OpenFiles:          openFiles,
 		}
 
 	case candidates.Graphical:
+		graphicalCandidate, _ := candidate.(*candidates.GraphicalCandidate)
 		pc.Graphical = &GraphicalEvidence{
+			X11SocketPath:      graphicalSocketPath(graphicalCandidate),
 			NetworkConnections: netConns,
 			SocketRefs:         netRefs,
+			OpenFiles:          openFiles,
 		}
 
 	case candidates.Kernel:
@@ -179,6 +183,22 @@ func mapOpenFiles(fileInfo files.FileInformation) []OpenFile {
 		})
 	}
 	return result
+}
+
+func inputEventFiles(candidate candidates.ICandidate) []string {
+	inputCandidate, ok := candidate.(*candidates.InputEventCandidate)
+	if !ok || len(inputCandidate.EventFiles) == 0 {
+		return nil
+	}
+
+	return append([]string(nil), inputCandidate.EventFiles...)
+}
+
+func graphicalSocketPath(candidate *candidates.GraphicalCandidate) string {
+	if candidate == nil {
+		return ""
+	}
+	return strings.TrimSpace(candidate.X11SocketPath)
 }
 
 func isUnknownBinaryPath(path string, knownBinaryPaths []string) bool {
