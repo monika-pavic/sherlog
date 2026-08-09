@@ -6,11 +6,13 @@ import (
 	"strings"
 )
 
-var Navigationtext = "Up/Down Select  Enter/Right Access  d Details  l Add  w Whitelist  q Quit"
-var WhitelistText = "Up/Down Select  r Remove from Whitelist  w Close  q Quit"
+const (
+	mainHelpText      = "Up/Down Select  Enter/Right Access  d Details  l Add  w Whitelist  q Quit"
+	whitelistHelpText = "Up/Down Select  r Remove from Whitelist  w Close  q Quit"
+)
 
 func (m Model) renderMainView(width int) string {
-	if len(m.candidates) == 0 {
+	if len(m.visibleCandidates) == 0 {
 		return m.renderEmptyMainView(width)
 	}
 
@@ -39,10 +41,10 @@ func (m Model) renderMainView(width int) string {
 		m.renderProcessList(leftWidth, processHeight),
 		m.renderProcessDetails(leftWidth, detailHeight),
 	)
-	right := m.renderAccessPanel(rightWidth, usableHeight)
+	right := m.renderCriticalWarningPanel(rightWidth, usableHeight)
 	body := joinColumns(left, right, gap)
 	status := m.statusLine(width)
-	help := helpStyle.Render(Navigationtext)
+	help := helpStyle.Render(mainHelpText)
 	return body + "\n" + status + "\n" + help
 }
 
@@ -56,7 +58,7 @@ func (m Model) renderFocusedMainView(width int, usableHeight int) string {
 		m.renderProcessDetails(width, detailHeight),
 		truncate(scoreWarningBanner(candidate.Score, width), width),
 		m.statusLine(width),
-		helpStyle.Render(Navigationtext),
+		helpStyle.Render(mainHelpText),
 	}
 	return strings.Join(parts, "\n")
 }
@@ -70,7 +72,7 @@ func (m Model) renderTitleOnlyMainView(width int) string {
 	return strings.Join([]string{
 		truncate(titleStyle.Render(titleLine), width),
 		m.statusLine(width),
-		helpStyle.Render(Navigationtext),
+		helpStyle.Render(mainHelpText),
 	}, "\n")
 }
 
@@ -80,7 +82,7 @@ func (m Model) renderEmptyMainView(width int) string {
 		truncate(infoStyle.Render("No candidates yet"), width),
 		truncate(infoStyle.Render("Waiting for sherlog-core data over the unix socket"), width),
 		m.statusLine(width),
-		helpStyle.Render(Navigationtext),
+		helpStyle.Render(mainHelpText),
 	}
 	return strings.Join(lines, "\n")
 }
@@ -88,23 +90,23 @@ func (m Model) renderEmptyMainView(width int) string {
 func (m Model) renderNarrowMainView(width int, usableHeight int) string {
 	processHeight := max(5, usableHeight/3)
 	detailHeight := max(5, usableHeight/3)
-	accessHeight := max(5, usableHeight-processHeight-detailHeight)
+	warningHeight := max(5, usableHeight-processHeight-detailHeight)
 	parts := []string{
 		m.renderProcessList(width, processHeight),
 		m.renderProcessDetails(width, detailHeight),
-		m.renderAccessPanel(width, accessHeight),
+		m.renderCriticalWarningPanel(width, warningHeight),
 		m.statusLine(width),
-		helpStyle.Render(Navigationtext),
+		helpStyle.Render(mainHelpText),
 	}
 	return strings.Join(parts, "\n")
 }
 
-func (m Model) renderDetailViewForWarnings(width int) string {
+func (m Model) renderCriticalWarningView(width int) string {
 	contentWidth := width - 4
 	contentHeight := max(0, m.height-8)
-	lines := overflowLines(m.detailLines(contentWidth), m.detailScroll, contentHeight, contentWidth)
+	lines := overflowLines(m.criticalWarningLines(contentWidth), m.detailScroll, contentHeight, contentWidth)
 
-	panel := m.renderDetailBox(width, m.height-2, lines)
+	panel := m.renderCriticalWarningBox(width, m.height-2, lines)
 	return m.renderFullScreenPanel(width, panel, "Up/Down Scroll  Delete/Left Back  Esc Home  q Quit")
 }
 
@@ -132,6 +134,6 @@ func (m Model) renderWhitelistView(width int) string {
 		width,
 		usableHeight,
 	)
-	help := helpStyle.Render(WhitelistText)
+	help := helpStyle.Render(whitelistHelpText)
 	return box + "\n" + m.statusLine(width) + "\n" + help
 }

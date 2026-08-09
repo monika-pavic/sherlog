@@ -9,7 +9,7 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
 
-const maxPathsPerItem = 3
+const maxPathsPerSection = 3
 
 const minProcessNameWidth = 12
 
@@ -23,7 +23,7 @@ const (
 func processRow(candidate api.ProcessCandidate, selected bool, width int) string {
 	process := candidate.Process
 	name := candidateName(candidate)
-	typeText := fallback(candidate.Type, "unknown")
+	typeText := textOrDefault(candidate.Type, "unknown")
 	prefix := "  "
 	if selected {
 		prefix = "> "
@@ -75,7 +75,7 @@ func processRiskBarFits(width int) bool {
 	return width >= fixedWidth+minProcessNameWidth
 }
 
-func detailHeaderLine(candidate api.ProcessCandidate, width int) string {
+func warningProcessHeader(candidate api.ProcessCandidate, width int) string {
 	process := candidate.Process
 	nameWidth := max(12, width-scoreBarSize-25)
 	left := fmt.Sprintf("  %-7d %-*s ", process.PID, nameWidth, truncate(candidateName(candidate), nameWidth))
@@ -87,46 +87,46 @@ func detailHeaderLine(candidate api.ProcessCandidate, width int) string {
 	return padANSI(line, width)
 }
 
-func accessHeaderLine(item detailItem, width int) string {
+func warningSectionHeader(section warningSection, width int) string {
 	icon := okStyle.Render("+")
 	labelStyle := okStyle
-	if len(item.paths) > 0 && !isOnlyNoAccessPath(item.paths) {
+	if len(section.paths) > 0 && !isOnlyNoAccessPath(section.paths) {
 		icon = warnStyle.Render("!")
 		labelStyle = warnStyle
 	}
 	labelWidth := max(10, width-4)
-	label := labelStyle.Render(truncate(item.label, labelWidth))
+	label := labelStyle.Render(truncate(section.label, labelWidth))
 	return padANSI(fmt.Sprintf("%s %s", icon, label), width)
 }
 
-func appendDetailItems(lines []string, items []detailItem, width int) []string {
-	return appendDetailItemsWithLimit(lines, items, width, maxPathsPerItem)
+func appendWarningSections(lines []string, sections []warningSection, width int) []string {
+	return appendWarningSectionsWithLimit(lines, sections, width, maxPathsPerSection)
 }
 
-func appendAllDetailItems(lines []string, items []detailItem, width int) []string {
-	return appendDetailItemsWithLimit(lines, items, width, -1)
+func appendAllWarningSections(lines []string, sections []warningSection, width int) []string {
+	return appendWarningSectionsWithLimit(lines, sections, width, -1)
 }
 
-func appendDetailItemsWithLimit(lines []string, items []detailItem, width int, limit int) []string {
-	for _, item := range items {
-		lines = append(lines, accessHeaderLine(item, width))
-		if strings.TrimSpace(item.info) != "" {
-			for _, line := range formatTextWithLabelInFront("  ", item.info, width) {
+func appendWarningSectionsWithLimit(lines []string, sections []warningSection, width int, limit int) []string {
+	for _, section := range sections {
+		lines = append(lines, warningSectionHeader(section, width))
+		if strings.TrimSpace(section.info) != "" {
+			for _, line := range formatTextWithLabelInFront("  ", section.info, width) {
 				lines = append(lines, infoStyle.Render(line))
 			}
 		}
 
-		pathLimit := len(item.paths)
+		pathLimit := len(section.paths)
 		if limit >= 0 {
 			pathLimit = min(limit, pathLimit)
 		}
 		for i := 0; i < pathLimit; i++ {
-			for _, line := range formatTextWithLabelInFront("  ", item.paths[i], width) {
+			for _, line := range formatTextWithLabelInFront("  ", section.paths[i], width) {
 				lines = append(lines, line)
 			}
 		}
-		if len(item.paths) > pathLimit {
-			lines = append(lines, infoStyle.Render(fmt.Sprintf("  ... +%d more", len(item.paths)-pathLimit)))
+		if len(section.paths) > pathLimit {
+			lines = append(lines, infoStyle.Render(fmt.Sprintf("  ... +%d more", len(section.paths)-pathLimit)))
 		}
 		lines = append(lines, "")
 	}
@@ -145,7 +145,7 @@ func (m Model) statusLine(width int) string {
 		state = "connected  " + state
 	}
 
-	plainWhitelist := fmt.Sprintf("Whitelist: %d", len(m.whitelistEntries))
+	plainWhitelist := fmt.Sprintf("Whitelist: %d", m.whitelist.count())
 	whitelistText := plainWhitelist
 	if maxScore, hasRisk := m.maxWhitelistRisk(); hasRisk {
 		whitelistText = riskStyle(maxScore, false).Render(plainWhitelist)
@@ -159,25 +159,10 @@ func (m Model) statusLine(width int) string {
 	return helpStyle.Render(leftText) + strings.Repeat(" ", spacing) + whitelistText
 }
 
-func (m Model) maxWhitelistRisk() (int, bool) {
-	highest := -1
-	for _, name := range m.whitelistEntries {
-		for _, c := range m.allCandidates {
-			if candidateName(c) == name && c.Score > highest {
-				highest = c.Score
-			}
-		}
-	}
-	if highest < 0 {
-		return 0, false
-	}
-	return highest, true
-}
-
-func (m Model) renderDetailBox(width int, height int, lines []string) string {
+func (m Model) renderCriticalWarningBox(width int, height int, lines []string) string {
 	candidate := m.selectedCandidate()
 	contentWidth := width - 4
-	header := detailHeaderLine(candidate, contentWidth)
+	header := warningProcessHeader(candidate, contentWidth)
 	warning := scoreWarningBanner(candidate.Score, contentWidth)
 	separator := borderStyle.Render(strings.Repeat("-", max(0, contentWidth)))
 	contentHeight := max(0, height-6)
@@ -203,9 +188,9 @@ func (m Model) renderDetailBox(width int, height int, lines []string) string {
 func (m Model) renderProcessList(width int, height int) string {
 	return renderCandidateList(
 		"Suspicious Processes",
-		m.candidates,
-		m.selected,
-		m.scroll,
+		m.visibleCandidates,
+		m.selectedIndex,
+		m.candidateScroll,
 		width,
 		height,
 	)
@@ -266,13 +251,13 @@ func (m Model) renderProcessDetailsWithScroll(width int, height int, scroll int)
 	return renderBoxWithScroll("Details", width, height, lines, scroll)
 }
 
-func (m Model) renderAccessPanel(width int, height int) string {
+func (m Model) renderCriticalWarningPanel(width int, height int) string {
 	candidate := m.selectedCandidate()
 	lines := []string{
 		scoreWarningBanner(candidate.Score, width-4),
 		"",
 	}
-	lines = appendDetailItems(lines, detailItems(candidate), width-4)
+	lines = appendWarningSections(lines, warningSections(candidate), width-4)
 	lines = append(lines, "")
 	for _, tipLine := range wrapText(riskTip(candidate.Score, candidate.Type), width-4) {
 		lines = append(lines, riskStyle(candidate.Score, false).Render(tipLine))

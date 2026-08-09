@@ -8,7 +8,6 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
-	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/tui/store"
 )
 
 const (
@@ -21,14 +20,14 @@ type viewMode int
 const (
 	mainView viewMode = iota
 	processDetailsView
-	detailViewForWarnings
+	criticalWarningView
 	whitelistView
 )
 
 type Model struct {
-	candidates        []api.ProcessCandidate
-	selected          int
-	scroll            int
+	visibleCandidates []api.ProcessCandidate
+	selectedIndex     int
+	candidateScroll   int
 	detailScroll      int
 	width             int
 	height            int
@@ -37,7 +36,7 @@ type Model struct {
 	connected         bool
 	status            string
 	lastUpdate        time.Time
-	whitelistEntries  []string
+	whitelist         *whitelistStore
 	whitelistSelected int
 	whitelistScroll   int
 	allCandidates     []api.ProcessCandidate
@@ -46,18 +45,20 @@ type Model struct {
 type refreshMsg struct{}
 
 func NewModel() Model {
+	return newModel(newWhitelistStore(defaultWhitelistPath()))
+}
+
+func newModel(whitelist *whitelistStore) Model {
 	return Model{
-		width:            1,
-		height:           1,
-		socketPath:       api.DefaultSocketPath(),
-		status:           "offline: waiting for live data",
-		whitelistEntries: store.GlobalWhitelist.List(),
+		width:      1,
+		height:     1,
+		socketPath: api.DefaultSocketPath(),
+		status:     "offline: waiting for live data",
+		whitelist:  whitelist,
 	}
 }
 
 func Run() error {
-	store.Init()
-
 	program := tea.NewProgram(
 		NewModel(),
 		tea.WithAltScreen(),
@@ -74,15 +75,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case refreshMsg:
 		return m, fetchProcessesCmd(m.socketPath)
-	case loadedMsg:
+	case processResultMsg:
 		m.allCandidates = msg.response.Candidates
 		filtered := make([]api.ProcessCandidate, 0)
 		for _, c := range msg.response.Candidates {
-			if !store.GlobalWhitelist.Contains(candidateName(c)) {
+			if !m.whitelist.contains(candidateName(c)) {
 				filtered = append(filtered, c)
 			}
 		}
-		m.candidates = sortedCandidatesByRisk(filtered)
+		m.visibleCandidates = sortedCandidatesByRisk(filtered)
 		m.lastUpdate = time.Now()
 		if msg.err != nil {
 			m.connected = false
@@ -102,82 +103,85 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.keepWhitelistSelectedVisible()
 		m.keepDetailScrollValid()
 	case tea.KeyMsg:
-		switch msg.String() {
-		case "q":
-			return m, tea.Quit
-		case "l":
-			if m.mode == mainView && len(m.candidates) > 0 {
-				name := candidateName(m.selectedCandidate())
-				store.GlobalWhitelist.Add(name)
-				m.whitelistEntries = store.GlobalWhitelist.List()
-				go sendWhitelistRequest(m.socketPath, name)
-			}
-		case "w":
-			if m.mode == mainView {
-				m.mode = whitelistView
-				m.whitelistEntries = store.GlobalWhitelist.List()
-				m.whitelistSelected = 0
-				m.whitelistScroll = 0
-			} else if m.mode == whitelistView {
-				m.mode = mainView
-			}
-		case "d":
-			if m.mode == mainView && len(m.candidates) > 0 {
-				m.mode = processDetailsView
-				m.detailScroll = 0
-			} else if m.mode == processDetailsView {
-				m.mode = mainView
-				m.detailScroll = 0
-			}
-		case "r":
-			whitelisted := m.whitelistedCandidates()
-			if m.mode == whitelistView && len(whitelisted) > 0 {
-				name := candidateName(whitelisted[m.whitelistSelected])
-				store.GlobalWhitelist.Remove(name)
-				m.whitelistEntries = store.GlobalWhitelist.List()
+		return m.handleKeyMsg(msg)
+	}
+
+	return m, nil
+}
+
+func (m Model) handleKeyMsg(msg tea.KeyMsg) (Model, tea.Cmd) {
+	switch msg.String() {
+	case "q":
+		return m, tea.Quit
+	case "l":
+		if m.mode == mainView && len(m.visibleCandidates) > 0 {
+			name := candidateName(m.selectedCandidate())
+			m.whitelist.add(name)
+			go sendWhitelistRequest(m.socketPath, name)
+		}
+	case "w":
+		if m.mode == mainView {
+			m.mode = whitelistView
+			m.whitelistSelected = 0
+			m.whitelistScroll = 0
+		} else if m.mode == whitelistView {
+			m.mode = mainView
+		}
+	case "d":
+		if m.mode == mainView && len(m.visibleCandidates) > 0 {
+			m.mode = processDetailsView
+			m.detailScroll = 0
+		} else if m.mode == processDetailsView {
+			m.mode = mainView
+			m.detailScroll = 0
+		}
+	case "r":
+		whitelisted := m.whitelistedCandidates()
+		if m.mode == whitelistView && len(whitelisted) > 0 {
+			name := candidateName(whitelisted[m.whitelistSelected])
+			m.whitelist.remove(name)
+			m.keepWhitelistSelectedVisible()
+		}
+	case "esc":
+		if m.mode == criticalWarningView || m.mode == processDetailsView {
+			m.mode = mainView
+			m.detailScroll = 0
+		}
+	case "up":
+		if m.mode == criticalWarningView || m.mode == processDetailsView {
+			m.scrollDetail(-1)
+		} else if m.mode == whitelistView {
+			if m.whitelistSelected > 0 {
+				m.whitelistSelected--
 				m.keepWhitelistSelectedVisible()
 			}
-		case "esc":
-			if m.mode == detailViewForWarnings || m.mode == processDetailsView {
-				m.mode = mainView
-				m.detailScroll = 0
+		} else if m.selectedIndex > 0 {
+			m.selectedIndex--
+			m.detailScroll = 0
+			m.keepSelectedVisible()
+		}
+	case "down":
+		if m.mode == criticalWarningView || m.mode == processDetailsView {
+			m.scrollDetail(1)
+		} else if m.mode == whitelistView {
+			if m.whitelistSelected < len(m.whitelistedCandidates())-1 {
+				m.whitelistSelected++
+				m.keepWhitelistSelectedVisible()
 			}
-		case "up":
-			if m.mode == detailViewForWarnings || m.mode == processDetailsView {
-				m.scrollDetail(-1)
-			} else if m.mode == whitelistView {
-				if m.whitelistSelected > 0 {
-					m.whitelistSelected--
-					m.keepWhitelistSelectedVisible()
-				}
-			} else if m.selected > 0 {
-				m.selected--
-				m.detailScroll = 0
-				m.keepSelectedVisible()
-			}
-		case "down":
-			if m.mode == detailViewForWarnings || m.mode == processDetailsView {
-				m.scrollDetail(1)
-			} else if m.mode == whitelistView {
-				if m.whitelistSelected < len(m.whitelistedCandidates())-1 {
-					m.whitelistSelected++
-					m.keepWhitelistSelectedVisible()
-				}
-			} else if m.selected < len(m.candidates)-1 {
-				m.selected++
-				m.detailScroll = 0
-				m.keepSelectedVisible()
-			}
-		case "enter", "right":
-			if m.mode == mainView && len(m.candidates) > 0 {
-				m.mode = detailViewForWarnings
-				m.detailScroll = 0
-			}
-		case "left", "delete", "backspace":
-			if m.mode == detailViewForWarnings || m.mode == processDetailsView {
-				m.mode = mainView
-				m.detailScroll = 0
-			}
+		} else if m.selectedIndex < len(m.visibleCandidates)-1 {
+			m.selectedIndex++
+			m.detailScroll = 0
+			m.keepSelectedVisible()
+		}
+	case "enter", "right":
+		if m.mode == mainView && len(m.visibleCandidates) > 0 {
+			m.mode = criticalWarningView
+			m.detailScroll = 0
+		}
+	case "left", "delete", "backspace":
+		if m.mode == criticalWarningView || m.mode == processDetailsView {
+			m.mode = mainView
+			m.detailScroll = 0
 		}
 	}
 
@@ -189,8 +193,8 @@ func (m Model) View() string {
 	switch m.mode {
 	case processDetailsView:
 		return m.renderFullProcessDetailsView(width)
-	case detailViewForWarnings:
-		return m.renderDetailViewForWarnings(width)
+	case criticalWarningView:
+		return m.renderCriticalWarningView(width)
 	case whitelistView:
 		return m.renderWhitelistView(width)
 	default:
@@ -199,18 +203,18 @@ func (m Model) View() string {
 }
 
 func (m *Model) keepSelectedVisible() {
-	if m.selected < m.scroll {
-		m.scroll = m.selected
+	if m.selectedIndex < m.candidateScroll {
+		m.candidateScroll = m.selectedIndex
 	}
-	for m.selected >= m.scroll+m.visibleDataRows() {
-		m.scroll++
+	for m.selectedIndex >= m.candidateScroll+m.visibleDataRows() {
+		m.candidateScroll++
 	}
-	if m.scroll < 0 {
-		m.scroll = 0
+	if m.candidateScroll < 0 {
+		m.candidateScroll = 0
 	}
-	maxScroll := max(0, len(m.candidates)-1)
-	if m.scroll > maxScroll {
-		m.scroll = maxScroll
+	maxScroll := max(0, len(m.visibleCandidates)-1)
+	if m.candidateScroll > maxScroll {
+		m.candidateScroll = maxScroll
 	}
 }
 
@@ -232,25 +236,6 @@ func (m *Model) keepWhitelistSelectedVisible() {
 	m.whitelistScroll = clamp(m.whitelistScroll, 0, len(candidates)-1)
 }
 
-func (m Model) whitelistedCandidates() []api.ProcessCandidate {
-	if len(m.whitelistEntries) == 0 || len(m.allCandidates) == 0 {
-		return nil
-	}
-
-	entries := make(map[string]struct{}, len(m.whitelistEntries))
-	for _, name := range m.whitelistEntries {
-		entries[name] = struct{}{}
-	}
-
-	candidates := make([]api.ProcessCandidate, 0, len(entries))
-	for _, candidate := range m.allCandidates {
-		if _, ok := entries[candidateName(candidate)]; ok {
-			candidates = append(candidates, candidate)
-		}
-	}
-	return sortedCandidatesByRisk(candidates)
-}
-
 func (m *Model) scrollDetail(delta int) {
 	m.detailScroll += delta
 	m.keepDetailScrollValid()
@@ -258,7 +243,7 @@ func (m *Model) scrollDetail(delta int) {
 
 func (m *Model) keepDetailScrollValid() {
 	contentWidth := max(0, max(1, m.width)-4)
-	lineCount := len(m.detailLines(contentWidth))
+	lineCount := len(m.criticalWarningLines(contentWidth))
 	contentHeight := max(0, m.height-8)
 	if m.mode == processDetailsView {
 		lineCount = len(processDetailLines(m.selectedCandidate(), contentWidth))
@@ -268,15 +253,15 @@ func (m *Model) keepDetailScrollValid() {
 	m.detailScroll = clamp(m.detailScroll, 0, maxScroll)
 }
 
-func (m Model) detailLines(width int) []string {
+func (m Model) criticalWarningLines(width int) []string {
 	candidate := m.selectedCandidate()
 	lines := []string{}
-	return appendAllDetailItems(lines, detailItems(candidate), width)
+	return appendAllWarningSections(lines, warningSections(candidate), width)
 }
 
 func (m Model) visibleDataRows() int {
 	rows := processRows
-	if m.scroll > 0 {
+	if m.candidateScroll > 0 {
 		rows--
 	}
 	if m.hasProcessesBelow(rows) {
@@ -286,17 +271,17 @@ func (m Model) visibleDataRows() int {
 }
 
 func (m Model) hasProcessesBelow(rows int) bool {
-	return m.scroll+rows < len(m.candidates)
+	return m.candidateScroll+rows < len(m.visibleCandidates)
 }
 
 func (m Model) selectedCandidate() api.ProcessCandidate {
-	if len(m.candidates) == 0 {
+	if len(m.visibleCandidates) == 0 {
 		return api.ProcessCandidate{}
 	}
-	if m.selected < 0 || m.selected >= len(m.candidates) {
-		return m.candidates[0]
+	if m.selectedIndex < 0 || m.selectedIndex >= len(m.visibleCandidates) {
+		return m.visibleCandidates[0]
 	}
-	return m.candidates[m.selected]
+	return m.visibleCandidates[m.selectedIndex]
 }
 
 func sortedCandidatesByRisk(candidates []api.ProcessCandidate) []api.ProcessCandidate {

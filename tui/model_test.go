@@ -9,7 +9,7 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
 
-func TestDetailViewShowsAllPaths(t *testing.T) {
+func TestCriticalWarningShowsAllPaths(t *testing.T) {
 	paths := []string{
 		"/tmp/path-1",
 		"/tmp/path-2",
@@ -22,16 +22,16 @@ func TestDetailViewShowsAllPaths(t *testing.T) {
 		"/tmp/path-9",
 	}
 
-	lines := appendAllDetailItems(nil, []detailItem{{label: "Open Files", paths: paths}}, 80)
+	lines := appendAllWarningSections(nil, []warningSection{{label: "Open Files", paths: paths}}, 80)
 	output := strings.Join(lines, "\n")
 
 	for _, path := range paths {
 		if !strings.Contains(output, path) {
-			t.Errorf("detail output does not contain %q", path)
+			t.Errorf("warning output does not contain %q", path)
 		}
 	}
 	if strings.Contains(output, "more") {
-		t.Fatalf("detail output contains a truncation marker: %q", output)
+		t.Fatalf("warning output contains a truncation marker: %q", output)
 	}
 }
 

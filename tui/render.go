@@ -165,7 +165,7 @@ func padANSI(value string, width int) string {
 	return value + strings.Repeat(" ", max(0, width-lipgloss.Width(value)))
 }
 
-func fallback(value string, empty string) string {
+func textOrDefault(value string, empty string) string {
 	if strings.TrimSpace(value) == "" {
 		return empty
 	}

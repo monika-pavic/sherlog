@@ -14,7 +14,7 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
 
-type loadedMsg struct {
+type processResultMsg struct {
 	response  api.ProcessesResponse
 	err       error
 	connected bool
@@ -25,17 +25,17 @@ func fetchProcessesCmd(socketPath string) tea.Cmd {
 	return func() tea.Msg {
 		conn, err := dialAPISocket(socketPath)
 		if err != nil {
-			return loadedMsg{err: err, status: "offline: api socket unavailable"}
+			return processResultMsg{err: err, status: "offline: api socket unavailable"}
 		}
 		defer conn.Close()
 
 		if _, err := fmt.Fprintln(conn, "GET /processes"); err != nil {
-			return loadedMsg{err: err, status: "offline: request failed"}
+			return processResultMsg{err: err, status: "offline: request failed"}
 		}
 
 		payload, err := io.ReadAll(conn)
 		if err != nil {
-			return loadedMsg{err: err, status: "offline: response failed"}
+			return processResultMsg{err: err, status: "offline: response failed"}
 		}
 
 		var response struct {
@@ -43,13 +43,13 @@ func fetchProcessesCmd(socketPath string) tea.Cmd {
 			Error      string                 `json:"error"`
 		}
 		if err := json.Unmarshal(payload, &response); err != nil {
-			return loadedMsg{err: err, status: "offline: invalid api response"}
+			return processResultMsg{err: err, status: "offline: invalid api response"}
 		}
 		if response.Error != "" {
-			return loadedMsg{err: errors.New(response.Error), status: "offline: api reported error"}
+			return processResultMsg{err: errors.New(response.Error), status: "offline: api reported error"}
 		}
 
-		return loadedMsg{
+		return processResultMsg{
 			response:  api.ProcessesResponse{Candidates: response.Candidates},
 			connected: true,
 			status:    fmt.Sprintf("live: %d candidate(s)", len(response.Candidates)),

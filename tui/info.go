@@ -9,7 +9,7 @@ import (
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/api"
 )
 
-type detailItem struct {
+type warningSection struct {
 	label string
 	info  string
 	paths []string
@@ -41,11 +41,11 @@ func processDetailLines(candidate api.ProcessCandidate, contentWidth int) []stri
 	}
 	fullWidthLines := []string{}
 	fullWidthLines = append(fullWidthLines, formatTextWithLabelInFront("Binary:  ", binaryPath(process.Cmdline), contentWidth)...)
-	fullWidthLines = append(fullWidthLines, formatTextWithLabelInFront("Command: ", fallback(process.Cmdline, "no data"), contentWidth)...)
+	fullWidthLines = append(fullWidthLines, formatTextWithLabelInFront("Command: ", textOrDefault(process.Cmdline, "no data"), contentWidth)...)
 	statusAndTypeLines := []string{
 		truncate(fmt.Sprintf("%-7s %d", "PPID:", process.PPID), rightWidth),
-		truncate(fmt.Sprintf("%-7s %s", "Status:", fallback(process.State, "unknown")), rightWidth),
-		truncate(fmt.Sprintf("%-7s %s", "Type:", fallback(candidate.Type, "unknown")), rightWidth),
+		truncate(fmt.Sprintf("%-7s %s", "Status:", textOrDefault(process.State, "unknown")), rightWidth),
+		truncate(fmt.Sprintf("%-7s %s", "Type:", textOrDefault(candidate.Type, "unknown")), rightWidth),
 	}
 
 	lines := append([]string{}, shortInfoLines...)
@@ -103,9 +103,9 @@ func compactGraphicalLines(candidate api.ProcessCandidate, width int) []string {
 	return appendCompactPaths(lines, graphicalEvidencePaths(candidate.Graphical), width, 2, "graphical network and socket evidence")
 }
 
-func appendCompactPaths(lines []string, paths []string, width int, limit int, fallback string) []string {
+func appendCompactPaths(lines []string, paths []string, width int, limit int, defaultText string) []string {
 	if len(paths) == 0 {
-		return append(lines, truncate("  none: "+fallback, width))
+		return append(lines, truncate("  none: "+defaultText, width))
 	}
 	for i, path := range paths {
 		if i >= limit {
@@ -116,44 +116,44 @@ func appendCompactPaths(lines []string, paths []string, width int, limit int, fa
 	return lines
 }
 
-func detailItems(candidate api.ProcessCandidate) []detailItem {
+func warningSections(candidate api.ProcessCandidate) []warningSection {
 	switch candidate.Type {
 	case api.CandidateTypeKernel:
-		return kernelDetailItems(candidate)
+		return kernelWarningSections(candidate)
 	case api.CandidateTypeGraphical:
-		return graphicalDetailItems(candidate)
+		return graphicalWarningSections(candidate)
 	default:
-		return inputDetailItems(candidate)
+		return inputWarningSections(candidate)
 	}
 }
 
-func inputDetailItems(candidate api.ProcessCandidate) []detailItem {
-	items := make([]detailItem, 0, 4)
+func inputWarningSections(candidate api.ProcessCandidate) []warningSection {
+	sections := make([]warningSection, 0, 4)
 	if len(candidate.Signals) > 0 {
-		items = append(items, detailItem{
+		sections = append(sections, warningSection{
 			label: "Threats",
 			info:  "WARN: findings from live evidence",
 			paths: signalPaths(candidate.Signals),
 		})
 	}
-	items = append(items,
-		detailItem{
+	sections = append(sections,
+		warningSection{
 			label: "Input Events",
 			info:  "WARN: live /dev/input/event access",
 			paths: pathsOrNone(candidateEventFiles(candidate), "/dev/input/event*"),
 		},
-		detailItem{
+		warningSection{
 			label: "Write Access",
 			info:  "WARN: write-capable open files",
 			paths: pathsOrNone(openFilePaths(candidateOpenFiles(candidate)), "write-capable files"),
 		},
-		detailItem{
+		warningSection{
 			label: "Network",
 			info:  "INFO: observed network connections",
 			paths: pathsOrNone(networkPaths(candidate), "network sockets"),
 		},
 	)
-	return items
+	return sections
 }
 
 func signalPaths(signals []api.SignalFinding) []string {
@@ -174,8 +174,8 @@ func signalPaths(signals []api.SignalFinding) []string {
 	return paths
 }
 
-func kernelDetailItems(candidate api.ProcessCandidate) []detailItem {
-	return []detailItem{
+func kernelWarningSections(candidate api.ProcessCandidate) []warningSection {
+	return []warningSection{
 		{
 			label: "Kernel Module",
 			info:  "WARN: kernel module evidence is active",
@@ -194,8 +194,8 @@ func kernelDetailItems(candidate api.ProcessCandidate) []detailItem {
 	}
 }
 
-func graphicalDetailItems(candidate api.ProcessCandidate) []detailItem {
-	return []detailItem{
+func graphicalWarningSections(candidate api.ProcessCandidate) []warningSection {
+	return []warningSection{
 		{
 			label: "Network",
 			info:  "INFO: observed graphical network connections",
@@ -242,11 +242,11 @@ func connectionPaths(connections []api.NetworkConnection) []string {
 	for _, conn := range connections {
 		paths = append(paths, fmt.Sprintf(
 			"%s %s -> %s %s %s inode:%d",
-			fallback(conn.Protocol, "unknown"),
-			fallback(conn.LocalAddr, "no local"),
-			fallback(conn.RemoteAddr, "no remote"),
-			fallback(conn.RemoteDNS, "unknown"),
-			fallback(conn.State, "unknown"),
+			textOrDefault(conn.Protocol, "unknown"),
+			textOrDefault(conn.LocalAddr, "no local"),
+			textOrDefault(conn.RemoteAddr, "no remote"),
+			textOrDefault(conn.RemoteDNS, "unknown"),
+			textOrDefault(conn.State, "unknown"),
 			conn.Inode,
 		))
 	}
@@ -283,7 +283,7 @@ func compactKernelPaths(candidate *api.KernelEvidence) []string {
 func openFilePaths(files []api.OpenFile) []string {
 	paths := make([]string, 0, len(files))
 	for _, file := range files {
-		access := fallback(file.Access, "unknown")
+		access := textOrDefault(file.Access, "unknown")
 		if file.Inode == 0 {
 			paths = append(paths, fmt.Sprintf("%s %s", access, file.Path))
 			continue
@@ -350,9 +350,9 @@ func binaryPath(cmdline string) string {
 	return fields[0]
 }
 
-func pathsOrNone(paths []string, fallback string) []string {
+func pathsOrNone(paths []string, defaultText string) []string {
 	if len(paths) == 0 {
-		return []string{"no access detected: " + fallback}
+		return []string{"no access detected: " + defaultText}
 	}
 	return paths
 }
