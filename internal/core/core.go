@@ -28,6 +28,10 @@ func RunSherlog(ctx context.Context) error {
 	candidates_list := make([]candidates.ICandidate, 0)
 	var candidateMu sync.Mutex
 
+	test_kernelCandidate, _ := candidates.CreateCandidate(candidates.Kernel, 4321)
+	test_kernelCandidate.SetKernelInformation("bluetooth", 676767, "lalal")
+	candidates_list = append(candidates_list, test_kernelCandidate)
+
 	apiProvider := func() ([]candidates.ICandidate, []int) {
 		candidateMu.Lock()
 		defer candidateMu.Unlock()

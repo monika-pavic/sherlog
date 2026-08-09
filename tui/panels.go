@@ -90,7 +90,7 @@ func warningProcessHeader(candidate api.ProcessCandidate, width int) string {
 func warningSectionHeader(section warningSection, width int) string {
 	icon := okStyle.Render("+")
 	labelStyle := okStyle
-	if len(section.paths) > 0 && !isOnlyNoAccessPath(section.paths) {
+	if section.warn {
 		icon = warnStyle.Render("!")
 		labelStyle = warnStyle
 	}

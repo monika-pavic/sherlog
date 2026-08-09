@@ -12,6 +12,6 @@ func NoReferencesCheck(kernelCandidate *candidates.KernelCandidate) bool {
 	return kernelCandidate.GetModuleInformation().RefCount == 0
 }
 
-func NoLicenceCheck(kernelCandidate *candidates.KernelCandidate) bool {
+func NoLicenseCheck(kernelCandidate *candidates.KernelCandidate) bool {
 	return kernelCandidate.GetModuleInformation().License == ""
 }

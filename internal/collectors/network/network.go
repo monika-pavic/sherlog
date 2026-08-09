@@ -253,7 +253,7 @@ func getNetworkConnections(pid int) ([]NetworkConnection, error) {
 		}
 
 		// try upd
-		conn, err = resolveConnection("/proc/net/upd", "upd", ref.Inode)
+		conn, err = resolveConnection("/proc/net/udp", "udp", ref.Inode)
 
 		if err == nil {
 			conn.PID = ref.PID
@@ -261,7 +261,7 @@ func getNetworkConnections(pid int) ([]NetworkConnection, error) {
 		}
 
 		// try udp6
-		conn, err = resolveConnection("/proc/net/upd6", "upd6", ref.Inode)
+		conn, err = resolveConnection("/proc/net/udp6", "udp6", ref.Inode)
 
 		if err == nil {
 			conn.PID = ref.PID
