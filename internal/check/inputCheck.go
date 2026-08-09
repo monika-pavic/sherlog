@@ -26,6 +26,13 @@ func WriteAccessCheck(candidate candidates.ICandidate) bool {
 	return false
 }
 
+func InputEventFilesCheck(inputCandidate *candidates.InputEventCandidate) bool {
+	return len(inputCandidate.EventFiles) > 0
+}
+
+func InputEventAdditionalFilesCheck(inputCandidate *candidates.InputEventCandidate) bool {
+	return len(inputCandidate.EventFiles) > 1
+}
 func LongTimeInputEventCheck(inputCandidate *candidates.InputEventCandidate) bool {
 	return durationBasedInputEventCheck(inputCandidate, func(d time.Duration) bool { return d > longInputEventThreshold }, "LongTimeInputEventCheck")
 }

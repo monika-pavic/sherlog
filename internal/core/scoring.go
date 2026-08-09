@@ -57,10 +57,10 @@ func scoreTypeSpecificSignals(candidate candidates.ICandidate, knownBinaryPaths 
 func scoreGraphicalSignals(graphicalCandidate *candidates.GraphicalCandidate) int {
 	score := 0
 
-	if strings.TrimSpace(graphicalCandidate.X11SocketPath) != "" {
+	if check.GraphicalX11SocketCheck(graphicalCandidate) {
 		score += 15
 	}
-	if len(graphicalCandidate.OpenFile.OpenFiles) > 0 {
+	if check.GraphicalOpenFilesCheck(graphicalCandidate) {
 		score += 10
 	}
 
@@ -74,12 +74,13 @@ func scoreGraphicalSignals(graphicalCandidate *candidates.GraphicalCandidate) in
 func scoreInputSignals(inputCandidate *candidates.InputEventCandidate, knownBinaryPaths []string) int {
 	score := 0
 
-	if len(inputCandidate.EventFiles) > 0 {
+	if check.InputEventFilesCheck(inputCandidate) {
 		score += 10
-		if len(inputCandidate.EventFiles) > 1 {
+	}
+
+	if check.InputEventAdditionalFilesCheck(inputCandidate) {
 			score += 8
 		}
-	}
 
 	if check.LongTimeInputEventCheck(inputCandidate) {
 		score += 12
