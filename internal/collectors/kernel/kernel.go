@@ -37,7 +37,7 @@ func GetModuleInformation(moduleName string) (*ModuleInfo, error) {
 	// Get the module filename using modinfo command
 	modulePath, err := FindModuleFile(moduleName)
 	if err != nil {
-		info.Path = "outside /lib"
+		info.Path = "outside /lib/modules"
 
 		return GetSysModuleInformation(info)
 	}
