@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/candidates"
+	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/helpers"
 	"gitlab.mi.hdm-stuttgart.de/jf142/sherlog/internal/logger"
 )
 
@@ -74,11 +75,11 @@ func (c *Collector) BigCollect() {
 		c.candidateMu.Lock()
 		logger.AppLogger.Info(fmt.Sprintf("[Collect] Update information of %d candidates", len(*c.candidateList)))
 
-		// toCopy, removed := helpers.Filter(*c.candidateList, func(i candidates.ICandidate) bool { return i.IsActive() })
-		// if len(removed) > 0 {
-		// 	logger.AppLogger.Info(fmt.Sprintf("[Collect] Removed non-existing candidate(s) with pid(s) %v", helpers.Map(removed, func(c candidates.ICandidate) int { return c.GetPID() })))
-		// }
-		// *c.candidateList = toCopy
+		toCopy, removed := helpers.Filter(*c.candidateList, func(i candidates.ICandidate) bool { return i.IsActive() })
+		if len(removed) > 0 {
+			logger.AppLogger.Info(fmt.Sprintf("[Collect] Removed non-existing candidate(s) with pid(s) %v", helpers.Map(removed, func(c candidates.ICandidate) int { return c.GetPID() })))
+		}
+		*c.candidateList = toCopy
 
 		for _, can := range *c.candidateList {
 			if can.IsActive() {
