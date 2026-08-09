@@ -22,11 +22,10 @@ test:
   echo "Running tests is not implemented yet"
 
 
-# Setup the environment
+# Setup the environment and eBPF depdendencies
 setup:
   go mod tidy
-  # Setup eBPF depdendencies
-  sudo ./scripts/install-dependencies.sh
+  
   sudo ./scripts/install-ebpf.sh
   sudo ./scripts/install-sherlog.sh
 
