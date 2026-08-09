@@ -79,8 +79,8 @@ func scoreInputSignals(inputCandidate *candidates.InputEventCandidate, knownBina
 	}
 
 	if check.InputEventAdditionalFilesCheck(inputCandidate) {
-			score += 8
-		}
+		score += 8
+	}
 
 	if check.LongTimeInputEventCheck(inputCandidate) {
 		score += 12
