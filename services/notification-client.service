@@ -1,0 +1,12 @@
+[Unit]
+Description=Notification Client
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/opt/sherlog/notification-client
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

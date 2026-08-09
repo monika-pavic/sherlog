@@ -1,0 +1,76 @@
+# Sherlog
+
+Sherlog ist ein Keylogger-Detection-System für Linux. Diese Entwicklerdokumentation gibt einen kompakten Überblick über Projektzweck, Architektur und Nutzungshinweise, um den Einstieg, die Wartung und die Erweiterung des Projekts zu erleichtern.
+
+## Inhaltsverzeichnis
+
+- Startseite: [Startseite](../../index.md)
+- ## Overview:
+	- [Motivation](../overview/1. motivation.md)
+	- Projektdefinition:
+		- [Problemlösung](../overview/2. projektdefinition/2.1. problemlösung.md)
+		- [Muss-Ziele](../overview/2. projektdefinition/2.2 projektziele/2.2.1 muss-Ziele.md)
+		- [Kann-Ziele](../overview/2. projektdefinition/2.2 projektziele/2.2.2 kann-Ziele.md)
+		- [Projektumfang](../overview/2. projektdefinition/2.3 projektumfang.md)
+	- Problemverständnis:
+		- [Arten von Keyloggern](../overview/3. problemverständnis/3.1. keylogger_arten.md)
+		- [Herausforderungen](../overview/3. problemverständnis/3.2. herausforderungen_der_keylogger_erkennung.md)
+		- [MVP-Entwicklung](../overview/3. problemverständnis/3.3. entwicklung_eigener_mvp_keylogger.md)
+	- Tech-Stack:
+		- [Software](../overview/4. tech-Stack/4.1 software.md)
+		- [Hardware](../overview/4. tech-Stack/4.2 hardware.md)
+	- Architektur:
+		- [Architekturübersicht](../overview/5. architektur/5.1 architekturübersicht.md)
+		- [Designentscheidungen](../overview/5. architektur/5.2 designentscheidungen.md)
+		- [Programmablauf](../overview/5. architektur/5.3 programmablauf_besipielhaft.md)
+	- Projektablauf:
+		- [Zeitplan](../overview/6. projektablauf/6.1 zeitplan.md)
+		- [Herausforderungen und Probleme](../overview/6. projektablauf/6.2 herausforderungen_und_probleme.md)
+		- [Kommunikationsprotokolle](../overview/6. projektablauf/6.3 kommunikationsprotokolle.md)
+	- Ergebnisse:
+		- [Projektfazit](../overview/7. ergebnisse/7.1 projektfazit.md)
+		- [Gruppenreflexion](../overview/7. ergebnisse/7.2 projektreflektion_der_gruppenmitglieder.md)
+- Developer:
+	- [Einleitung](1. Einleitung.md)
+	- [Fragen](Fragen.md)
+	- Tech-Stack:
+		- [Programmiersprachen](2. Tech-Stack/2.1. Programmiersprachen.md)
+		- [Bibliotheken und Frameworks](2. Tech-Stack/2.2. Bibliotheken und Frameworks.md)
+	- Systemarchitektur:
+		- [Komponentenübersicht](3. Systemarchitektur/3.1. Komponentenübersicht.md)
+		- [Kommunikation der Komponenten](3. Systemarchitektur/3.2. Kommunikation der Komponenten.md)
+	- Kernkomponenten:
+		- [Scanner](4. Kernkomponenten/4.1. Scanner.md)
+		- [Collectors](4. Kernkomponenten/4.2. Collectors.md)
+		- [Core](4. Kernkomponenten/4.3. Core.md)
+		- [Notification](4. Kernkomponenten/4.4. Notification.md)
+		- [TUI](4. Kernkomponenten/4.5. Terminal User Interface (TUI).md)
+	- Kernel-Komponente:
+		- [eBPF-Installation](5. Kernel-Komponente/5.1. eBPF-Installation.md)
+		- [Build-Skript](5. Kernel-Komponente/5.2. Build-Skript.md)
+		- [Kernel-Monitoring](5. Kernel-Komponente/5.3. Kernel-Monitoring.md)
+	- Entwicklung:
+		- [Projekt ausführen](6. Entwicklung/6.1. Projekt ausführen.md)
+		- [Weitere Just-Befehle](6. Entwicklung/6.2. Weitere Just-Befehle.md)
+	- Erweiterbarkeit:
+		- [Neue Scanner hinzufügen](7. Erweiterbarkeit/7.1. Neue Scanner hinzufügen.md)
+		- [Neue Analyse-Checks](7. Erweiterbarkeit/7.2. Neue Analyse-Checks.md)
+		- [Neue Collectoren](7. Erweiterbarkeit/7.3. Neue Collectoren.md)
+- User:
+	- [Prozessüberwachung und Bedeutung](../user/5. prozessüberwachung_und_bedeutung.md)
+	- [Testen mit verschiedenen Keyloggern](../user/6. testen_mit_verschiedenen_keyloggern.md)
+	- Installation:
+		- [Installation aus Benutzersicht](../user/1. installation/1.1 installation_aus_benutzersicht.md)
+		- [Einrichtung als Systemd-Service](../user/1. installation/1.2 einrichtung_als_systemd_service.md)
+		- [Installation überprüfen](../user/1. installation/1.3 installation_überprüfen.md)
+	- Bedienung:
+		- [Sherlog starten](../user/2. bedienung/2.1 sherlog_starten.md)
+		- [Sherlog beenden](../user/2. bedienung/2.2 sherlog_beenden.md)
+		- [Navigation](../user/2. bedienung/2.3 navigation.md)
+		- [Häufige Probleme](../user/2. bedienung/2.4 häufige_probleme.md)
+	- TUI:
+		- [Beschreibung der Oberfläche](../user/3. tui/3.1 beschreibung_der_oberfläche.md)
+		- [Whitelist und Konfiguration](../user/3. tui/3.2 whitelist_und_konfiguration.md)
+	- Funktionen:
+		- [Funktionsbeschreibung](../user/4. funktionen/4.1 funktionsbeschreibung.md)
+		- [Use-Case-Diagramm](../user/4. funktionen/4.2 Use-Case_diagramm.md)
