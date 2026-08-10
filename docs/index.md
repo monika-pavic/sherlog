@@ -4,73 +4,80 @@ Sherlog ist ein Keylogger-Detection-System für Linux. Diese Entwicklerdokumenta
 
 ## Inhaltsverzeichnis
 
-- Startseite: [Startseite](../../index.md)
-- ## Overview:
-	- [Motivation](../overview/1. motivation.md)
+- **Overview**:
+	- [Motivation](documentation/overview/1. motivation.md)
 	- Projektdefinition:
-		- [Problemlösung](../overview/2. projektdefinition/2.1. problemlösung.md)
-		- [Muss-Ziele](../overview/2. projektdefinition/2.2 projektziele/2.2.1 muss-Ziele.md)
-		- [Kann-Ziele](../overview/2. projektdefinition/2.2 projektziele/2.2.2 kann-Ziele.md)
-		- [Projektumfang](../overview/2. projektdefinition/2.3 projektumfang.md)
+		- [Problemlösung](documentation/overview/2. projektdefinition/2.1 problemlösung.md)
+		- [Muss-Ziele](documentation/overview/2. projektdefinition/2.2 projektziele/2.2.1 muss-Ziele.md)
+		- [Kann-Ziele](documentation/overview/2. projektdefinition/2.2 projektziele/2.2.2 kann-Ziele.md)
+		- [Projektumfang](documentation/overview/2. projektdefinition/2.3 projektumfang.md)
 	- Problemverständnis:
-		- [Arten von Keyloggern](../overview/3. problemverständnis/3.1. keylogger_arten.md)
-		- [Herausforderungen](../overview/3. problemverständnis/3.2. herausforderungen_der_keylogger_erkennung.md)
-		- [MVP-Entwicklung](../overview/3. problemverständnis/3.3. entwicklung_eigener_mvp_keylogger.md)
+		- [Arten von Keyloggern](documentation/overview/3. problemverständnis/3.1 keylogger_arten.md)
+		- [Herausforderungen](documentation/overview/3. problemverständnis/3.2 herausforderungen_der_keylogger_erkennung.md)
+		- [MVP-Entwicklung](documentation/overview/3. problemverständnis/3.3 entwicklung_eigener_mvp_keylogger.md)
 	- Tech-Stack:
-		- [Software](../overview/4. tech-Stack/4.1 software.md)
-		- [Hardware](../overview/4. tech-Stack/4.2 hardware.md)
+		- [Software](documentation/overview/4. tech-Stack/4.1 software.md)
+		- [Hardware](documentation/overview/4. tech-Stack/4.2 hardware.md)
 	- Architektur:
-		- [Architekturübersicht](../overview/5. architektur/5.1 architekturübersicht.md)
-		- [Designentscheidungen](../overview/5. architektur/5.2 designentscheidungen.md)
-		- [Programmablauf](../overview/5. architektur/5.3 programmablauf_besipielhaft.md)
+		- [Architekturübersicht](documentation/overview/5. architektur/5.1 architekturübersicht.md)
+		- [Designentscheidungen](documentation/overview/5. architektur/5.2 designentscheidungen.md)
+		- [Programmablauf](documentation/overview/5. architektur/5.3 programmablauf_besipielhaft.md)
 	- Projektablauf:
-		- [Zeitplan](../overview/6. projektablauf/6.1 zeitplan.md)
-		- [Herausforderungen und Probleme](../overview/6. projektablauf/6.2 herausforderungen_und_probleme.md)
-		- [Kommunikationsprotokolle](../overview/6. projektablauf/6.3 kommunikationsprotokolle.md)
+		- [Zeitplan](documentation/overview/6. projektablauf/6.1 zeitplan.md)
+		- [Herausforderungen und Probleme](documentation/overview/6. projektablauf/6.2 herausforderungen_und_probleme.md)
+		- [Kommunikationsprotokolle](documentation/overview/6. projektablauf/6.3 kommunikationsprotokolle.md)
 	- Ergebnisse:
-		- [Projektfazit](../overview/7. ergebnisse/7.1 projektfazit.md)
-		- [Gruppenreflexion](../overview/7. ergebnisse/7.2 projektreflektion_der_gruppenmitglieder.md)
-- Developer:
-	- [Einleitung](1. Einleitung.md)
-	- [Fragen](Fragen.md)
+		- [Projektfazit](documentation/overview/7. ergebnisse/7.1 projektfazit.md)
+		- [Gruppenreflexion](documentation/overview/7. ergebnisse/7.2 projektreflektion_der_gruppenmitglieder.md)
+- **Developer**:
+	- [Einleitung](documentation/developer/1. Einleitung.md)
 	- Tech-Stack:
-		- [Programmiersprachen](2. Tech-Stack/2.1. Programmiersprachen.md)
-		- [Bibliotheken und Frameworks](2. Tech-Stack/2.2. Bibliotheken und Frameworks.md)
+		- [Programmiersprachen](documentation/developer/2. Tech-Stack/2.1. Programmiersprachen.md)
+		- [Bibliotheken und Frameworks](documentation/developer/2. Tech-Stack/2.2. Bibliotheken und Frameworks.md)
 	- Systemarchitektur:
-		- [Komponentenübersicht](3. Systemarchitektur/3.1. Komponentenübersicht.md)
-		- [Kommunikation der Komponenten](3. Systemarchitektur/3.2. Kommunikation der Komponenten.md)
+		- [Komponentenübersicht](documentation/developer/3. Systemarchitektur/3.1. Komponentenübersicht.md)
+		- [Kommunikation der Komponenten](documentation/developer/3. Systemarchitektur/3.2. Kommunikation der Komponenten.md)
 	- Kernkomponenten:
-		- [Scanner](4. Kernkomponenten/4.1. Scanner.md)
-		- [Collectors](4. Kernkomponenten/4.2. Collectors.md)
-		- [Core](4. Kernkomponenten/4.3. Core.md)
-		- [Notification](4. Kernkomponenten/4.4. Notification.md)
-		- [TUI](4. Kernkomponenten/4.5. Terminal User Interface (TUI).md)
+		- [Scanner](documentation/developer/4. Kernkomponenten/4.1. Scanner.md)
+		- [Collectors](documentation/developer/4. Kernkomponenten/4.2. Collectors.md)
+		- [Core](documentation/developer/4. Kernkomponenten/4.3. Core.md)
+		- [Notification](documentation/developer/4. Kernkomponenten/4.4. Notification.md)
+		- [TUI](documentation/developer/4. Kernkomponenten/4.5. Terminal User Interface (TUI).md)
 	- Kernel-Komponente:
-		- [eBPF-Installation](5. Kernel-Komponente/5.1. eBPF-Installation.md)
-		- [Build-Skript](5. Kernel-Komponente/5.2. Build-Skript.md)
-		- [Kernel-Monitoring](5. Kernel-Komponente/5.3. Kernel-Monitoring.md)
+		- [eBPF-Installation](documentation/developer/5. Kernel-Komponente/5.1. eBPF-Installation.md)
+		- [Build-Skript](documentation/developer/5. Kernel-Komponente/5.2. Build-Skript.md)
+		- [Kernel-Monitoring](documentation/developer/5. Kernel-Komponente/5.3. Kernel-Monitoring.md)
 	- Entwicklung:
-		- [Projekt ausführen](6. Entwicklung/6.1. Projekt ausführen.md)
-		- [Weitere Just-Befehle](6. Entwicklung/6.2. Weitere Just-Befehle.md)
+		- [Projekt ausführen](documentation/developer/6. Entwicklung/6.1. Projekt ausführen.md)
+		- [Weitere Just-Befehle](documentation/developer/6. Entwicklung/6.2. Weitere Just-Befehle.md)
 	- Erweiterbarkeit:
-		- [Neue Scanner hinzufügen](7. Erweiterbarkeit/7.1. Neue Scanner hinzufügen.md)
-		- [Neue Analyse-Checks](7. Erweiterbarkeit/7.2. Neue Analyse-Checks.md)
-		- [Neue Collectoren](7. Erweiterbarkeit/7.3. Neue Collectoren.md)
-- User:
-	- [Prozessüberwachung und Bedeutung](../user/5. prozessüberwachung_und_bedeutung.md)
-	- [Testen mit verschiedenen Keyloggern](../user/6. testen_mit_verschiedenen_keyloggern.md)
+		- [Neue Scanner hinzufügen](documentation/developer/7. Erweiterbarkeit/7.1. Neue Scanner hinzufügen.md)
+		- [Neue Analyse-Checks](documentation/developer/7. Erweiterbarkeit/7.2. Neue Analyse-Checks.md)
+		- [Neue Collectoren](documentation/developer/7. Erweiterbarkeit/7.3. Neue Collectoren.md)
+- **User**:
+	- [Prozessüberwachung und Bedeutung](documentation/user/5. prozessüberwachung_und_bedeutung.md)
+	- [Testen mit verschiedenen Keyloggern](documentation/user/6. testen_mit_verschiedenen_keyloggern.md)
 	- Installation:
-		- [Installation aus Benutzersicht](../user/1. installation/1.1 installation_aus_benutzersicht.md)
-		- [Einrichtung als Systemd-Service](../user/1. installation/1.2 einrichtung_als_systemd_service.md)
-		- [Installation überprüfen](../user/1. installation/1.3 installation_überprüfen.md)
+		- [Installation aus Benutzersicht](documentation/user/1. installation/1.1 installation_aus_benutzersicht.md)
+		- [Einrichtung als Systemd-Service](documentation/user/1. installation/1.2 einrichtung_als_systemd_service.md)
+		- [Installation überprüfen](documentation/user/1. installation/1.3 installation_überprüfen.md)
+		- [Deinstallation aus Benutzersicht](documentation/user/1. installation/1.4 deinstallation_aus_benutzersicht.md)
 	- Bedienung:
-		- [Sherlog starten](../user/2. bedienung/2.1 sherlog_starten.md)
-		- [Sherlog beenden](../user/2. bedienung/2.2 sherlog_beenden.md)
-		- [Navigation](../user/2. bedienung/2.3 navigation.md)
-		- [Häufige Probleme](../user/2. bedienung/2.4 häufige_probleme.md)
+		- [Sherlog starten](documentation/user/2. bedienung/2.1 sherlog_starten.md)
+		- [Sherlog beenden](documentation/user/2. bedienung/2.2 sherlog_beenden.md)
+		- [Navigation](documentation/user/2. bedienung/2.3 navigation.md)
+		- [Häufige Probleme](documentation/user/2. bedienung/2.4 häufige_probleme.md)
 	- TUI:
-		- [Beschreibung der Oberfläche](../user/3. tui/3.1 beschreibung_der_oberfläche.md)
-		- [Whitelist und Konfiguration](../user/3. tui/3.2 whitelist_und_konfiguration.md)
+		- [Beschreibung der Oberfläche](documentation/user/3. tui/3.1 beschreibung_der_oberfläche.md)
+		- [Whitelist und Konfiguration](documentation/user/3. tui/3.2 whitelist_und_konfiguration.md)
 	- Funktionen:
-		- [Funktionsbeschreibung](../user/4. funktionen/4.1 funktionsbeschreibung.md)
-		- [Use-Case-Diagramm](../user/4. funktionen/4.2 Use-Case_diagramm.md)
+		- [Funktionsbeschreibung](documentation/user/4. funktionen/4.1 funktionsbeschreibung.md)
+		- [Use-Case-Diagramm](documentation/user/4. funktionen/UseCase.pdf)
+- **Protokolle**:
+	- [04.05.2026](protocols/04.05.2026.md)
+	- [08.04.2026](protocols/08.04.2026.md)
+	- [13.04.2026](protocols/13.04.2026.md)
+	- [15.04.2026](protocols/15.04.2026.md)
+	- [20.04.2026](protocols/20.04.2026.md)
+	- [25.03.2026](protocols/25.03.2026.md)
+	- [30.03.2026](protocols/30.03.2026.md)
