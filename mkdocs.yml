@@ -7,14 +7,12 @@ theme:
   user_color_mode_toggle: true
 
 nav:
-  - Startseite: index.md
   - Overview:
       - Motivation: "documentation/overview/1. motivation.md"
       - Projektdefinition:
           - Problemlösung: "documentation/overview/2. projektdefinition/2.1 problemlösung.md"
-          - Ziele:
-              - Muss-Ziele: "documentation/overview/2. projektdefinition/2.2 projektziele/2.2.1 muss-Ziele.md"
-              - Kann-Ziele: "documentation/overview/2. projektdefinition/2.2 projektziele/2.2.2 kann-Ziele.md"
+          - Muss-Ziele: "documentation/overview/2. projektdefinition/2.2 projektziele/2.2.1 muss-Ziele.md"
+          - Kann-Ziele: "documentation/overview/2. projektdefinition/2.2 projektziele/2.2.2 kann-Ziele.md"
           - Projektumfang: "documentation/overview/2. projektdefinition/2.3 projektumfang.md"
       - Problemverständnis:
           - Arten von Keyloggern: "documentation/overview/3. problemverständnis/3.1 keylogger_arten.md"
@@ -36,7 +34,6 @@ nav:
           - Gruppenreflexion: "documentation/overview/7. ergebnisse/7.2 projektreflektion_der_gruppenmitglieder.md"
   - Developer:
       - Einleitung: "documentation/developer/1. Einleitung.md"
-      - Fragen: "documentation/developer/Fragen.md"
       - Tech-Stack:
           - Programmiersprachen: "documentation/developer/2. Tech-Stack/2.1. Programmiersprachen.md"
           - Bibliotheken und Frameworks: "documentation/developer/2. Tech-Stack/2.2. Bibliotheken und Frameworks.md"
@@ -67,6 +64,7 @@ nav:
           - Installation aus Benutzersicht: "documentation/user/1. installation/1.1 installation_aus_benutzersicht.md"
           - Einrichtung als Systemd-Service: "documentation/user/1. installation/1.2 einrichtung_als_systemd_service.md"
           - Installation überprüfen: "documentation/user/1. installation/1.3 installation_überprüfen.md"
+          - Deinstallation aus Benutzersicht: "documentation/user/1. installation/1.4 deinstallation_aus_benutzersicht.md"
       - Bedienung:
           - Sherlog starten: "documentation/user/2. bedienung/2.1 sherlog_starten.md"
           - Sherlog beenden: "documentation/user/2. bedienung/2.2 sherlog_beenden.md"
@@ -77,4 +75,12 @@ nav:
           - Whitelist und Konfiguration: "documentation/user/3. tui/3.2 whitelist_und_konfiguration.md"
       - Funktionen:
           - Funktionsbeschreibung: "documentation/user/4. funktionen/4.1 funktionsbeschreibung.md"
-          - Use-Case-Diagramm: "documentation/user/4. funktionen/4.2 Use-Case_diagramm.md"
+          - Use-Case-Diagramm: "documentation/user/4. funktionen/UseCase.pdf"
+  - Protocols:
+      - 04.05.2026: "protocols/04.05.2026.md"
+      - 08.04.2026: "protocols/08.04.2026.md"
+      - 13.04.2026: "protocols/13.04.2026.md"
+      - 15.04.2026: "protocols/15.04.2026.md"
+      - 20.04.2026: "protocols/20.04.2026.md"
+      - 25.03.2026: "protocols/25.03.2026.md"
+      - 30.03.2026: "protocols/30.03.2026.md"
